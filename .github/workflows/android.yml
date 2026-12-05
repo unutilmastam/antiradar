@@ -71,7 +71,8 @@ jobs:
       - name: Assemble debug APK
         if: steps.keystore.outputs.signed != 'true'
         run: |
-          ./gradlew --stacktrace assembleDebug
+          # Unsigned release build too, so R8/minify problems show up before the secrets exist.
+          ./gradlew --stacktrace assembleDebug assembleRelease
           mkdir -p "$RUNNER_TEMP/apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/apk/ogoh-debug.apk"
 
