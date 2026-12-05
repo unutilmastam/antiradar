@@ -7,6 +7,7 @@ namespace Ogoh\Action;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Ogoh\Http\ApiException;
 use Slim\Exception\HttpException;
 use Throwable;
 
@@ -29,7 +30,7 @@ final class JsonErrorHandler
         bool $logErrorDetails,
     ): ResponseInterface {
         $status = $exception instanceof HttpException ? $exception->getCode() : 500;
-        $code = match ($status) {
+        $code = $exception instanceof ApiException ? $exception->errorCode : match ($status) {
             400 => 'bad_request',
             401 => 'unauthorized',
             404 => 'not_found',
