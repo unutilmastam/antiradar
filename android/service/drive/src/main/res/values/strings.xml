@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drive_channel_name">Haydash rejimi</string>
+    <string name="drive_notification_title">OGOH</string>
+    <string name="drive_status_speed">OGOH faol · %1$d km/soat</string>
+    <string name="drive_status_searching">OGOH faol · GPS qidirilmoqda</string>
+    <string name="drive_status_weak">OGOH faol · GPS signali zaif</string>
+    <string name="drive_status_lost">OGOH faol · GPS signali yo\'q</string>
+    <string name="drive_action_stop">To\'xtatish</string>
+</resources>

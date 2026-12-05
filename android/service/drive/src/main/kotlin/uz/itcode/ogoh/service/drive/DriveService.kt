@@ -1,0 +1,123 @@
+package uz.itcode.ogoh.service.drive
+
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import timber.log.Timber
+import uz.itcode.ogoh.core.location.LocationRepository
+
+/**
+ * Drive mode foreground service (01 §2.5). Owns the GPS session; screens observe
+ * [LocationRepository.state]. Type `location` only until BLE (Phase 9).
+ */
+@AndroidEntryPoint
+class DriveService : Service() {
+    @Inject lateinit var location: LocationRepository
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private lateinit var notification: DriveNotification
+    private var statusJob: Job? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        notification = DriveNotification(this).also { it.createChannel() }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val stopRequested = intent?.action == ACTION_STOP
+        if (stopRequested) Timber.i("Drive service stopped by user")
+        if (stopRequested || !enterForeground()) {
+            stopEverything()
+            return START_NOT_STICKY
+        }
+        location.start(scope)
+        if (statusJob?.isActive != true) statusJob = scope.launch { updateStatusLoop() }
+        return START_STICKY
+    }
+
+    private fun enterForeground(): Boolean {
+        if (!location.hasPermission) {
+            Timber.w("Drive service: no location permission")
+            return false
+        }
+        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+        } else {
+            0
+        }
+        return try {
+            ServiceCompat.startForeground(
+                this,
+                DriveNotification.NOTIFICATION_ID,
+                notification.build(DriveStatusLine.from(location.state.value)),
+                type,
+            )
+            true
+        } catch (e: SecurityException) {
+            // Android 14+: background start without background-location access.
+            Timber.w(e, "Drive service: startForeground refused")
+            false
+        } catch (e: IllegalStateException) {
+            // Android 12+: ForegroundServiceStartNotAllowedException.
+            Timber.w(e, "Drive service: startForeground not allowed")
+            false
+        }
+    }
+
+    /** Re-reads the state every 2 s, so the notification changes at most that often (07 §11). */
+    private suspend fun updateStatusLoop() {
+        var shown: DriveStatusLine? = null
+        while (scope.isActive) {
+            val line = DriveStatusLine.from(location.state.value)
+            if (line != shown) {
+                notification.update(line)
+                shown = line
+            }
+            delay(NOTIFICATION_INTERVAL_MS)
+        }
+    }
+
+    private fun stopEverything() {
+        statusJob?.cancel()
+        location.stop()
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        location.stop()
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    companion object {
+        const val ACTION_STOP = "uz.itcode.ogoh.action.STOP_DRIVE"
+        private const val NOTIFICATION_INTERVAL_MS = 2_000L
+
+        /** Callers check location permission first: a started service must enter the foreground. */
+        fun start(context: Context) {
+            try {
+                ContextCompat.startForegroundService(context, Intent(context, DriveService::class.java))
+            } catch (e: IllegalStateException) {
+                Timber.w(e, "Drive service: start not allowed")
+            }
+        }
+    }
+}
