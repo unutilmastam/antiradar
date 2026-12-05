@@ -52,8 +52,13 @@ jobs:
       # and commits them back to the branch; otherwise it verifies against them.
       - name: Screenshot mode
         id: shots
+        # A push whose head commit message contains [record-screenshots] also re-records
+        # (intended visual changes, e.g. new icons). Passed via env, never interpolated into the script.
+        env:
+          HEAD_MSG: ${{ github.event.head_commit.message }}
         run: |
           if [ "${{ inputs.record_screenshots }}" = "true" ] || \
+             printf '%s' "$HEAD_MSG" | grep -qF '[record-screenshots]' || \
              ! ls core/designsystem/src/test/screenshots/*/*.png > /dev/null 2>&1; then
             echo "mode=record" >> "$GITHUB_OUTPUT"
           else
