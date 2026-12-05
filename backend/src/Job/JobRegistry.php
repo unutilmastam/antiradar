@@ -43,6 +43,9 @@ final class JobRegistry
             'score' => ['schedule' => '*/5 * * * *', 'run' => function (): string {
                 return (new ScoreJob($this->pdo()))->run($this->clock->now()) . ' status changes';
             }],
+            'live-expire' => ['schedule' => '* * * * *', 'run' => function (): string {
+                return (new LiveExpireJob($this->pdo()))->run($this->clock->now()) . ' expired';
+            }],
             'snapshot-build' => ['schedule' => '*/10 * * * *', 'run' => function (): string {
                 $version = (new SnapshotBuildJob($this->pdo(), $this->snapshotStore()))->run($this->clock->now());
 

@@ -6,12 +6,15 @@ namespace Ogoh\Job;
 
 use DateTimeImmutable;
 use Ogoh\Camera\Versions;
+use Ogoh\Signal\Confidence;
 use PDO;
 use Throwable;
 
 /**
  * Status transitions by confidence (docs/02-data-pipeline.md §2). Locked objects (flag 4) never
- * change automatically. Applying queued reports and votes is added with them in Phase 6.
+ * change automatically. Reports and votes change confidence when they arrive; here the devices
+ * that reported a candidate are rewarded when it becomes ACTIVE and penalised when it is
+ * REJECTED (02 §6.1).
  */
 final class ScoreJob
 {
@@ -40,6 +43,11 @@ final class ScoreJob
             $version = Versions::next($this->pdo);
             $changed = 0;
             foreach (self::TRANSITIONS as [$from, $to, $condition]) {
+                if ($from === 'CANDIDATE') {
+                    $this->rewardReporters($condition, $to === 'ACTIVE'
+                        ? Confidence::TRUST_REPORT_ACTIVE
+                        : Confidence::TRUST_REPORT_REJECTED);
+                }
                 $update = $this->pdo->prepare(
                     "UPDATE cameras SET status = ?, version = ?, updated_at = ?"
                     . " WHERE status = ? AND flags & 4 = 0 AND {$condition}",
@@ -54,5 +62,19 @@ final class ScoreJob
         }
 
         return $changed;
+    }
+
+    /** Devices whose report created or confirmed a candidate that is about to change status. */
+    private function rewardReporters(string $condition, float $delta): void
+    {
+        $find = $this->pdo->query(
+            "SELECT DISTINCT r.device_id FROM reports r JOIN cameras c ON c.id = r.target_id"
+            . " WHERE r.target_kind = 'camera' AND c.status = 'CANDIDATE' AND c.flags & 4 = 0"
+            . " AND c.{$condition}",
+        );
+        $confidence = new Confidence($this->pdo);
+        foreach ($find === false ? [] : $find->fetchAll(PDO::FETCH_COLUMN) as $deviceId) {
+            $confidence->adjustTrust((string) $deviceId, $delta);
+        }
     }
 }
