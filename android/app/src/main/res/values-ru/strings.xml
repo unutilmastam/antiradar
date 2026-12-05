@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">OGOH</string>
-    <string name="placeholder_database">Камер в базе: %1$d · v%2$d</string>
 </resources>

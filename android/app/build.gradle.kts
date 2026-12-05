@@ -53,6 +53,9 @@ android {
         buildConfig = true
     }
 
+    // Debug "Simulyatsiya" plays the scenario routes (docs/11-quality.md §2) from assets.
+    sourceSets.getByName("debug").assets.srcDir("../../tools/routes")
+
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }

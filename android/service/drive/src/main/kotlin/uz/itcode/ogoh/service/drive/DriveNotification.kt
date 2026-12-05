@@ -11,6 +11,9 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import java.util.Locale
+import uz.itcode.ogoh.core.audio.PhraseComposer
+import uz.itcode.ogoh.core.audio.text
 
 /** Foreground notification (07 §11): silent channel, status text, "To'xtatish" action. */
 internal class DriveNotification(private val context: Context) {
@@ -70,6 +73,11 @@ internal class DriveNotification(private val context: Context) {
     }
 
     private fun text(line: DriveStatusLine): String = when (line) {
+        is DriveStatusLine.Ahead -> context.getString(
+            R.string.drive_status_ahead,
+            PhraseComposer.typePhrase(line.type).text(context).orEmpty(),
+            distance(line.distanceM),
+        )
         is DriveStatusLine.Speed -> context.getString(R.string.drive_status_speed, line.kmh)
         DriveStatusLine.Searching -> context.getString(R.string.drive_status_searching)
         DriveStatusLine.Weak -> context.getString(R.string.drive_status_weak)
@@ -81,5 +89,16 @@ internal class DriveNotification(private val context: Context) {
         const val NOTIFICATION_ID = 1
         private const val REQUEST_STOP = 1
         private const val REQUEST_OPEN = 2
+        private const val METERS_PER_KM = 1000
+    }
+
+    /** "420 m" below 1 km, "1.2 km" above (07 §1.3). */
+    private fun distance(meters: Int): String = if (meters < METERS_PER_KM) {
+        context.getString(R.string.drive_distance_m, meters)
+    } else {
+        context.getString(
+            R.string.drive_distance_km,
+            String.format(Locale.US, "%.1f", meters / METERS_PER_KM.toDouble()),
+        )
     }
 }

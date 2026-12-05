@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="debug_gallery_label">OGOH галерея</string>
+    <string name="debug_simulation_label">OGOH симуляция</string>
+    <string name="debug_sim_stop">Остановить</string>
+    <string name="debug_sim_speed">%1$d×</string>
+    <string name="debug_sim_not_running">Режим вождения не запустился. Проверьте доступ к геолокации.</string>
+    <string name="debug_sim_no_permission">Сначала разрешите доступ к геолокации в приложении.</string>
 </resources>

@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="debug_gallery_label">OGOH galereya</string>
+    <string name="debug_simulation_label">OGOH simulyatsiya</string>
+    <string name="debug_sim_stop">To\'xtatish</string>
+    <string name="debug_sim_speed">%1$d×</string>
+    <string name="debug_sim_not_running">Haydash rejimi ishga tushmadi. Joylashuv ruxsatini tekshiring.</string>
+    <string name="debug_sim_no_permission">Avval ilovada joylashuvga ruxsat bering.</string>
 </resources>

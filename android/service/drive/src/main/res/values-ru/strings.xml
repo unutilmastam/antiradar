@@ -6,5 +6,8 @@
     <string name="drive_status_searching">OGOH активен · поиск GPS</string>
     <string name="drive_status_weak">OGOH активен · слабый сигнал GPS</string>
     <string name="drive_status_lost">OGOH активен · нет сигнала GPS</string>
+    <string name="drive_status_ahead">Впереди: %1$s · %2$s</string>
+    <string name="drive_distance_m">%1$d м</string>
+    <string name="drive_distance_km">%1$s км</string>
     <string name="drive_action_stop">Остановить</string>
 </resources>

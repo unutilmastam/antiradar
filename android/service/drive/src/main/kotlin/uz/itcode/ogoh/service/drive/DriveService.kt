@@ -22,12 +22,14 @@ import timber.log.Timber
 import uz.itcode.ogoh.core.location.LocationRepository
 
 /**
- * Drive mode foreground service (01 §2.5). Owns the GPS session; screens observe
- * [LocationRepository.state]. Type `location` only until BLE (Phase 9).
+ * Drive mode foreground service (01 §2.5). Owns the GPS and the alert pipeline ([DriveSession]);
+ * screens observe [DriveSession.state]. Type `location` only until BLE (Phase 9).
  */
 @AndroidEntryPoint
 class DriveService : Service() {
     @Inject lateinit var location: LocationRepository
+
+    @Inject lateinit var session: DriveSession
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var notification: DriveNotification
@@ -46,6 +48,7 @@ class DriveService : Service() {
             return START_NOT_STICKY
         }
         location.start(scope)
+        session.run(scope)
         if (statusJob?.isActive != true) statusJob = scope.launch { updateStatusLoop() }
         return START_STICKY
     }
@@ -64,7 +67,7 @@ class DriveService : Service() {
             ServiceCompat.startForeground(
                 this,
                 DriveNotification.NOTIFICATION_ID,
-                notification.build(DriveStatusLine.from(location.state.value)),
+                notification.build(DriveStatusLine.from(session.state.value)),
                 type,
             )
             true
@@ -83,7 +86,7 @@ class DriveService : Service() {
     private suspend fun updateStatusLoop() {
         var shown: DriveStatusLine? = null
         while (scope.isActive) {
-            val line = DriveStatusLine.from(location.state.value)
+            val line = DriveStatusLine.from(session.state.value)
             if (line != shown) {
                 notification.update(line)
                 shown = line
@@ -94,12 +97,14 @@ class DriveService : Service() {
 
     private fun stopEverything() {
         statusJob?.cancel()
+        session.stop()
         location.stop()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
     override fun onDestroy() {
+        session.stop()
         location.stop()
         scope.cancel()
         super.onDestroy()
