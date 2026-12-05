@@ -142,6 +142,7 @@ AlertCard o'rnida chiqadi:
 - Ekranning pastki qismida, ActionBar ustida, to'liq kenglik, balandlik 104 (M) / 96 (T), `bg.overlay`, yuqori chegara 1 dp `border.strong`.
 - Chapda: kamera turi ikonka 32 + `body.strong` "Bu yerda kamera bormidi?" + `caption` tur nomi.
 - O'ngda 2 tugma 72 dp balandlik, 160 dp kenglik: `Secondary` "Yo'q", `Primary` "Ha". Oraliq 16.
+- T: 411 dp kenglikda matn yonida 2 × 160 dp tugma sig'maydi, shuning uchun tugmalar matn ostida, teng kenglikda (balandlik ≥ 96).
 - Yuqori chetda 8 s teskari hisob chizig'i 2 dp. Javobsiz — yopiladi, hech narsa yuborilmaydi.
 - Overlay rejimida: overlay 320×120 ga kengayadi, xuddi shu 2 tugma (56 dp).
 
