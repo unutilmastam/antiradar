@@ -8,6 +8,14 @@ Magnitolalarning aksariyatida o'zbekcha TTS yo'q. Shuning uchun ovoz **oldindan 
 - Fayl nomi: `res/raw/v_{voice}_{key}.ogg`, masalan `v_m_cam_speed.ogg`. Bir to'plam ≈ 70 fayl, ≈ 600 KB.
 - Ovozni loyiha egasi o'zi studiyada yozishi mumkin, yoki professional diktor.
 
+### 1.1 Yozuvlar tayyor bo'lgunicha
+Ilova yozuvsiz ham ishlaydi, har bir ibora uchun tartib:
+1. `res/raw/v_{voice}_{key}.ogg` bor bo'lsa — yozuv (asosiy yo'l).
+2. Yo'q bo'lsa va qurilmada ilova tili (uz/ru) uchun tizim TTS bo'lsa — o'sha bo'laklarning matni (`strings.xml`, `voice_*`) TTS bilan, bir ibora sifatida aytiladi.
+3. Hech biri bo'lmasa — faqat signal: `APPROACH` uchun `tone_near` ikki marta (oraliq 120 ms). O'zbek tilida boshqa tilga (rus) o'tilmaydi — haydovchi ekranda ko'radi.
+
+Sabab: yozuv sessiyasi 11-bosqichgacha bo'lmasligi mumkin, lekin 4-bosqichdan boshlab ilova telefonda sinovdan o'tkaziladi.
+
 ## 2. Iboralar
 | Kalit | Matn |
 |---|---|
