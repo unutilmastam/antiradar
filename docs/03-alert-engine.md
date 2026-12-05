@@ -40,7 +40,7 @@ Mashina speedometri odatda 3–8% ko'proq ko'rsatadi. OGOH GPS tezligini ko'rsat
 ## 2. Kamera indeksi (`CameraIndex`)
 
 - Butun baza RAM'da (10 000 obyekt ≈ 1 MB). Room'dan ilova ishga tushganda yuklanadi, sync'dan keyin atomik almashtiriladi (`AtomicReference<IndexSnapshot>`).
-- To'r: `0.01° × 0.01°` katakchalar (`HashMap<Long, IntArray>`). Kalit: `(floor(lat*100) shl 32) or floor(lng*100)`.
+- To'r: `0.01° × 0.01°` katakchalar (`HashMap<Long, IntArray>`). Kalit serverdagi `cell` ustuni bilan bir xil: `floor(lat*100) * 100000 + floor(lng*100)` (`GeoCell`, 05 §1) — Room va server indekslari bitta formulada.
 - So'rov: joriy katakcha + 8 qo'shni (≈ 3.3 × 2.7 km maydon) → ≈ 0.1 ms.
 - Masofa: ekvirektangulyar yaqinlashish (`< 5 km` da xato < 0.1%). Haversine faqat testlarda tekshiruv uchun.
 
