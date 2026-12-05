@@ -34,6 +34,22 @@ data class AvgSectionEntity(
     val speedLimit: Int,
 )
 
+/**
+ * A report or vote not yet accepted by the server (05 §2). [payloadJson] is the exact request
+ * body, so a retry is byte-for-byte the same request and the server's `client_id` dedup holds.
+ *
+ * @property kind `report` | `vote`
+ * @property createdAt wall clock, epoch ms (used to drop entries older than 7 days)
+ */
+@Entity(tableName = "outbox", indices = [Index("createdAt")])
+data class OutboxEntity(
+    @PrimaryKey val clientId: String,
+    val kind: String,
+    val payloadJson: String,
+    val createdAt: Long,
+    val attempts: Int = 0,
+)
+
 @Entity(tableName = "sync_state")
 data class SyncStateEntity(@PrimaryKey val key: String, val value: String)
 

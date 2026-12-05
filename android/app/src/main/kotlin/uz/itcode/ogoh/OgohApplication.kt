@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import uz.itcode.ogoh.data.cameras.CameraRepository
 import uz.itcode.ogoh.data.cameras.CameraSyncWorker
+import uz.itcode.ogoh.data.reports.OutboxWorker
 
 @HiltAndroidApp
 class OgohApplication : Application() {
@@ -23,5 +24,7 @@ class OgohApplication : Application() {
         // Offline first: the index comes from Room before any network (05 §2).
         appScope.launch { cameras.restore() }
         CameraSyncWorker.schedule(this)
+        // Reports and votes left unsent by an earlier run.
+        OutboxWorker.schedule(this)
     }
 }
