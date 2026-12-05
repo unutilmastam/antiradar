@@ -70,6 +70,7 @@
 - `:feature:*` → `:core:*`, `:data:*`. Feature'lar bir-biriga bog'lanmaydi.
 - `:service:drive` → `:engine:*`, `:data:*`, `:core:location`, `:core:audio`, `:hw:laser`.
 - `:engine:*` → faqat `:core:model`. Android API ishlatilmaydi → JVM unit testlar tez ishlaydi.
+- `:data:cameras` → `:engine:alert`: sync'dan keyin `CameraIndex` ni u quradi va almashtiradi (§2.5 p.6).
 - `:app` hamma narsani yig'adi.
 
 ### 2.4 Ruxsat etilgan kutubxonalar
@@ -79,7 +80,7 @@
 | UI | Compose BOM, Navigation Compose |
 | DB | Room (KSP) |
 | Sozlamalar | DataStore |
-| Tarmoq | OkHttp 4, Retrofit 2, kotlinx.serialization |
+| Tarmoq | OkHttp 4, Retrofit 2, kotlinx.serialization (ixcham massivli javoblar uchun Retrofit shart emas — `OkHttp` + `JsonArray`) |
 | Fon ishlari | WorkManager |
 | Xarita | MapLibre Native Android |
 | BLE | Nordic Android-BLE-Library |

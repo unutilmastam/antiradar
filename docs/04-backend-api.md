@@ -17,7 +17,9 @@ Javob:
 ```json
 { "device_id": "d_8f3k...", "device_secret": "base64-32-bayt", "trust": 0.5 }
 ```
-`device_secret` qurilmada `EncryptedSharedPreferences` da (API 23+), bo'lmasa Keystore bilan shifrlangan DataStore'da.
+`device_secret` qurilmada Android Keystore kaliti (AES-256-GCM) bilan shifrlangan holda saqlanadi (API 23+). `EncryptedSharedPreferences` (`security-crypto`) ishlatilmaydi: kutubxona eskirgan (deprecated) deb e'lon qilingan.
+
+`install_id` qayta yuborilsa (ilova ma'lumotlari tiklangan), server o'sha `device_id` uchun **yangi** `device_secret` beradi, eskisi bekor bo'ladi.
 
 ### 2.2 So'rov imzosi
 Har so'rov sarlavhalari:
@@ -26,7 +28,12 @@ X-Device-Id: d_8f3k...
 X-Timestamp: 1733400000            (unix soniya, server bilan farq ≤ 300 s)
 X-Signature: hex(HMAC_SHA256(secret, method + "\n" + path + "\n" + timestamp + "\n" + sha256(body)))
 ```
-Noto'g'ri imzo → `401`. Server vaqti `Date` sarlavhasida qaytadi, mijoz farqni saqlab tuzatadi.
+- `path` — so'rov qatori: yo'l va so'roq belgisidan keyingi qism, yuborilgandek (`/v1/cameras/delta?since=18200`). Shunda `since` kabi parametrlarni ham o'zgartirib bo'lmaydi.
+- `sha256(body)` — hex, kichik harflar; tanasiz so'rovda bo'sh qatorning xeshi (`e3b0c442...b855`).
+
+Noto'g'ri imzo, noma'lum yoki bloklangan qurilma → `401` (`code`: `unauthorized`). Vaqt farqi 300 s dan katta → `401` (`code`: `clock_skew`). Server vaqti har javobning `Date` sarlavhasida qaytadi, mijoz farqni saqlab tuzatadi va so'rovni bir marta qaytaradi.
+
+Imzosiz endpointlar: `GET /v1/health`, `POST /v1/devices/register`. Qolganlari imzo talab qiladi.
 
 ### 2.3 Cheklovlar (rate limit)
 | Endpoint | Limit |
@@ -70,9 +77,12 @@ Ixcham massiv — 10 000 kamera ≈ 450 KB JSON → gzip ≈ 120 KB.
 ### 3.3 Delta
 `GET /v1/cameras/delta?since=18200`
 ```json
-{ "version": 18342, "upserts": [ [...] ], "deletes": [10011, 10099], "full_required": false }
+{ "version": 18342, "upserts": [ [...] ], "deletes": [10011, 10099], "full_required": false,
+  "avg_sections": [ [501, 10240, 10241, 4820, 70] ] }
 ```
 `since` 2000 versiyadan eski bo'lsa → `full_required: true`, mijoz snapshot oladi.
+`avg_sections` — har doim to'liq ro'yxat (yuzlab qator, kichik): uchastkalar uchun alohida delta yuritilmaydi.
+Delta `cameras.version` bo'yicha bazadan to'g'ridan-to'g'ri olinadi (`idx_status_version`); alohida delta fayllari yozilmaydi.
 
 ### 3.4 Jonli qatlam
 `GET /v1/live?lat=38.27&lng=67.89&r=30` (km, maks. 50)

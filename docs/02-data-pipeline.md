@@ -140,7 +140,7 @@ Haydovchi CANDIDATE yoki STALE nuqtadan o'tganda:
 ## 8. Mijozga tarqatish
 - Faqat `ACTIVE`, `STALE` va jonli voqealar yuboriladi.
 - Har o'zgarish global `version` raqamini oshiradi (`cameras.version` = `MAX`+1).
-- Cron `snapshot-build` (har 10 daqiqa, faqat o'zgarish bo'lsa): to'liq snapshot `.json.gz` va oxirgi 2000 versiyaning delta jurnali.
+- Cron `snapshot-build` (har 10 daqiqa, faqat o'zgarish bo'lsa): to'liq snapshot `.json.gz`. Delta (oxirgi 2000 versiya) so'rov paytida `cameras.version` bo'yicha olinadi (04 §3.3).
 - Format va endpointlar: 04-hujjat.
 
 ## 9. Sifat ko'rsatkichlari (admin panelda)
