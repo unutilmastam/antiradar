@@ -56,7 +56,7 @@ class DriveUiTest {
     }
 
     @Test
-    fun `no GPS hides the speed; an active alert still wins over the error`() {
+    fun `no GPS hides the speed, an active alert still wins over the error`() {
         val ui = DriveUi.from(DriveSamples.noGps)
         assertNull(ui.speedKmh)
         assertEquals(DriveContent.NoGps, ui.content)
