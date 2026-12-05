@@ -1,0 +1,66 @@
+package uz.itcode.ogoh.core.database
+
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import uz.itcode.ogoh.core.model.AvgSection
+import uz.itcode.ogoh.core.model.Camera
+import uz.itcode.ogoh.core.model.CameraStatus
+import uz.itcode.ogoh.core.model.CameraType
+import uz.itcode.ogoh.core.model.GeoCell
+import uz.itcode.ogoh.core.model.GeoPoint
+
+/** docs/05-database.md §2. `status` is the wire letter: "A" | "S". */
+@Entity(tableName = "cameras", indices = [Index("cell")])
+data class CameraEntity(
+    @PrimaryKey val id: Int,
+    val type: String,
+    val lat: Double,
+    val lng: Double,
+    val cell: Long,
+    val heading: Int?,
+    val speedLimit: Int?,
+    val confidence: Float,
+    val status: String,
+    val flags: Int,
+)
+
+@Entity(tableName = "avg_sections")
+data class AvgSectionEntity(
+    @PrimaryKey val id: Int,
+    val startId: Int,
+    val endId: Int,
+    val lengthM: Int,
+    val speedLimit: Int,
+)
+
+@Entity(tableName = "sync_state")
+data class SyncStateEntity(@PrimaryKey val key: String, val value: String)
+
+fun Camera.toEntity() = CameraEntity(
+    id = id,
+    type = type.name,
+    lat = point.lat,
+    lng = point.lng,
+    cell = GeoCell.of(point),
+    heading = headingDeg,
+    speedLimit = speedLimit,
+    confidence = confidence,
+    status = status.wire,
+    flags = flags,
+)
+
+/** `null` for rows a newer server wrote with a type or status this app version does not know. */
+fun CameraEntity.toModel(): Camera? {
+    val cameraType = CameraType.entries.firstOrNull { it.name == type }
+    val cameraStatus = CameraStatus.fromWire(status)
+    return if (cameraType == null || cameraStatus == null) {
+        null
+    } else {
+        Camera(id, cameraType, GeoPoint(lat, lng), heading, speedLimit, confidence, cameraStatus, flags)
+    }
+}
+
+fun AvgSection.toEntity() = AvgSectionEntity(id, startId, endId, lengthM, speedLimit)
+
+fun AvgSectionEntity.toModel() = AvgSection(id, startId, endId, lengthM, speedLimit)
