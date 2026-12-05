@@ -59,7 +59,8 @@ jobs:
         run: |
           if [ "${{ inputs.record_screenshots }}" = "true" ] || \
              printf '%s' "$HEAD_MSG" | grep -qF '[record-screenshots]' || \
-             ! ls core/designsystem/src/test/screenshots/*/*.png > /dev/null 2>&1; then
+             ! ls core/designsystem/src/test/screenshots/*/*.png > /dev/null 2>&1 || \
+             ! ls feature/drive/src/test/screenshots/*/*.png > /dev/null 2>&1; then
             echo "mode=record" >> "$GITHUB_OUTPUT"
           else
             echo "mode=verify" >> "$GITHUB_OUTPUT"
@@ -67,22 +68,22 @@ jobs:
 
       - name: Verify screenshots
         if: steps.shots.outputs.mode == 'verify'
-        run: ./gradlew --stacktrace :core:designsystem:verifyRoborazziDebug
+        run: ./gradlew --stacktrace :core:designsystem:verifyRoborazziDebug :feature:drive:verifyRoborazziDebug
 
       - name: Record screenshots
         if: steps.shots.outputs.mode == 'record'
-        run: ./gradlew --stacktrace :core:designsystem:recordRoborazziDebug
+        run: ./gradlew --stacktrace :core:designsystem:recordRoborazziDebug :feature:drive:recordRoborazziDebug
 
       - name: Commit recorded screenshots
         if: steps.shots.outputs.mode == 'record' && github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add core/designsystem/src/test/screenshots
+          git add core/designsystem/src/test/screenshots feature/drive/src/test/screenshots
           if git diff --cached --quiet; then
             echo "No screenshot changes"
           else
-            git commit -m "test(designsystem): record screenshot baselines"
+            git commit -m "test(ui): record screenshot baselines"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
@@ -91,7 +92,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: screenshot-diffs
-          path: android/core/designsystem/build/outputs/roborazzi/
+          path: |
+            android/core/designsystem/build/outputs/roborazzi/
+            android/feature/drive/build/outputs/roborazzi/
           retention-days: 7
 
       # Release signing: secrets are set by the owner (docs/SETUP.md).

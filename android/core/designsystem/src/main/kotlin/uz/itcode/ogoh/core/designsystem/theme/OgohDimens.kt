@@ -59,6 +59,8 @@ data class OgohDimens(
     val signList: Dp,
     val verifyHeight: Dp,
     val sheetSideWidth: Dp,
+    /** Drive screen bottom bar (07 §1.1–1.2); its buttons are `OgohButtonSize.Driver`. */
+    val actionBarHeight: Dp,
 ) {
     companion object {
         private val MinCompactTouch = 56.dp
@@ -85,6 +87,7 @@ data class OgohDimens(
             signList = 48.dp,
             verifyHeight = 96.dp,
             sheetSideWidth = 440.dp,
+            actionBarHeight = 88.dp,
         )
 
         val HeadUnit = OgohDimens(
@@ -109,6 +112,7 @@ data class OgohDimens(
             signList = 48.dp,
             verifyHeight = 104.dp,
             sheetSideWidth = 440.dp,
+            actionBarHeight = 96.dp,
         )
 
         fun forProfile(profile: DeviceProfile): OgohDimens = when {
@@ -135,7 +139,19 @@ data class OgohDimens(
                 signCard = signCard * s,
                 verifyHeight = verifyHeight * s,
                 sheetSideWidth = sheetSideWidth * s,
+                actionBarHeight = actionBarHeight * s,
             )
         }
     }
+}
+
+/** Drive screen proportions (07 §1.1–1.2). */
+object OgohDriveLayout {
+    /** Head unit: speed column is 38% of the width, 280..420 dp. */
+    const val SPEED_COLUMN_FRACTION = 0.38f
+    val speedColumnMin = 280.dp
+    val speedColumnMax = 420.dp
+
+    /** Phone portrait: the speed block takes 30% of the height. */
+    const val PHONE_SPEED_FRACTION = 0.3f
 }

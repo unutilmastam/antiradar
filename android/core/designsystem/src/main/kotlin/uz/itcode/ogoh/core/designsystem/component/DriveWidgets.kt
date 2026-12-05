@@ -21,6 +21,7 @@ import uz.itcode.ogoh.core.designsystem.format.AverageSpeedLevel
 import uz.itcode.ogoh.core.designsystem.format.DistanceUnit
 import uz.itcode.ogoh.core.designsystem.format.averageSpeedLevel
 import uz.itcode.ogoh.core.designsystem.format.formatDistance
+import uz.itcode.ogoh.core.designsystem.format.formatSpeed
 import uz.itcode.ogoh.core.designsystem.icon.CameraTypeIcon
 import uz.itcode.ogoh.core.designsystem.icon.labelRes
 import uz.itcode.ogoh.core.designsystem.theme.OgohIconSize
@@ -63,12 +64,13 @@ fun UpcomingList(items: List<UpcomingItem>, modifier: Modifier = Modifier) {
 /**
  * Average speed section panel (07 §2), shown instead of the AlertCard.
  *
+ * @param averageKmh `null` in the first seconds of the section (shown as "—").
  * @param allowedKmh maximum speed for the rest of the section that keeps the average legal.
  */
 @Composable
 fun AverageSpeedPanel(
     speedLimitKmh: Int?,
-    averageKmh: Int,
+    averageKmh: Int?,
     remainingMeters: Int,
     allowedKmh: Int?,
     progress: Float,
@@ -76,7 +78,7 @@ fun AverageSpeedPanel(
 ) {
     val colors = OgohTheme.colors
     val dimens = OgohTheme.dimens
-    val level = averageSpeedLevel(averageKmh, speedLimitKmh)
+    val level = averageKmh?.let { averageSpeedLevel(it, speedLimitKmh) } ?: AverageSpeedLevel.Normal
     val averageColor = when (level) {
         AverageSpeedLevel.Normal -> colors.textPrimary
         AverageSpeedLevel.Near -> colors.caution
@@ -109,7 +111,7 @@ fun AverageSpeedPanel(
                 SpeedLimitSign(speedLimitKmh, dimens.signCard)
             }
             Row {
-                AverageColumn(stringResource(R.string.ds_avg_average), averageKmh.toString(), kmh, averageColor)
+                AverageColumn(stringResource(R.string.ds_avg_average), formatSpeed(averageKmh), kmh, averageColor)
                 AverageColumn(stringResource(R.string.ds_avg_remaining), remaining.value, remainingUnit)
                 AverageColumn(stringResource(R.string.ds_avg_allowed), allowedKmh?.toString() ?: "—", kmh)
             }

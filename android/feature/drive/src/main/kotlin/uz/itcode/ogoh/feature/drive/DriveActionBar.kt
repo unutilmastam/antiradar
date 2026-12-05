@@ -1,0 +1,81 @@
+package uz.itcode.ogoh.feature.drive
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import uz.itcode.ogoh.core.designsystem.component.OgohButton
+import uz.itcode.ogoh.core.designsystem.component.OgohButtonSize
+import uz.itcode.ogoh.core.designsystem.component.OgohButtonVariant
+import uz.itcode.ogoh.core.designsystem.component.OgohIconButton
+import uz.itcode.ogoh.core.designsystem.icon.OgohIcon
+import uz.itcode.ogoh.core.designsystem.theme.OgohTheme
+
+/**
+ * Bottom bar (07 §1.1–1.2): map, report (primary, double width), sound, settings. Map, report and
+ * settings belong to later phases (10, 6, 7) and stay disabled until then; sound mutes now.
+ */
+@Composable
+internal fun DriveActionBar(muted: Boolean, actions: DriveActions, wide: Boolean) {
+    val dimens = OgohTheme.dimens
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(dimens.actionBarHeight)
+            .padding(horizontal = dimens.screenEdge),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimens.touchGap),
+    ) {
+        val soundIcon = if (muted) OgohIcon.VolumeX else OgohIcon.Volume2
+        val soundLabel = stringResource(if (muted) R.string.drive_action_unmute else R.string.drive_action_mute)
+        val square = OgohButtonSize.Driver.height
+        if (wide) {
+            Secondary(stringResource(R.string.drive_action_map), OgohIcon.Map, null, Modifier.weight(1f))
+            Report(stringResource(R.string.drive_action_report), Modifier.weight(2f))
+            Secondary(stringResource(R.string.drive_action_sound), soundIcon, actions.onToggleMute, Modifier.weight(1f))
+            Secondary(stringResource(R.string.drive_action_settings), OgohIcon.Settings2, null, Modifier.weight(1f))
+        } else {
+            Square(OgohIcon.Map, stringResource(R.string.drive_action_map), null, square)
+            Report(stringResource(R.string.drive_action_report_short), Modifier.weight(1f))
+            Square(soundIcon, soundLabel, actions.onToggleMute, square)
+            Square(OgohIcon.Settings2, stringResource(R.string.drive_action_settings), null, square)
+        }
+    }
+}
+
+@Composable
+private fun Report(text: String, modifier: Modifier) {
+    OgohButton(text, {}, modifier, OgohButtonVariant.Primary, OgohButtonSize.Driver, OgohIcon.Plus, enabled = false)
+}
+
+/** `onClick == null`: the feature is not built yet, the button is disabled. */
+@Composable
+private fun Secondary(text: String, icon: OgohIcon, onClick: (() -> Unit)?, modifier: Modifier) {
+    OgohButton(
+        text = text,
+        onClick = onClick ?: {},
+        modifier = modifier,
+        variant = OgohButtonVariant.Secondary,
+        size = OgohButtonSize.Driver,
+        icon = icon,
+        enabled = onClick != null,
+    )
+}
+
+@Composable
+private fun Square(icon: OgohIcon, description: String, onClick: (() -> Unit)?, size: Dp) {
+    OgohIconButton(
+        icon = icon,
+        contentDescription = description,
+        onClick = onClick ?: {},
+        variant = OgohButtonVariant.Secondary,
+        size = size,
+        enabled = onClick != null,
+    )
+}
