@@ -13,6 +13,9 @@ roborazzi = "1.40.1"
 ktlintGradle = "12.1.2"
 ktlint = "1.5.0"
 detekt = "1.23.8"
+coroutines = "1.9.0"
+datastore = "1.1.1"
+timber = "5.0.1"
 # Kotlin version detekt 1.23.8 was compiled with; its classpath must not follow the project's Kotlin.
 detektKotlin = "2.0.21"
 
@@ -40,6 +43,11 @@ androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-te
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 detekt-api = { group = "io.gitlab.arturbosch.detekt", name = "detekt-api", version.ref = "detekt" }
 detekt-test = { group = "io.gitlab.arturbosch.detekt", name = "detekt-test", version.ref = "detekt" }
+kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
+androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
 
 # Gradle plugins used by build-logic convention plugins
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
