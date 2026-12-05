@@ -1,5 +1,13 @@
 # Changelog
 
+## Bosqich 10 — Xarita (2026-12-05)
+- `:feature:map`: MapLibre 13.0.2 (Kotlin 2.1 bilan mos oxirgi versiya), OpenFreeMap vektor tayllari; uslublar `tools/map/generate_styles.py` dan — monoxrom qorong'i va yorug', POI/relyefsiz, 15-zoomdan 3D binolar.
+- "Kuzatish" rejimi: xarita yo'nalishga buriladi, 3D da 50° qiyalik; foydalanuvchi surganda to'xtaydi, "Markazlash" qaytaradi. Magnitolada +/− tugmalari.
+- Kameralar: tur ikonkali markerlar, yo'nalish sektori, STALE punktir, jonli radar ko'k; 13-zoomdan pastda klaster (bosilsa yaqinlashadi). 10 000 kamera GeoJSON ga fonda, baza o'zgargandagina.
+- Marker sheet: tur, chegara belgisi, ishonch (yuqori/o'rta/past), manba (OSM/haydovchilar). "Bor"/"Yo'q" faqat to'xtaganda ko'rinadi, yuborish 6-bosqichda.
+- "3D xarita" sozlamasi (Avto: telefon va 64-bit magnitola), Drive ekranidagi "Xarita" tugmasi ishlaydi, orqaga tugmasi Drive ga qaytaradi.
+- Cheklov: "Oxirgi tasdiq: N kun oldin" hali yo'q (mijoz bazasida sana saqlanmaydi); tayl manzili serverdan (`/v1/config`) 11-bosqichda.
+
 ## Bosqich 4 — Ogohlantirish dvigateli, Drive ekrani, ovoz (2026-12-05)
 - `:engine:alert`: ko'rish masofasi L, 5 ta shart, 2/3 fiksatsiya histerezisi, APPROACH/NEAR/OVER/PASSED, 10 daqiqalik takror taqiqi (U-burilishda bekor), 80 m guruhlar, to'xtaganda va GPS yo'qolganda muzlatish (30 s), o'rtacha tezlik uchastkasi va "Ruxsat" formulasi. 10 000 kamera bilan bitta fiksatsiya ≈ 0.06 ms (JVM).
 - 11 §2 dagi S1–S12 stsenariylari: `tools/routes/generate.py` GPX + kameralar + kutilgan voqealarni yozadi, test ularni haqiqiy GPS filtri orqali o'ynatadi (±2 s). S4 dvigateldagi xatoni topdi: burilgandan keyin orqada qolgan kamera "o'tildi" deb ovoz chiqarardi — tuzatildi (03 §3.3).
