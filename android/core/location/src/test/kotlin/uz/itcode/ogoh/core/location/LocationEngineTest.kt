@@ -2,7 +2,6 @@ package uz.itcode.ogoh.core.location
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -40,7 +39,7 @@ class LocationEngineTest {
         assertEquals(GpsStatus.SEARCHING, engine.onTick(1_000).status)
         val state = feed(drive(1..1))
         assertEquals(GpsStatus.OK, state.status)
-        assertNotNull(state.fix)
+        checkNotNull(state.fix)
     }
 
     @Test
@@ -65,7 +64,7 @@ class LocationEngineTest {
         val jumped = GeoMath.offset(GeoPoint(good.lat, good.lng), 0.0, 200.0)
         val state = engine.onLocation(good.copy(lat = jumped.lat, lng = jumped.lng), good.timeMs + 100)
         assertEquals(RejectReason.JUMP, engine.lastReject)
-        val fix = assertNotNull(state.fix)
+        val fix = checkNotNull(state.fix)
         // Still the last good point (10 s), no teleport.
         assertTrue(GeoMath.distanceM(fix.point, GeoMath.offset(start, 90.0, 200.0)) < 1.0)
         val next = feed(drive(12..12))
@@ -80,16 +79,16 @@ class LocationEngineTest {
         engine.onLocation(RawLocation(bad.lat, bad.lng, 5.0, 0), 100)
         val states = drive(1..5).map { engine.onLocation(it, it.timeMs + 100) }
         assertEquals(GpsStatus.OK, states.last().status)
-        val fix = assertNotNull(states.last().fix)
+        val fix = checkNotNull(states.last().fix)
         assertTrue(GeoMath.distanceM(fix.point, GeoMath.offset(start, 90.0, 100.0)) < 1.0)
     }
 
     @Test
     fun `speed and heading are derived from two points without doppler`() {
         val state = feed(drive(1..10, speedMps = 15.0, bearing = 45.0, doppler = false))
-        val fix = assertNotNull(state.fix)
+        val fix = checkNotNull(state.fix)
         assertEquals(15.0, fix.speedMps, 0.3)
-        assertEquals(45.0, assertNotNull(fix.headingDeg), 1.0)
+        assertEquals(45.0, checkNotNull(fix.headingDeg), 1.0)
     }
 
     @Test
@@ -100,8 +99,8 @@ class LocationEngineTest {
         val stopped = (6..10).map {
             RawLocation(last.lat, last.lng, 5.0, it * 1000L, speedMps = 0.3, bearingDeg = 271.0)
         }
-        val fix = assertNotNull(feed(stopped).fix)
-        assertEquals(90.0, assertNotNull(fix.headingDeg), 1e-6)
+        val fix = checkNotNull(feed(stopped).fix)
+        assertEquals(90.0, checkNotNull(fix.headingDeg), 1e-6)
     }
 
     @Test
@@ -109,7 +108,7 @@ class LocationEngineTest {
         val noisy = drive(1..30, speedMps = 20.0).mapIndexed { i, raw ->
             raw.copy(speedMps = if (i % 2 == 0) 23.0 else 17.0, speedAccuracyMps = 2.0)
         }
-        val fix = assertNotNull(feed(noisy).fix)
+        val fix = checkNotNull(feed(noisy).fix)
         assertTrue(fix.speedMps in 18.5..21.5, "speed ${fix.speedMps}")
     }
 
@@ -120,7 +119,7 @@ class LocationEngineTest {
 
         val at3s = engine.onTick(13_000)
         assertEquals(GpsStatus.PREDICTED, at3s.status)
-        val predicted = assertNotNull(at3s.fix)
+        val predicted = checkNotNull(at3s.fix)
         assertTrue(predicted.isPredicted)
         assertEquals(60.0, GeoMath.distanceM(lastReal, predicted.point), 0.5)
 
@@ -132,7 +131,7 @@ class LocationEngineTest {
         // Exit after 8 s gap: real fixes take over again, no jump rejection.
         val exit = feed(drive(18..19, speedMps = 20.0, bearing = 90.0))
         assertEquals(GpsStatus.OK, exit.status)
-        assertFalse(assertNotNull(exit.fix).isPredicted)
+        assertFalse(checkNotNull(exit.fix).isPredicted)
     }
 
     @Test
