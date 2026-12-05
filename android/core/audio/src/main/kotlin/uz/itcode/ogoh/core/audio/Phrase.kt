@@ -6,6 +6,7 @@ package uz.itcode.ogoh.core.audio
  */
 enum class Phrase(val key: String) {
     CAM_SPEED("cam_speed"),
+    CAM_DUMMY("cam_dummy"),
     CAM_AVERAGE_START("cam_average_start"),
     CAM_AVERAGE_END("cam_average_end"),
     CAM_REDLIGHT("cam_redlight"),
@@ -14,11 +15,13 @@ enum class Phrase(val key: String) {
     RADAR_MOBILE("radar_mobile"),
     POLICE_POST("police_post"),
     TWO_CAMERAS("two_cameras"),
+    THREE_CAMERAS("three_cameras"),
     LIMIT("limit"),
     LASER("laser"),
     GPS_LOST("gps_lost"),
     GPS_BACK("gps_back"),
     MODULE_LOST("module_lost"),
+    MODULE_BACK("module_back"),
     OVER_AVG("over_avg"),
     AHEAD("ahead"),
     N_10("n_10"),
@@ -46,6 +49,12 @@ enum class Phrase(val key: String) {
     N_800M("n_800m"),
     N_900M("n_900m"),
     N_1KM("n_1km"),
+    N_1_5KM("n_1_5km"),
+    SLOW_DOWN("slow_down"),
+    REPORT_SENT("report_sent"),
+    THANKS("thanks"),
+    VERIFY_ASK("verify_ask"),
+    SOUND_ON("sound_on"),
 }
 
 /** Queue priority (09 §3): a new cue interrupts the current one only when it is higher. */

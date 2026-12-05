@@ -27,12 +27,16 @@ class PhraseComposerTest {
         assertEquals(listOf(Phrase.CAM_SPEED, Phrase.LIMIT, Phrase.N_70, Phrase.AHEAD, Phrase.N_400M), cue.parts)
         assertEquals(Phrase.N_1KM, PhraseComposer.distancePhrase(960.0))
         assertEquals(Phrase.N_100M, PhraseComposer.distancePhrase(20.0))
+        assertEquals(Phrase.N_1KM, PhraseComposer.distancePhrase(1_240.0))
+        assertEquals(Phrase.N_1_5KM, PhraseComposer.distancePhrase(1_260.0))
     }
 
     @Test
     fun `group says two cameras with the first limit`() {
         val cue = PhraseComposer.compose(started(group = 2, limit = 60)) as AudioCue.Speak
         assertEquals(listOf(Phrase.TWO_CAMERAS, Phrase.LIMIT, Phrase.N_60), cue.parts)
+        val three = PhraseComposer.compose(started(group = 4, limit = null)) as AudioCue.Speak
+        assertEquals(listOf(Phrase.THREE_CAMERAS), three.parts)
     }
 
     @Test
@@ -61,5 +65,6 @@ class PhraseComposerTest {
     @Test
     fun `every camera type has a phrase`() {
         CameraType.entries.forEach { PhraseComposer.typePhrase(it) }
+        assertEquals(Phrase.CAM_DUMMY, PhraseComposer.typePhrase(CameraType.DUMMY))
     }
 }

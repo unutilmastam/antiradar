@@ -24,7 +24,7 @@ internal class VoicePlayer(private val context: Context, private val attributes:
     private val listeners = HashMap<String, (Boolean) -> Unit>()
 
     /** Voice set from settings: `m` or `f`. */
-    var voice: String = "m"
+    var voice: String = DEFAULT_VOICE
 
     init {
         tts = TextToSpeech(context.applicationContext) { status ->
@@ -104,13 +104,21 @@ internal class VoicePlayer(private val context: Context, private val attributes:
         player.start()
     }
 
+    /** Recordings are Uzbek (09 §1.1): other UI languages go to TTS. A missing voice falls back to `m`. */
+    private fun recording(phrase: Phrase): Int {
+        val locale = ConfigurationCompat.getLocales(context.resources.configuration)[0] ?: Locale.getDefault()
+        if (locale.language != RECORDED_LANGUAGE) return 0
+        return raw("v_${voice}_${phrase.key}").takeIf { it != 0 } ?: raw("v_${DEFAULT_VOICE}_${phrase.key}")
+    }
+
     // Recordings arrive as files named by phrase key; the list is not known at compile time.
     @SuppressLint("DiscouragedApi")
-    private fun recording(phrase: Phrase): Int =
-        context.resources.getIdentifier("v_${voice}_${phrase.key}", "raw", context.packageName)
+    private fun raw(name: String): Int = context.resources.getIdentifier(name, "raw", context.packageName)
 
     private companion object {
         /** Pause between fragments (09 §3). */
         const val PAUSE_MS = 120L
+        const val RECORDED_LANGUAGE = "uz"
+        const val DEFAULT_VOICE = "m"
     }
 }

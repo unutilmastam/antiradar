@@ -14,9 +14,11 @@ data class VoiceOptions(val sayDistance: Boolean = false, val passedTone: Boolea
 object PhraseComposer {
     private const val LIMIT_STEP = 10
     private const val GROUP_MIN = 2
+    private const val GROUP_THREE = 3
     private const val MAX_SPOKEN_LIMIT = 150
     private const val DISTANCE_STEP_M = 100
     private const val KM_FROM_STEPS = 10
+    private const val KM_HALF_FROM_STEPS = 13
 
     fun compose(event: AlertEvent, options: VoiceOptions = VoiceOptions()): AudioCue? = when (event) {
         is AlertEvent.Started -> AudioCue.Speak(started(event, options), CuePriority.APPROACH)
@@ -35,10 +37,14 @@ object PhraseComposer {
     fun gps(lost: Boolean): AudioCue =
         AudioCue.Speak(listOf(if (lost) Phrase.GPS_LOST else Phrase.GPS_BACK), CuePriority.SERVICE)
 
-    /** `[type] [limit n_XX]` or `[two_cameras] [limit n_XX]`, optionally `[ahead n_400m]`. */
+    /** `[type] [limit n_XX]` or `[two_cameras|three_cameras] [limit n_XX]`, optionally `[ahead n_400m]`. */
     private fun started(event: AlertEvent.Started, options: VoiceOptions): List<Phrase> {
         val parts = ArrayList<Phrase>()
-        parts += if (event.groupSize >= GROUP_MIN) Phrase.TWO_CAMERAS else typePhrase(event.type)
+        parts += when {
+            event.groupSize >= GROUP_THREE -> Phrase.THREE_CAMERAS
+            event.groupSize >= GROUP_MIN -> Phrase.TWO_CAMERAS
+            else -> typePhrase(event.type)
+        }
         limitPhrase(event.speedLimit)?.let {
             parts += Phrase.LIMIT
             parts += it
@@ -51,7 +57,8 @@ object PhraseComposer {
     }
 
     fun typePhrase(type: CameraType): Phrase = when (type) {
-        CameraType.SPEED_FIXED, CameraType.DUMMY -> Phrase.CAM_SPEED
+        CameraType.SPEED_FIXED -> Phrase.CAM_SPEED
+        CameraType.DUMMY -> Phrase.CAM_DUMMY
         CameraType.AVG_START -> Phrase.CAM_AVERAGE_START
         CameraType.AVG_END -> Phrase.CAM_AVERAGE_END
         CameraType.RED_LIGHT -> Phrase.CAM_REDLIGHT
@@ -67,9 +74,13 @@ object PhraseComposer {
         return Phrase.valueOf("N_$limit")
     }
 
-    /** Rounded to 100 m; 950 m and more is "bir kilometr". */
+    /** Rounded to 100 m; 950 m is "bir kilometr", 1250 m and more "bir yarim kilometr". */
     fun distancePhrase(meters: Double): Phrase {
         val steps = (meters / DISTANCE_STEP_M).roundToInt().coerceAtLeast(1)
-        return if (steps >= KM_FROM_STEPS) Phrase.N_1KM else Phrase.valueOf("N_${steps * DISTANCE_STEP_M}M")
+        return when {
+            steps >= KM_HALF_FROM_STEPS -> Phrase.N_1_5KM
+            steps >= KM_FROM_STEPS -> Phrase.N_1KM
+            else -> Phrase.valueOf("N_${steps * DISTANCE_STEP_M}M")
+        }
     }
 }

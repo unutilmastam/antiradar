@@ -14,7 +14,7 @@
     <string name="voice_laser">Lazer. Tezlikni kamaytiring</string>
     <string name="voice_gps_lost">GPS signali yo\'qoldi</string>
     <string name="voice_gps_back">GPS tiklandi</string>
-    <string name="voice_module_lost">Laser modul uzildi</string>
+    <string name="voice_module_lost">Lazer modul uzildi</string>
     <string name="voice_over_avg">O\'rtacha tezlik oshib ketdi</string>
     <string name="voice_ahead">Oldinda</string>
     <string name="voice_n_10">o\'n</string>
@@ -42,4 +42,13 @@
     <string name="voice_n_800m">sakkiz yuz metr</string>
     <string name="voice_n_900m">to\'qqiz yuz metr</string>
     <string name="voice_n_1km">bir kilometr</string>
+    <string name="voice_cam_dummy">Soxta kamera</string>
+    <string name="voice_three_cameras">Uch kamera</string>
+    <string name="voice_module_back">Lazer modul ulandi</string>
+    <string name="voice_n_1_5km">bir yarim kilometr</string>
+    <string name="voice_slow_down">Tezlikni kamaytiring</string>
+    <string name="voice_report_sent">Xabar yuborildi</string>
+    <string name="voice_thanks">Rahmat</string>
+    <string name="voice_verify_ask">Kamera joyidami?</string>
+    <string name="voice_sound_on">Ovoz yoqildi</string>
 </resources>

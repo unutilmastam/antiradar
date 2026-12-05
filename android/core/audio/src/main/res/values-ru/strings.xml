@@ -41,4 +41,13 @@
     <string name="voice_n_800m">восемьсот метров</string>
     <string name="voice_n_900m">девятьсот метров</string>
     <string name="voice_n_1km">один километр</string>
+    <string name="voice_cam_dummy">Муляж камеры</string>
+    <string name="voice_three_cameras">Три камеры</string>
+    <string name="voice_module_back">Лазерный модуль подключён</string>
+    <string name="voice_n_1_5km">полтора километра</string>
+    <string name="voice_slow_down">Снизьте скорость</string>
+    <string name="voice_report_sent">Сообщение отправлено</string>
+    <string name="voice_thanks">Спасибо</string>
+    <string name="voice_verify_ask">Камера на месте?</string>
+    <string name="voice_sound_on">Звук включён</string>
 </resources>
