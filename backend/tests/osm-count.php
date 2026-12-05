@@ -11,7 +11,8 @@ use Ogoh\Database;
 use Ogoh\Sql;
 
 $pdo = Database::connect(Config::load(dirname(__DIR__)));
-$rows = Sql::query($pdo, 
+$rows = Sql::query(
+    $pdo,
     'SELECT type, status, COUNT(*) AS n, MIN(lat) AS min_lat, MAX(lat) AS max_lat, MIN(lng) AS min_lng,'
     . ' MAX(lng) AS max_lng FROM cameras WHERE osm_id IS NOT NULL GROUP BY type, status',
 )->fetchAll() ?: [];
