@@ -146,7 +146,7 @@ AlertCard o'rnida chiqadi:
 - Overlay rejimida: overlay 320×120 ga kengayadi, xuddi shu 2 tugma (56 dp).
 
 ## 7. Xarita
-- MapLibre, vektor tayllar (OpenFreeMap yoki MapTiler — shartlarini tekshirib, 0-bosqichda tanlanadi). Style JSON `assets/map/ogoh-dark.json`, `ogoh-light.json`.
+- MapLibre, vektor tayllar (OpenFreeMap — tanlov sababi 01-hujjat §2.4.1). Style JSON `assets/map/ogoh-dark.json`, `ogoh-light.json`.
 - Xarita uslubi: monoxrom. Qorong'i: suv `#0E141B`, yer `#0A0C0F`, yo'llar `#252A31` (magistral `#323843`), yozuvlar `#6B7480`. POI, binolar 3D, relyef **o'chirilgan**.
 - Markerlar: 28 dp doira `bg.raised` + 1 dp `border.strong` + ichida tur ikonkasi 16. Kamera yo'nalishi: markerdan chiquvchi 40° sektor, radius 36 dp, `text.secondary` 35% shaffoflik. STALE: chegara punktir. Jonli: ikonka `state.info`.
 - 13-zoomdan pastda markerlar klasterlanadi (doira + son, `caption`).

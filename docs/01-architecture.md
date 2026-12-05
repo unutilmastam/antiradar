@@ -86,6 +86,23 @@
 | Crash | ACRA (o'z serverimizga yuboradi; Firebase yo'q, magnitolalarda GMS bo'lmasligi mumkin) |
 | Test | JUnit5, Turbine, MockK, Robolectric (faqat kerak joyda) |
 
+### 2.4.1 Xarita tayl manbasi (0-bosqichda tanlandi)
+**Tanlov: OpenFreeMap** (`https://tiles.openfreemap.org`, OpenMapTiles sxemasidagi vektor tayllar).
+
+| Mezon | OpenFreeMap | MapTiler (bepul tarif) |
+|---|---|---|
+| API kalit | Kerak emas | Kerak — ochiq repo va APK ichidan kalit oson olinadi |
+| Limit | So'rov limiti yo'q (ochiq, xayriya hisobidan) | 100 000 so'rov/oy, oshsa xizmat to'xtaydi |
+| Tijorat foydalanish | Ruxsat | Bepul tarifda cheklangan, pullik tarif kerak |
+| Ma'lumot | OSM (ODbL), O'zbekiston to'liq | OSM + o'z qatlamlari |
+| MapLibre bilan | To'liq mos | To'liq mos |
+
+Sabablar: kalit sir sifatida saqlab bo'lmaydi (APK ochiq), foydalanuvchilar soni oshganda limitga urilmaslik, nol xarajat.
+Xavf: OpenFreeMap kafolatsiz (SLA yo'q). Shuning uchun:
+- Uslub JSON ichidagi tayl URL ilovaga qattiq yozilmaydi — `GET /v1/config` da `map_tiles_url` maydoni bilan almashtiriladi (3-bosqichda qo'shiladi). Kerak bo'lsa MapTiler'ga yoki o'z tayl serverimizga kod o'zgarmasdan o'tiladi.
+- Xarita ilovaning ikkinchi darajali ekrani: tayllar ochilmasa ham ogohlantirish ishlayveradi (baza Room'da).
+- Atributsiya: "© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors".
+
 ### 2.5 Ishlash oqimi (runtime)
 1. `DriveService` (foreground, `foregroundServiceType="location|connectedDevice"`) ilova ochilganda yoki magnitola yonganda (`BOOT_COMPLETED`, `ACTION_MY_PACKAGE_REPLACED`) ishga tushadi.
 2. `LocationEngine` 1 Hz GPS fiksatsiyalarini filtrlaydi → `Flow<Fix>`.
