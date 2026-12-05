@@ -15,7 +15,8 @@ use Throwable;
 /**
  * Merges an OSM import into cameras (docs/02-data-pipeline.md §3, §6.2).
  *
- * - Same osm_id, or an object within 25 m and ±45° → update; otherwise a new CANDIDATE at 0.60.
+ * - Same osm_id, or an object within 25 m and ±45° → update; otherwise a new CANDIDATE at 0.70
+ *   (ACTIVE after the next score run).
  * - Present in OSM: +0.02 at most once a day.
  * - Gone from OSM: −0.10 once, and the osm flag is cleared.
  */
@@ -23,7 +24,7 @@ final class OsmImporter
 {
     public const MERGE_RADIUS_M = 25.0;
     public const MERGE_HEADING_DEG = 45.0;
-    public const INITIAL_CONFIDENCE = 0.60;
+    public const INITIAL_CONFIDENCE = 0.70;
     public const DAILY_CREDIT = 0.02;
     public const MISSING_PENALTY = -0.10;
     public const FLAG_OSM = 2;

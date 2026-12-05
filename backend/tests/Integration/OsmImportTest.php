@@ -6,6 +6,7 @@ namespace Ogoh\Tests\Integration;
 
 use Ogoh\Sql;
 use Ogoh\Camera\Versions;
+use Ogoh\Job\ScoreJob;
 use Ogoh\Osm\OsmCamera;
 use Ogoh\Osm\OsmImporter;
 use Ogoh\Osm\OsmParser;
@@ -32,13 +33,22 @@ final class OsmImportTest extends DatabaseTestCase
         $rows = Sql::query($this->pdo, 'SELECT status, confidence, flags, version FROM cameras')->fetchAll() ?: [];
         foreach ($rows as $row) {
             self::assertSame('CANDIDATE', $row['status']);
-            self::assertSame('0.600', $row['confidence']);
+            self::assertSame('0.700', $row['confidence']);
             self::assertSame(2, (int) $row['flags']);
             self::assertSame(1, (int) $row['version']);
         }
         $section = Sql::query($this->pdo, 'SELECT length_m, speed_limit FROM avg_sections')->fetch();
         self::assertIsArray($section);
         self::assertEqualsWithDelta(4448, (int) $section['length_m'], 5);
+    }
+
+    public function testImportedCamerasBecomeActiveOnNextScoreRun(): void
+    {
+        (new OsmImporter($this->pdo))->import($this->fixture(), $this->clock->now());
+        (new ScoreJob($this->pdo))->run($this->clock->now());
+
+        $statuses = Sql::query($this->pdo, 'SELECT DISTINCT status FROM cameras')->fetchAll(\PDO::FETCH_COLUMN) ?: [];
+        self::assertSame(['ACTIVE'], $statuses);
     }
 
     public function testSameDayReimportChangesNothingAndNextDayCredits(): void
@@ -53,7 +63,7 @@ final class OsmImportTest extends DatabaseTestCase
         $next = (new OsmImporter($this->pdo))->import($this->fixture(), $tomorrow);
         self::assertSame(6, $next['credited']);
         $confidences = Sql::query($this->pdo, 'SELECT confidence FROM cameras')->fetchAll(\PDO::FETCH_COLUMN) ?: [];
-        self::assertSame(['0.620'], array_values(array_unique($confidences)));
+        self::assertSame(['0.720'], array_values(array_unique($confidences)));
     }
 
     public function testNearbyDriverReportIsMergedNotDuplicated(): void
@@ -84,7 +94,7 @@ final class OsmImportTest extends DatabaseTestCase
         self::assertSame(1, $stats['missing']);
         $row = Sql::query($this->pdo, 'SELECT confidence, flags FROM cameras WHERE osm_id = 101')->fetch();
         self::assertIsArray($row);
-        self::assertSame('0.500', $row['confidence']);
+        self::assertSame('0.600', $row['confidence']);
         self::assertSame(0, (int) $row['flags'] & 2);
 
         $later = (new OsmImporter($this->pdo))->import($partial, $tomorrow);
