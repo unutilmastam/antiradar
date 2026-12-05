@@ -60,7 +60,7 @@ OGOH — asbob, o'yinchoq emas. Yaxshi avtomobil asbob paneli kabi: tinch, kontr
 | `border.subtle` | `#E1E4E8` |
 | `border.strong` | `#C8CDD3` |
 | `text.primary` | `#0E1116` |
-| `text.secondary` | `#5B6470` |
+| `text.secondary` | `#59626E` |
 | `text.tertiary` | `#9AA2AC` |
 | `text.inverse` | `#FFFFFF` |
 | `fill.primary` | `#0E1116` |
@@ -73,7 +73,7 @@ OGOH — asbob, o'yinchoq emas. Yaxshi avtomobil asbob paneli kabi: tinch, kontr
 | `state.info` | `#2E6FD8` |
 | `bg.scrim` | `#0E1116` 40% |
 
-`sign.*` ikkala mavzuda bir xil. 1-bosqichda o'zgartirildi: `state.caution` `#C77A00` → `#A86400` va `state.ok` `#16A34A` → `#15803D`, chunki eski qiymatlar oq kartochkada 3.4:1 va 3.3:1 bo'lib, §1.3 dagi 4.5:1 talabiga yetmasdi (yangilari 4.7:1 va 5.0:1). Yetishmagan tokenlar (`text.inverse`, `*.bg`, `bg.scrim`) qo'shildi. Kontrast `:core:designsystem` unit testida tekshiriladi.
+`sign.*` ikkala mavzuda bir xil. 1-bosqichda o'zgartirildi: `state.caution` `#C77A00` → `#A86400` va `state.ok` `#16A34A` → `#15803D`, chunki eski qiymatlar oq kartochkada 3.4:1 va 3.3:1 bo'lib, §1.3 dagi 4.5:1 talabiga yetmasdi (yangilari 4.7:1 va 5.0:1). `text.secondary` `#5B6470` → `#59626E` (oq fonda 5.997:1 edi, 6:1 talab; yangisi 6.18:1). Yetishmagan tokenlar (`text.inverse`, `*.bg`, `bg.scrim`) qo'shildi. Kontrast `:core:designsystem` unit testida tekshiriladi.
 
 ### 1.3 Kontrast talablari
 - `text.primary` / `bg.base`: ≥ 15:1. `text.secondary` / `bg.raised`: ≥ 6:1.
@@ -81,7 +81,7 @@ OGOH — asbob, o'yinchoq emas. Yaxshi avtomobil asbob paneli kabi: tinch, kontr
 - Rang **yagona** signal bo'lmaydi: har holat ikonka/matn bilan ham ifodalanadi (rangni ajratmaydigan haydovchilar uchun).
 
 ### 1.4 Tungi rejim (magnitola)
-Sozlama "Tunda xiralashtirish": 20:00–06:00 yoki yorug'lik sensori bo'yicha. `text.primary` → `#C5CAD0`, raqamlar ham. Holat ranglari o'zgarmaydi.
+Sozlama "Tunda xiralashtirish": 20:00–06:00 yoki yorug'lik sensori bo'yicha. `text.primary` → `#C5CAD0`, raqamlar ham. Holat ranglari o'zgarmaydi. Tungi rejimda §1.3 dagi 15:1 talabi qo'llanmaydi (ataylab xiralashtiriladi, `#C5CAD0` / `bg.base` = 11.9:1); minimal talab 7:1 (WCAG AAA).
 
 ## 2. Tipografiya
 
