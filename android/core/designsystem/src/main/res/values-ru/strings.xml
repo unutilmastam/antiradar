@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ds_unit_kmh">км/ч</string>
+    <string name="ds_unit_m">м</string>
+    <string name="ds_unit_km">км</string>
+
+    <string name="ds_type_speed_fixed">Камера скорости</string>
+    <string name="ds_type_avg_start">Участок средней скорости</string>
+    <string name="ds_type_avg_end">Конец участка</string>
+    <string name="ds_type_red_light">Камера на светофоре</string>
+    <string name="ds_type_lane">Камера полосы</string>
+    <string name="ds_type_stop_line">Камера стоп-линии</string>
+    <string name="ds_type_police_post">Пост ДПС</string>
+    <string name="ds_type_dummy">Муляж камеры</string>
+    <string name="ds_type_mobile_radar">Мобильный радар</string>
+    <string name="ds_laser">Лазер</string>
+
+    <string name="ds_limit_cd">Ограничение %1$d км/ч</string>
+    <string name="ds_limit_unknown_cd">Ограничение неизвестно</string>
+
+    <string name="ds_status_gps">GPS</string>
+    <string name="ds_status_gps_count">GPS %1$d</string>
+    <string name="ds_status_module">Модуль</string>
+    <string name="ds_status_muted_cd">Звук выключен</string>
+
+    <string name="ds_laser_front">Спереди</string>
+    <string name="ds_laser_rear">Сзади</string>
+    <string name="ds_laser_slow_down">Снизьте скорость</string>
+
+    <string name="ds_avg_average">Средняя</string>
+    <string name="ds_avg_remaining">Осталось</string>
+    <string name="ds_avg_allowed">Можно</string>
+
+    <string name="ds_verify_question">Здесь была камера?</string>
+    <string name="ds_yes">Да</string>
+    <string name="ds_no">Нет</string>
+</resources>

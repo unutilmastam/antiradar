@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debug component gallery (06 §9). Sample texts are taken from 07-screens.md. -->
+    <string name="gallery_title">Komponentlar galereyasi</string>
+    <string name="gallery_theme">Mavzu</string>
+    <string name="gallery_theme_dark">Qorong\'i</string>
+    <string name="gallery_theme_light">Yorug\'</string>
+    <string name="gallery_device">Qurilma</string>
+    <string name="gallery_device_phone">Telefon</string>
+    <string name="gallery_device_head_unit">Magnitola</string>
+    <string name="gallery_night_dim">Tunda xiralashtirish</string>
+
+    <string name="gallery_section_tokens">Tokenlar</string>
+    <string name="gallery_section_buttons">Tugmalar</string>
+    <string name="gallery_section_selection">Tanlash elementlari</string>
+    <string name="gallery_section_list">Ro\'yxat</string>
+    <string name="gallery_section_surfaces">Kartochka va toast</string>
+    <string name="gallery_section_status">Holat</string>
+    <string name="gallery_section_readouts">Belgi va raqamlar</string>
+    <string name="gallery_section_icons">Ikonkalar</string>
+    <string name="gallery_section_alerts">Ogohlantirishlar</string>
+    <string name="gallery_section_average">O\'rtacha tezlik</string>
+    <string name="gallery_section_verify">Tasdiqlash paneli</string>
+    <string name="gallery_section_sheet">Sheet</string>
+
+    <string name="gallery_sample_report">Xabar berish</string>
+    <string name="gallery_sample_retry">Qayta urinish</string>
+    <string name="gallery_sample_later">Keyinroq</string>
+    <string name="gallery_sample_forget">Modulni unutish</string>
+    <string name="gallery_sample_map">Xarita</string>
+    <string name="gallery_sample_sound">Ovoz</string>
+    <string name="gallery_sample_settings">Sozlama</string>
+    <string name="gallery_sample_disabled">Faol emas</string>
+    <string name="gallery_sample_close">Yopish</string>
+
+    <string name="gallery_sample_section_alerts">Ogohlantirish</string>
+    <string name="gallery_sample_tolerance">Ruxsat etilgan oshish</string>
+    <string name="gallery_sample_voice_mode">Ovoz rejimi</string>
+    <string name="gallery_sample_voice_mode_voice">Ovozli</string>
+    <string name="gallery_sample_voice_mode_beep">Faqat signal</string>
+    <string name="gallery_sample_volume">Balandlik</string>
+    <string name="gallery_sample_autostart">Avto-start</string>
+    <string name="gallery_sample_autostart_hint">Magnitola yonganda ilova o\'zi ishga tushadi</string>
+    <string name="gallery_sample_update_db">Bazani yangilash</string>
+    <string name="gallery_sample_db_version">v18342</string>
+    <string name="gallery_sample_module">Laser modul</string>
+    <string name="gallery_sample_connected">Ulangan</string>
+    <string name="gallery_sample_card_title">Baza yuklanmagan</string>
+    <string name="gallery_sample_card_body">Jonli GPS va laser modul baribir ishlaydi.</string>
+    <string name="gallery_sample_sent">Yuborildi</string>
+    <string name="gallery_sample_undo">Bekor qilish</string>
+    <string name="gallery_sample_overlay_hidden">Overlay yashirildi</string>
+    <string name="gallery_sample_sync">Bugun 09:14</string>
+    <string name="gallery_sample_tag_unconfirmed">Tasdiqlanmagan</string>
+    <string name="gallery_sample_tag_reports">2 haydovchi xabar berdi · 14 daq</string>
+    <string name="gallery_sample_sheet_title">Nima ko\'rdingiz?</string>
+</resources>
