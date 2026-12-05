@@ -2,6 +2,8 @@
 
 Claude Code'ga buyruq: **"docs/10-roadmap.md dagi N-bosqichni bajar"**. Har bosqich alohida branch (`phase/N-nomi`) → PR → CI yashil → `main` ga merge.
 
+**Hosting qarori (2026-12-05, egasi):** hamma bosqichlar avval GitHub'da yoziladi va GitHub Actions'da yig'iladi/sinovdan o'tadi. Hostmaster'ga ko'chirish ilova to'liq tayyor bo'lgach, 11-bosqichda bir martada qilinadi. Shu sababli bosqichlardagi server bilan bog'liq qabul mezonlari (domendagi endpointlar, cPanel cron) GitHub Actions'dagi MySQL service konteyneri va lokal `php -S` serveri ustida tekshiriladi; haqiqiy domendagi tekshiruv 11-bosqichga o'tkaziladi.
+
 Har bosqichda: "O'qish" — boshlashdan oldin o'qiladigan hujjatlar; "Natija" — nima qilinadi; "Qabul" — tugadi deyish mezonlari.
 
 ---
@@ -20,7 +22,7 @@ Har bosqichda: "O'qish" — boshlashdan oldin o'qiladigan hujjatlar; "Natija" �
 - `docs/SETUP.md`: sirlar ro'yxati, hostingga birinchi deploy, cPanel cron qo'shish — telefondan bajariladigan qadamlar bilan.
 - Xarita tayl manbasini tanlash (OpenFreeMap / MapTiler) va qarorni 01-hujjatga yozish.
 
-**Qabul:** 3 ta workflow yashil; APK telefonga o'rnatiladi va bo'sh ekran ochiladi; `https://<domen>/v1/health` → `{"ok":true}`.
+**Qabul:** 3 ta workflow yashil; APK telefonga o'rnatiladi va bo'sh ekran ochiladi; CI ichida `GET /v1/health` → `{"ok":true}` (domendagi tekshiruv — 11-bosqichda).
 
 ## Bosqich 1 — Dizayn tizimi
 **O'qish:** 06, 07.
@@ -74,7 +76,7 @@ Har bosqichda: "O'qish" — boshlashdan oldin o'qiladigan hujjatlar; "Natija" �
 
 ## Bosqich 11 — Mustahkamlash va chiqarish
 **O'qish:** 11.
-**Natija:** Ilova o'zini yangilashi (`/v1/app/latest`), ACRA crash hisobotlari, batareya profillash, magnitola moslik ro'yxati, Play Store listing matnlari (uz/ru), maxfiylik siyosati sahifasi.
+**Natija:** Hostmaster'ga birinchi deploy (`docs/SETUP.md` §3–4, cron), domendagi barcha endpointlarni tekshirish, ilova o'zini yangilashi (`/v1/app/latest`), ACRA crash hisobotlari, batareya profillash, magnitola moslik ro'yxati, Play Store listing matnlari (uz/ru), maxfiylik siyosati sahifasi.
 **Qabul:** 11-hujjat §4 metrikalari bajarilgan; 3 xil magnitolada 1 haftalik real sinov hisoboti `docs/field-tests/` da.
 
 ---
