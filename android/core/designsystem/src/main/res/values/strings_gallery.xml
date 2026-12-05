@@ -54,4 +54,5 @@
     <string name="gallery_sample_tag_unconfirmed">Tasdiqlanmagan</string>
     <string name="gallery_sample_tag_reports">2 haydovchi xabar berdi · 14 daq</string>
     <string name="gallery_sample_sheet_title">Nima ko\'rdingiz?</string>
+    <string name="gallery_section_map">Xarita belgilari</string>
 </resources>

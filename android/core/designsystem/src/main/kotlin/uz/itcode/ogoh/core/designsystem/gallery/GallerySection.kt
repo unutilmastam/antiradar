@@ -32,6 +32,7 @@ val gallerySections: List<GallerySection> = listOf(
     GallerySection("average", R.string.gallery_section_average) { AverageSection() },
     GallerySection("verify", R.string.gallery_section_verify) { VerifySection() },
     GallerySection("sheet", R.string.gallery_section_sheet) { SheetSection() },
+    GallerySection("map", R.string.gallery_section_map) { MapSection() },
 )
 
 /** Section title + content with screen-edge padding. */

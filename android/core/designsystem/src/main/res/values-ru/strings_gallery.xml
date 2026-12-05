@@ -53,4 +53,5 @@
     <string name="gallery_sample_tag_unconfirmed">Не подтверждено</string>
     <string name="gallery_sample_tag_reports">2 водителя сообщили · 14 мин</string>
     <string name="gallery_sample_sheet_title">Что вы видели?</string>
+    <string name="gallery_section_map">Знаки карты</string>
 </resources>

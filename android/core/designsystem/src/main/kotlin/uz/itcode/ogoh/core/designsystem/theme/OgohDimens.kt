@@ -61,6 +61,8 @@ data class OgohDimens(
     val sheetSideWidth: Dp,
     /** Drive screen bottom bar (07 §1.1–1.2); its buttons are `OgohButtonSize.Driver`. */
     val actionBarHeight: Dp,
+    /** Square map controls (07 §7): locate, and +/− on head units. */
+    val mapControl: Dp,
 ) {
     companion object {
         private val MinCompactTouch = 56.dp
@@ -88,6 +90,7 @@ data class OgohDimens(
             verifyHeight = 96.dp,
             sheetSideWidth = 440.dp,
             actionBarHeight = 88.dp,
+            mapControl = 56.dp,
         )
 
         val HeadUnit = OgohDimens(
@@ -113,6 +116,7 @@ data class OgohDimens(
             verifyHeight = 104.dp,
             sheetSideWidth = 440.dp,
             actionBarHeight = 96.dp,
+            mapControl = 72.dp,
         )
 
         fun forProfile(profile: DeviceProfile): OgohDimens = when {
@@ -140,6 +144,7 @@ data class OgohDimens(
                 verifyHeight = verifyHeight * s,
                 sheetSideWidth = sheetSideWidth * s,
                 actionBarHeight = actionBarHeight * s,
+                mapControl = max(mapControl * s, MinCompactTouch),
             )
         }
     }
