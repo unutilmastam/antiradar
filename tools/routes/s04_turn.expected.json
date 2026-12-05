@@ -1,0 +1,20 @@
+{
+ "title": "S4 Kameradan 100 m oldin o'ngga burilish: ovozsiz bekor",
+ "events": [
+  {
+   "event": "START",
+   "camera": 1,
+   "t": 37
+  },
+  {
+   "event": "NEAR",
+   "camera": 1,
+   "t": 54
+  },
+  {
+   "event": "CANCEL",
+   "camera": 1,
+   "t": 60
+  }
+ ]
+}

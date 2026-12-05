@@ -1,0 +1,26 @@
+{
+ "title": "S10 120 km/soat magistral: APPROACH ≥ 800 m dan",
+ "events": [
+  {
+   "event": "START",
+   "camera": 1,
+   "t": 36
+  },
+  {
+   "event": "OVER",
+   "camera": 1,
+   "t": 38
+  },
+  {
+   "event": "NEAR",
+   "camera": 1,
+   "t": 53
+  },
+  {
+   "event": "PASSED",
+   "camera": 1,
+   "t": 62
+  }
+ ],
+ "minStartDistanceM": 800
+}

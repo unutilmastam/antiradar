@@ -1,0 +1,20 @@
+{
+ "title": "S6 Tunnel 8 s, kamera tunneldan 50 m keyin: ogohlantirish uzilmaydi",
+ "events": [
+  {
+   "event": "START",
+   "camera": 1,
+   "t": 37
+  },
+  {
+   "event": "NEAR",
+   "camera": 1,
+   "t": 54
+  },
+  {
+   "event": "PASSED",
+   "camera": 1,
+   "t": 64
+  }
+ ]
+}

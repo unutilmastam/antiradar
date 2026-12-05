@@ -1,0 +1,20 @@
+{
+ "title": "S11 Aylana yo'l oldidagi kamera: faqat kirish yo'nalishida",
+ "events": [
+  {
+   "event": "START",
+   "camera": 1,
+   "t": 42
+  },
+  {
+   "event": "NEAR",
+   "camera": 1,
+   "t": 55
+  },
+  {
+   "event": "PASSED",
+   "camera": 1,
+   "t": 72
+  }
+ ]
+}
