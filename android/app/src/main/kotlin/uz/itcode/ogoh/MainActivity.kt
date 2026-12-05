@@ -19,6 +19,7 @@ import uz.itcode.ogoh.core.datastore.AppSettings
 import uz.itcode.ogoh.core.datastore.SettingsRepository
 import uz.itcode.ogoh.core.designsystem.theme.OgohTheme
 import uz.itcode.ogoh.core.location.LocationRepository
+import uz.itcode.ogoh.data.cameras.CameraRepository
 import uz.itcode.ogoh.feature.onboarding.OnboardingScreen
 import uz.itcode.ogoh.service.drive.DriveService
 
@@ -27,6 +28,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var settings: SettingsRepository
 
     @Inject lateinit var location: LocationRepository
+
+    @Inject lateinit var cameras: CameraRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,7 +56,8 @@ class MainActivity : ComponentActivity() {
             else -> {
                 LaunchedEffect(Unit) { startDriveService() }
                 val state by location.state.collectAsState()
-                DrivePlaceholder(state)
+                val index by cameras.index.collectAsState()
+                DrivePlaceholder(state, cameraCount = index.size, dataVersion = index.version)
             }
         }
     }

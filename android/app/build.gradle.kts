@@ -16,6 +16,9 @@ android {
         // GitHub run number keeps versionCode increasing between CI builds (self-update, Phase 11).
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = "0.0.1"
+        // Server address (docs/01 §3). Override for a test server: -Pogoh.apiBaseUrl=https://.../
+        val apiBaseUrl = (findProperty("ogoh.apiBaseUrl") as String?) ?: "https://api.ogoh.uz/"
+        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
         }
@@ -80,4 +83,5 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.timber)
+    implementation(libs.okhttp)
 }
