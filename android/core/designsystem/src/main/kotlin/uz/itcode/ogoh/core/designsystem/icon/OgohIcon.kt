@@ -5,12 +5,26 @@ package uz.itcode.ogoh.core.designsystem.icon
 @Suppress("ktlint:standard:max-line-length", "MaxLineLength")
 enum class OgohIcon(internal val paths: List<String>) {
     // Lucide (ISC)
+    Battery(listOf("M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z", "M22 11L22 13")),
+    Bell(
+        listOf(
+            "M10.268 21a2 2 0 0 0 3.464 0",
+            "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326",
+        ),
+    ),
     BluetoothConnected(listOf("m7 7 10 10-5 5V2l5 5L7 17", "M18 12L21 12", "M3 12L6 12")),
     Bluetooth(listOf("m7 7 10 10-5 5V2l5 5L7 17")),
     Check(listOf("M20 6 9 17l-5-5")),
     ChevronLeft(listOf("m15 18-6-6 6-6")),
     ChevronRight(listOf("m9 18 6-6-6-6")),
     Info(listOf("M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z", "M12 16v-4", "M12 8h.01")),
+    Layers(
+        listOf(
+            "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
+            "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12",
+            "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17",
+        ),
+    ),
     LocateFixed(
         listOf(
             "M2 12L5 12",
@@ -19,6 +33,12 @@ enum class OgohIcon(internal val paths: List<String>) {
             "M12 19L12 22",
             "M5 12a7 7 0 1 0 14 0a7 7 0 1 0 -14 0z",
             "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z",
+        ),
+    ),
+    MapPin(
+        listOf(
+            "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0",
+            "M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z",
         ),
     ),
     Map(
