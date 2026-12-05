@@ -16,7 +16,7 @@ Har bosqichda: "O'qish" — boshlashdan oldin o'qiladigan hujjatlar; "Natija" �
   - `android.yml`: lint + unit test + `assembleRelease` (imzolash `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` sirlari bilan; sirlar bo'lmasa debug APK) → artifact `ogoh-apk`.
   - `backend.yml`: PHP 8.2, composer, PHPUnit, PHPStan level 6.
   - `firmware.yml`: `pio run` → artifact `.bin`.
-- Imzolash kaliti: Claude Code keystore'ni o'z muhitida (`keytool`) yaratadi va `gh secret set` bilan to'g'ridan-to'g'ri repo sirlariga qo'yadi. Keystore **hech qachon** commit yoki Actions artifact bo'lmaydi (repo ochiq). Zaxira nusxa (base64) egasiga beriladi — u xavfsiz joyda saqlaydi; yo'qolsa ilovani yangilab bo'lmaydi.
+- Imzolash kaliti: Claude Code keystore'ni o'z muhitida (`keytool`) yaratadi. Claude Code muhitidan repo sirlarini yozish (Actions secrets API) proxy tomonidan taqiqlangan, shuning uchun 4 ta qiymat egasiga beriladi va u ularni GitHub veb-sahifasida (Settings → Secrets and variables → Actions) telefondan qo'yadi — qadamlar `docs/SETUP.md` da. Keystore **hech qachon** commit yoki Actions artifact bo'lmaydi (repo ochiq). Zaxira nusxa (base64) egasiga beriladi — u xavfsiz joyda saqlaydi; yo'qolsa ilovani yangilab bo'lmaydi.
 - `docs/SETUP.md`: sirlar ro'yxati, hostingga birinchi deploy, cPanel cron qo'shish — telefondan bajariladigan qadamlar bilan.
 - Xarita tayl manbasini tanlash (OpenFreeMap / MapTiler) va qarorni 01-hujjatga yozish.
 
