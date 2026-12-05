@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
+import uz.itcode.ogoh.core.model.LiveEvent
 import uz.itcode.ogoh.engine.alert.CameraIndex
 
 /**
@@ -19,8 +20,12 @@ class CameraRepository @Inject constructor(private val sync: CameraSync, private
     private val mutex = Mutex()
     private val _index = MutableStateFlow(CameraIndex.Empty)
     private var restored = false
+    private var live: List<LiveEvent> = emptyList()
 
-    /** The live index. `CameraIndex.Empty` until [restore] or the first sync finishes. */
+    /**
+     * Server cameras plus the current live events. `CameraIndex.Empty` until [restore] or the
+     * first sync finishes.
+     */
     val index: StateFlow<CameraIndex> = _index.asStateFlow()
 
     /** Loads the last synced data from Room. Offline-safe; cheap after the first call. */
@@ -37,9 +42,16 @@ class CameraRepository @Inject constructor(private val sync: CameraSync, private
         outcome
     }
 
+    /** Replaces the live layer (mobile radars, police posts) inside [index]. */
+    fun setLive(events: List<LiveEvent>) = synchronized(this) {
+        live = events
+        _index.value = _index.value.withLive(events)
+    }
+
     private suspend fun rebuild() {
         val local = cache.load()
-        _index.value = CameraIndex.build(local.cameras, local.avgSections, local.version ?: 0)
+        val base = CameraIndex.build(local.cameras, local.avgSections, local.version ?: 0)
+        synchronized(this) { _index.value = base.withLive(live) }
         restored = true
     }
 }

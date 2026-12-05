@@ -30,10 +30,19 @@ data class Camera(
     val isHotspot: Boolean get() = flags and FLAG_HOTSPOT != 0
     val fromOsm: Boolean get() = flags and FLAG_OSM != 0
 
+    /** A live event shown as a camera (see [LiveEvent.toCamera]). */
+    val isLive: Boolean get() = flags and FLAG_LIVE != 0
+
+    /** Server id of the live event, for votes; `null` for real cameras. */
+    val liveEventId: Int? get() = if (isLive) -id else null
+
     companion object {
         const val FLAG_HOTSPOT = 1
         const val FLAG_OSM = 2
         const val FLAG_LOCKED = 4
+
+        /** Client-only flag: never sent by the server. */
+        const val FLAG_LIVE = 1 shl 30
     }
 }
 

@@ -8,6 +8,7 @@ import uz.itcode.ogoh.core.model.Camera
 import uz.itcode.ogoh.core.model.GeoCell
 import uz.itcode.ogoh.core.model.GeoMath
 import uz.itcode.ogoh.core.model.GeoPoint
+import uz.itcode.ogoh.core.model.LiveEvent
 
 /**
  * Immutable in-memory camera grid (docs/03-alert-engine.md §2). Built once per sync and swapped
@@ -24,6 +25,16 @@ class CameraIndex private constructor(
     val size: Int get() = cameras.size
 
     operator fun get(id: Int): Camera? = byId[id]
+
+    /** Cameras from the server database, without live events. */
+    val fixedCount: Int = cameras.count { !it.isLive }
+
+    /**
+     * The same cameras with [events] as the live layer, replacing earlier live events
+     * (02 §4). Cheap enough for once a minute: one pass over the array.
+     */
+    fun withLive(events: List<LiveEvent>): CameraIndex =
+        build(cameras.filterNot { it.isLive } + events.map { it.toCamera() }, avgSections, version)
 
     /** Every camera, for the map layer. Read-only view, no copy. */
     val all: List<Camera> get() = cameras.asList()

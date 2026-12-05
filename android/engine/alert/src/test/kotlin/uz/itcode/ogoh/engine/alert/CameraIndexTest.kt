@@ -10,6 +10,7 @@ import uz.itcode.ogoh.core.model.CameraStatus
 import uz.itcode.ogoh.core.model.CameraType
 import uz.itcode.ogoh.core.model.GeoMath
 import uz.itcode.ogoh.core.model.GeoPoint
+import uz.itcode.ogoh.core.model.LiveEvent
 
 class CameraIndexTest {
     private val tashkent = GeoPoint(41.311081, 69.240562)
@@ -31,6 +32,24 @@ class CameraIndexTest {
         assertEquals(5, index.version)
         assertEquals(far, index[3])
         assertNull(index[4])
+    }
+
+    @Test
+    fun `live events join the index with negated ids and replace the previous layer`() {
+        val fixed = camera(10, tashkent)
+        val radar = LiveEvent(10, CameraType.MOBILE_RADAR, GeoMath.offset(tashkent, 0.0, 200.0), 0, 1, 1_000)
+        val post = LiveEvent(11, CameraType.POLICE_POST, GeoMath.offset(tashkent, 90.0, 200.0), null, 3, 1_000)
+        val base = CameraIndex.build(listOf(fixed), emptyList(), version = 7)
+
+        val first = base.withLive(listOf(radar, post))
+        val second = first.withLive(listOf(post))
+
+        assertEquals(setOf(10, -10, -11), first.near(tashkent).map { it.id }.toSet())
+        assertEquals(10, first[-10]?.liveEventId)
+        assertTrue(first[-10]?.isLive == true && first[10]?.isLive == false)
+        assertEquals(setOf(10, -11), second.near(tashkent).map { it.id }.toSet())
+        assertEquals(1, second.fixedCount)
+        assertEquals(7, second.version)
     }
 
     @Test

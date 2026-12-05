@@ -13,6 +13,7 @@ import uz.itcode.ogoh.core.audio.AlertAudio
 import uz.itcode.ogoh.core.location.LocationRepository
 import uz.itcode.ogoh.core.model.DriveState
 import uz.itcode.ogoh.data.cameras.CameraRepository
+import uz.itcode.ogoh.data.cameras.LiveLayer
 import uz.itcode.ogoh.engine.alert.AlertEngine
 import uz.itcode.ogoh.engine.alert.CameraIndex
 import uz.itcode.ogoh.service.drive.simulation.Scenario
@@ -26,12 +27,14 @@ import uz.itcode.ogoh.service.drive.simulation.Scenario
 class DriveSession @Inject constructor(
     private val location: LocationRepository,
     private val cameras: CameraRepository,
+    private val live: LiveLayer,
     private val audio: AlertAudio,
 ) {
     private val engine = AlertEngine()
     private val gps = GpsAnnouncer()
     private val _state = MutableStateFlow(DriveState())
     private var pipeline: Job? = null
+    private var livePolling: Job? = null
     private var scope: CoroutineScope? = null
     private var scenarioIndex: CameraIndex? = null
     private var wasSimulating = false
@@ -59,11 +62,16 @@ class DriveSession @Inject constructor(
                     average = frame.average,
                     frozen = frame.frozen,
                     muted = audio.muted,
-                    cameraCount = index.size,
+                    cameraCount = index.fixedCount,
                     dataVersion = index.version,
                     simulation = simulating,
                 )
             }
+        }
+        // Separate from the pipeline: a slow /v1/live answer must never delay an alert.
+        livePolling = scope.launch {
+            combine(location.state, location.simulating) { state, simulating -> state.fix.takeUnless { simulating } }
+                .collect { fix -> fix?.let { live.onPosition(it.point, location.now()) } }
         }
     }
 
@@ -71,6 +79,9 @@ class DriveSession @Inject constructor(
         location.stopSimulation()
         pipeline?.cancel()
         pipeline = null
+        livePolling?.cancel()
+        livePolling = null
+        live.reset()
         engine.reset()
         _state.value = DriveState(muted = audio.muted)
     }
