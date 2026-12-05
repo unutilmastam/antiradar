@@ -163,7 +163,7 @@ Bitta ro'yxat, bo'limlar `overline` sarlavha bilan, qator 56 (T) / 72 (M). M da 
 | Bo'lim | Elementlar |
 |---|---|
 | Ogohlantirish | Ruxsat etilgan oshish: segment `0 / +5 / +10`; Turlar: har tur uchun switch; Ovoz rejimi: segment `Ovozli / Faqat signal`; O'tgandan keyin ton: switch |
-| Ovoz | Balandlik: slider; Ovoz: segment `Erkak / Ayol`; Navigator ovozini pasaytirish: switch |
+| Ovoz | Balandlik: slider; Navigator ovozini pasaytirish: switch |
 | Ekran | Mavzu: segment `Avto / Qorong'i / Yorug'`; Tunda xiralashtirish: switch; Speedometrga moslash: `0…+10%` stepper; Qurilma turi: segment `Avto / Telefon / Magnitola`; Ekranni o'chirmaslik: switch |
 | Overlay | Yoqish: switch; O'lcham: segment `Kichik / Standart` |
 | Laser modul | → Modul ekrani (qatorda holat: "Ulangan" + `StatusDot`) |

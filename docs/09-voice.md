@@ -3,7 +3,7 @@
 Magnitolalarning aksariyatida o'zbekcha TTS yo'q. Shuning uchun ovoz **oldindan yozilgan** bo'laklardan yig'iladi (`:core:audio`, `PhraseComposer`).
 
 ## 1. Yozuv talablari
-- Diktor: 1 erkak + 1 ayol (sozlamada tanlanadi). Sokin, aniq, neytral ohang — reklama yoki radio boshlovchisi ohangi emas.
+- Diktor: 1 erkak (loyiha egasi qarori: ayol ovozi kerak emas, sozlamada ovoz tanlash yo'q). Sokin, aniq, neytral ohang — reklama yoki radio boshlovchisi ohangi emas.
 - Format: Opus/OGG, mono, 48 kHz, −16 LUFS, boshida va oxirida 30 ms jimlik, ortiqcha nafas olib tashlangan.
 - Fayl nomi: `res/raw/v_{voice}_{key}.ogg`, masalan `v_m_cam_speed.ogg`. Bir to'plam 50 fayl, ≈ 350 KB.
 - Ovozni loyiha egasi o'zi studiyada yozishi mumkin, yoki professional diktor.
@@ -15,7 +15,7 @@ Ilova yozuvsiz ham ishlaydi, har bir ibora uchun tartib:
 2. Yo'q bo'lsa va qurilmada ilova tili (uz/ru) uchun tizim TTS bo'lsa — o'sha bo'laklarning matni (`strings.xml`, `voice_*`) TTS bilan, bir ibora sifatida aytiladi.
 3. Hech biri bo'lmasa — faqat signal: `APPROACH` uchun `tone_near` ikki marta (oraliq 120 ms). O'zbek tilida boshqa tilga (rus) o'tilmaydi — haydovchi ekranda ko'radi.
 
-Yozuvlar o'zbekcha: ilova tili rus bo'lsa ular ishlatilmaydi (2-qadamdan boshlanadi), rus yozuvlari keyinroq. Ayol ovozi tanlangan, lekin `v_f_*` hali yo'q bo'lsa — erkak yozuvi.
+Yozuvlar o'zbekcha: ilova tili rus bo'lsa ular ishlatilmaydi (2-qadamdan boshlanadi), rus yozuvlari keyinroq.
 
 Sabab: yozuv sessiyasi 11-bosqichgacha bo'lmasligi mumkin, lekin 4-bosqichdan boshlab ilova telefonda sinovdan o'tkaziladi.
 
