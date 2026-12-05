@@ -17,6 +17,7 @@ final class ApiException extends HttpSpecializedException
         int $status,
         public readonly string $errorCode,
         string $message,
+        public readonly ?int $retryAfter = null,
     ) {
         parent::__construct($request, $message);
         $this->code = $status;
@@ -25,6 +26,11 @@ final class ApiException extends HttpSpecializedException
     public static function badRequest(ServerRequestInterface $request, string $message): self
     {
         return new self($request, 400, 'bad_request', $message);
+    }
+
+    public static function rateLimited(ServerRequestInterface $request, int $retryAfter): self
+    {
+        return new self($request, 429, 'rate_limited', 'Too many requests', $retryAfter);
     }
 
     public static function unauthorized(ServerRequestInterface $request, string $message): self

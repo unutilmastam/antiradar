@@ -46,10 +46,15 @@ final class JsonErrorHandler
             error_log((string) $exception);
         }
 
-        return Json::write(
+        $response = Json::write(
             $this->responseFactory->createResponse(),
             ['error' => ['code' => $code, 'message' => $message]],
             $status,
         );
+        if ($exception instanceof ApiException && $exception->retryAfter !== null) {
+            $response = $response->withHeader('Retry-After', (string) $exception->retryAfter);
+        }
+
+        return $response;
     }
 }
