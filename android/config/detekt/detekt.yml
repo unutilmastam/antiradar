@@ -1,4 +1,9 @@
 # Built on top of detekt's default config (buildUponDefaultConfig = true).
+
+config:
+  validation: true
+  # The `ogoh` rule set comes from :tools:detekt-rules, which cannot load itself as a plugin.
+  excludes: 'ogoh.*'
 # `!!` is banned outside tests: potential-bugs > UnsafeCallOnNullableType (active by default).
 
 naming:
