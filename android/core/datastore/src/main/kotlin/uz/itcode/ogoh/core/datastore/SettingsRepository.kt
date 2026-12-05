@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -30,6 +31,23 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
 
     suspend fun setTelemetry(enabled: Boolean) = set(Keys.TELEMETRY, enabled)
 
+    suspend fun setOverlay(enabled: Boolean) = set(Keys.OVERLAY, enabled)
+
+    suspend fun overlayPosition(landscape: Boolean): OverlayPosition {
+        val prefs = store.data.first()
+        val side = if (landscape) Keys.OVERLAY_LAND_RIGHT else Keys.OVERLAY_PORT_RIGHT
+        val top = if (landscape) Keys.OVERLAY_LAND_TOP else Keys.OVERLAY_PORT_TOP
+        val defaults = OverlayPosition()
+        return OverlayPosition(prefs[side] ?: defaults.rightEdge, prefs[top] ?: defaults.topFraction)
+    }
+
+    suspend fun setOverlayPosition(landscape: Boolean, position: OverlayPosition) {
+        store.edit {
+            it[if (landscape) Keys.OVERLAY_LAND_RIGHT else Keys.OVERLAY_PORT_RIGHT] = position.rightEdge
+            it[if (landscape) Keys.OVERLAY_LAND_TOP else Keys.OVERLAY_PORT_TOP] = position.topFraction
+        }
+    }
+
     suspend fun setMap3d(value: Map3dSetting) {
         store.edit { it[Keys.MAP_3D] = value.name }
     }
@@ -43,6 +61,11 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         val AUTOSTART = booleanPreferencesKey("autostart")
         val TELEMETRY = booleanPreferencesKey("telemetry")
         val MAP_3D = stringPreferencesKey("map_3d")
+        val OVERLAY = booleanPreferencesKey("overlay")
+        val OVERLAY_LAND_RIGHT = booleanPreferencesKey("overlay_land_right")
+        val OVERLAY_LAND_TOP = floatPreferencesKey("overlay_land_top")
+        val OVERLAY_PORT_RIGHT = booleanPreferencesKey("overlay_port_right")
+        val OVERLAY_PORT_TOP = floatPreferencesKey("overlay_port_top")
     }
 
     private fun Preferences.toSettings(): AppSettings {
@@ -51,6 +74,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
             onboardingDone = this[Keys.ONBOARDING_DONE] ?: defaults.onboardingDone,
             autostart = this[Keys.AUTOSTART] ?: defaults.autostart,
             telemetry = this[Keys.TELEMETRY] ?: defaults.telemetry,
+            overlay = this[Keys.OVERLAY] ?: defaults.overlay,
             map3d = Map3dSetting.entries.firstOrNull { it.name == this[Keys.MAP_3D] } ?: defaults.map3d,
         )
     }

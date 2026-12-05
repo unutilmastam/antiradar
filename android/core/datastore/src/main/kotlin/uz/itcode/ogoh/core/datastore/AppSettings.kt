@@ -9,7 +9,19 @@ data class AppSettings(
     val telemetry: Boolean = true,
     /** "3D xarita" (07 §7). */
     val map3d: Map3dSetting = Map3dSetting.AUTO,
+    /** Panel over the navigator (07 §4, §8). */
+    val overlay: Boolean = true,
 )
+
+/**
+ * Where the overlay sits (07 §4), one per screen orientation: the vertical edge it snapped to
+ * and the top as a fraction of the free height, so it survives size changes.
+ */
+data class OverlayPosition(val rightEdge: Boolean = true, val topFraction: Float = DEFAULT_TOP) {
+    companion object {
+        const val DEFAULT_TOP = 0.25f
+    }
+}
 
 /** Settings → "3D xarita": Avto / Yoqilgan / O'chirilgan (07 §7). */
 enum class Map3dSetting { AUTO, ON, OFF }
