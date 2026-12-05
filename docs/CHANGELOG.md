@@ -1,5 +1,12 @@
 # Changelog
 
+## Bosqich 2 — Joylashuv va fon xizmati (2026-12-05)
+- `:core:location`: faqat `GPS_PROVIDER` (GMS yo'q); `LocationEngine` eski/noaniq/sakragan fiksatsiyalarni tashlaydi, tezlikni Kalman bilan silliqlaydi, 8 km/soat dan pastda yo'nalishni ushlab turadi, 10 s gacha dead reckoning, GPS holatlari (03 §1.3.1). 12 ta unit test (sakrash, eski fiksatsiya, tunnel va b.).
+- `DriveService` (foreground, `location`): "OGOH faol · 87 km/soat" bildirishnomasi, 2 s da bir yangilanadi, "To'xtatish" amali. `BootReceiver`: BOOT_COMPLETED, QUICKBOOT, ilova yangilanganda; sozlama va ruxsatlar `AutoStartPolicy` da tekshiriladi.
+- Onboarding: 5 qadam (joylashuv, fonda joylashuv, bildirishnomalar, overlay, batareya + telemetriya), berilgan ruxsatlar o'tkazib yuboriladi; `:core:datastore` sozlamalari.
+- Ilova: onboarding'dan keyin xizmat ishga tushadi, vaqtinchalik ekranda GPS holati va tezlik (4-bosqichda haydash ekrani bilan almashadi).
+- Ochiq qolgan: avto-start va "1 soat ekran o'chiq" faqat haqiqiy qurilmada tekshiriladi — tartib 11-hujjat §5.1 da.
+
 ## Bosqich 1 — Dizayn tizimi (2026-12-05)
 - `:core:designsystem`: ranglar (ikkala mavzu + tungi rejim), Inter shkalasi (telefon/magnitola, M-ixcham ×0.8), bo'shliq, radius, motion tokenlari; 06 §9 dagi 23 komponentning barchasi.
 - Ikonkalar: 16 ta Lucide + 9 ta maxsus kamera ikonkasi, `tools/icons/convert.sh` orqali Compose path data (chiziq qalinligi qurilmaga qarab 1.75/2).

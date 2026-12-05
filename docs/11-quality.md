@@ -54,3 +54,11 @@ Avto-start uchun tinglanadigan intentlar (vendor'ga qarab, hammasi `BootReceiver
 2. Debug build "Jurnal" rejimi: har ogohlantirish + GPS treki (faqat qurilmada, `files/fieldlog/`) yoziladi.
 3. Haydashdan keyin jurnal `fieldlog-export` orqali Telegram'ga ulashiladi va `docs/field-tests/YYYY-MM-DD-marshrut.md` hisobotiga aylantiriladi (Claude Code tahlil qiladi).
 4. Har topilgan xato → simulyatsiya stsenariysi (S13, S14, …) sifatida qo'shiladi, shunda qaytmaydi.
+
+### 5.1 Fon xizmati tekshiruvi (Bosqich 2 dan)
+Emulyatorda yoki CI da tekshirib bo'lmaydi; birinchi haqiqiy magnitola/telefonda bajariladi, natija `docs/head-units.md` ga yoziladi.
+1. Onboarding'dagi barcha ruxsatlar berilgan, "Davom etish" bosilgan.
+2. **Avto-start:** magnitola o'chirib yoqiladi → 1 daqiqa ichida "OGOH faol · …" bildirishnomasi chiqadi (ilovani ochmasdan).
+3. **Ekran o'chiq GPS:** haydash vaqtida ekran 1 soat o'chiq; keyin ekran yoqilganda bildirishnomadagi tezlik joriy, holat "GPS signali yo'q" emas. Debug `adb logcat -s Timber` bo'lsa, "Drive service" xabarlari ko'rib chiqiladi.
+4. **Tunnel:** tunneldan o'tishda status 10 s gacha sariq (PREDICTED), keyin qizil (LOST); chiqishda yashilga qaytadi.
+5. Bildirishnomadagi "To'xtatish" xizmatni to'xtatadi; ilova qayta ochilganda xizmat yana ishga tushadi.
