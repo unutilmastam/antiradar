@@ -66,10 +66,12 @@ L = clamp(v · 25 s, 300 m, 1200 m)
 
 `AVG_START`, `POLICE_POST`: `L + 300 m`. `MOBILE_RADAR`: `L + 200 m`.
 
+`L` — ogohlantirish **boshlanadigan** masofa. Masalan, 120 km/soatda kamera 833 m dan, kamida 800 m dan e'lon qilinadi (11-hujjat S10).
+
 ### 3.2 Mos kelish shartlari (hammasi bajarilishi kerak)
 | # | Shart | Qiymat |
 |---|---|---|
-| 1 | Oldinda | `along > −15 m` va `along ≤ L` |
+| 1 | Oldinda | `along > −15 m` va `along ≤ L + v · 1 s` (bir fiksatsiya zaxirasi: §3.3 dagi 2-fiksatsiya histerezisi tufayli ogohlantirish aynan `L` masofada boshlanadi, undan keyin emas) |
 | 2 | Yon masofa | `cross ≤ 35 m` (shahar), `cross ≤ 45 m` agar `v > 80 km/soat` |
 | 3 | Kamera yo'nalishi | `C.heading == null` yoki `|angleDiff(C.heading, H)| ≤ 40°` |
 | 4 | Burchak | `d > 120 m` bo'lsa `|Δ| ≤ 20°`; `d ≤ 120 m` da 2-shart yetarli |
