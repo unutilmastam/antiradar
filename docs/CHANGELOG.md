@@ -1,5 +1,12 @@
 # Changelog
 
+## Bosqich 3 — Baza: server + sync (2026-12-05)
+- Server: to'liq sxema (05), qurilma ro'yxatdan o'tishi (sir APP_KEY bilan AES-256-GCM), HMAC imzo (so'rov qatori ham imzolanadi, `clock_skew`), `/v1/cameras/snapshot` (ETag, gzip fayl) va `/v1/cameras/delta`.
+- Cron: `osm-import` (Overpass, 25 m/±45° birlashtirish, kunlik +0.02, yo'qolganga −0.10), `score` (holat o'tishlari), `snapshot-build`; qo'lda: `php bin/job.php <ish>`. CI'da jonli import: 537 ta O'zbekiston nuqtasi (500 tezlik, 37 svetofor).
+- Ilova: Room kesh, imzolangan OkHttp mijoz (Keystore'dagi sir, server vaqtiga moslash, qayta ro'yxat), `CameraSync` (birinchi marta snapshot, keyin delta), `CameraIndex` (0.01° to'r), 6 soatlik WorkManager.
+- Testlar: server 49 ta (MySQL integratsiya), Android: imzo vektorlari server bilan bir xil, MockWebServer, Room (Robolectric), sync va offline tiklash.
+- Ochiq: OSM nuqtalari CANDIDATE (0.60) bo'lib tushadi va 02 §3 bo'yicha faqat tasdiq yoki 5 kunlik importdan keyin ACTIVE bo'ladi — shungacha snapshot bo'sh. O'rtacha tezlik uchastkasi uzunligi to'g'ri chiziq bo'yicha (admin 10-bosqichda tuzatadi).
+
 ## Bosqich 2 — Joylashuv va fon xizmati (2026-12-05)
 - `:core:location`: faqat `GPS_PROVIDER` (GMS yo'q); `LocationEngine` eski/noaniq/sakragan fiksatsiyalarni tashlaydi, tezlikni Kalman bilan silliqlaydi, 8 km/soat dan pastda yo'nalishni ushlab turadi, 10 s gacha dead reckoning, GPS holatlari (03 §1.3.1). `LocationEngine` uchun 11 ta unit test (sakrash, eski fiksatsiya, tunnel va b.).
 - `DriveService` (foreground, `location`): "OGOH faol · 87 km/soat" bildirishnomasi, 2 s da bir yangilanadi, "To'xtatish" amali. `BootReceiver`: BOOT_COMPLETED, QUICKBOOT, ilova yangilanganda; sozlama va ruxsatlar `AutoStartPolicy` da tekshiriladi.
