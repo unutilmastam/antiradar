@@ -7,6 +7,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import okhttp3.MediaType.Companion.toMediaType
@@ -16,6 +17,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okio.ByteString.Companion.decodeBase64
 import timber.log.Timber
+import uz.itcode.ogoh.core.model.GeoPoint
+import uz.itcode.ogoh.core.model.LiveSnapshot
 
 /**
  * OGOH server API (docs/04-backend-api.md). Registers on first use, signs every request and
@@ -33,7 +36,7 @@ class OgohApi(
     private val registerLock = Mutex()
 
     suspend fun snapshot(etag: String?): SnapshotResult {
-        val response = signedGet("v1/cameras/snapshot", etag?.let { mapOf("If-None-Match" to it) }.orEmpty())
+        val response = signed("GET", "v1/cameras/snapshot", null, etag?.let { mapOf("If-None-Match" to it) }.orEmpty())
         return response.use {
             when (it.code) {
                 HTTP_NOT_MODIFIED -> SnapshotResult.NotModified
@@ -43,20 +46,46 @@ class OgohApi(
     }
 
     suspend fun delta(since: Long): DeltaPayload =
-        signedGet("v1/cameras/delta?since=$since").use { WireFormat.delta(it.jsonBody()) }
+        signed("GET", "v1/cameras/delta?since=$since", null).use { WireFormat.delta(it.jsonBody()) }
 
-    /** Signed GET, retried once after re-registering or re-syncing the clock. */
-    private suspend fun signedGet(relative: String, headers: Map<String, String> = emptyMap()): Response {
+    /** Live events, candidates and verification picks within [radiusKm] (04 §3.4). */
+    suspend fun live(point: GeoPoint, radiusKm: Int): LiveSnapshot {
+        val query = "v1/live?lat=${coordinate(point.lat)}&lng=${coordinate(point.lng)}&r=$radiusKm"
+        return signed("GET", query, null).use { LiveWire.snapshot(it.jsonBody()) }
+    }
+
+    /**
+     * Posts an already-built JSON body (a queued report or vote) to [relative], e.g. `v1/reports`.
+     * Sending the same `client_id` twice is safe: the server answers with the first result.
+     */
+    suspend fun send(relative: String, json: String): SendResult =
+        signed("POST", relative, json.toByteArray(Charsets.UTF_8)).use { response ->
+            val body = response.jsonBody()
+            SendResult(
+                status = body.requireString("status"),
+                objectId = body["object_id"]?.jsonPrimitive?.intOrNull,
+            )
+        }
+
+    /** Signed request, retried once after re-registering or re-syncing the clock. */
+    private suspend fun signed(
+        method: String,
+        relative: String,
+        body: ByteArray?,
+        headers: Map<String, String> = emptyMap(),
+    ): Response {
         val url = config.baseUrl.resolve(relative) ?: throw ApiException("Bad URL $relative")
         var retried = false
         while (true) {
             val identity = ensureRegistered()
             val target = url.encodedPath + (url.encodedQuery?.let { "?$it" } ?: "")
             val ts = clock.nowSeconds()
-            val request = Request.Builder().url(url).get()
+            val bytes = body ?: ByteArray(0)
+            val request = Request.Builder().url(url)
+                .method(method, body?.toRequestBody(JSON))
                 .header("X-Device-Id", identity.deviceId)
                 .header("X-Timestamp", ts.toString())
-                .header("X-Signature", RequestSigner.sign(identity.secret, "GET", target, ts, ByteArray(0)))
+                .header("X-Signature", RequestSigner.sign(identity.secret, method, target, ts, bytes))
                 .apply { headers.forEach { (name, value) -> header(name, value) } }
                 .build()
             val response = execute(request)
@@ -100,7 +129,8 @@ class OgohApi(
     private fun Response.checkSuccess(): Response {
         if (isSuccessful || code == HTTP_NOT_MODIFIED) return this
         val code = use { errorCode(it) }
-        throw ApiException("HTTP ${this.code} $code", this.code)
+        val retryAfter = header("Retry-After")?.toLongOrNull()
+        throw ApiException("HTTP ${this.code} $code", this.code, retryAfterS = retryAfter)
     }
 
     private fun Response.jsonBody() = WireFormat.parseObject(body?.string() ?: throw ApiException("Empty body"))
@@ -113,6 +143,9 @@ class OgohApi(
 }
 
 private const val DEVICE_SECRET_BYTES = 32
+
+/** 5 decimals ≈ 1 m: enough for a 30 km query and keeps the URL short. */
+private fun coordinate(value: Double): String = String.format(java.util.Locale.ROOT, "%.5f", value)
 
 private fun JsonObject.requireString(key: String): String =
     this[key]?.jsonPrimitive?.content ?: throw ApiException("No $key")

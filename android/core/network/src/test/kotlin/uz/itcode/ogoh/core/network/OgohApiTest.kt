@@ -12,6 +12,10 @@ import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import uz.itcode.ogoh.core.model.CameraType
+import uz.itcode.ogoh.core.model.CandidateObject
+import uz.itcode.ogoh.core.model.GeoPoint
+import uz.itcode.ogoh.core.model.LiveEvent
 
 class OgohApiTest {
     private val server = MockWebServer()
@@ -131,6 +135,60 @@ class OgohApiTest {
         val error = assertInstanceOf(ApiException::class.java, runCatching { api.snapshot(null) }.exceptionOrNull())
         assertEquals(500, error.status)
         assertNull(error.cause)
+    }
+
+    @Test
+    fun `posts a signed JSON body and reads the result`() = runTest {
+        store.save(Credentials("d_test", secret))
+        server.enqueue(MockResponse().setResponseCode(201).setBody("""{"status":"created","object_id":90012}"""))
+        val json = """{"client_id":"c1","type":"MOBILE_RADAR"}"""
+
+        val result = api.send("v1/reports", json)
+
+        assertEquals(SendResult("created", 90012), result)
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/v1/reports", request.path)
+        assertEquals(true, request.signatureValid(secret))
+    }
+
+    @Test
+    fun `rate limit carries Retry-After`() = runTest {
+        store.save(Credentials("d_test", secret))
+        server.enqueue(
+            MockResponse().setResponseCode(429).setHeader("Retry-After", "17")
+                .setBody("""{"error":{"code":"rate_limited","message":"x"}}"""),
+        )
+
+        val error =
+            assertInstanceOf(ApiException::class.java, runCatching { api.send("v1/votes", "{}") }.exceptionOrNull())
+        assertEquals(true, error.isRateLimited)
+        assertEquals(false, error.isPermanent)
+        assertEquals(17L, error.retryAfterS)
+    }
+
+    @Test
+    fun `live layer parses events, candidates and verify ids`() = runTest {
+        store.save(Credentials("d_test", secret))
+        server.enqueue(
+            MockResponse().setBody(
+                """{"events":[[90012,"MOBILE_RADAR",38.281,67.902,30,2,1733402100],[1,"UFO",1,1,null,1,1]],""" +
+                    """"candidates":[[10511,"SPEED_FIXED",38.274,67.897,null]],"verify_ids":[10233]}""",
+            ),
+        )
+
+        val live = api.live(GeoPoint(38.27, 67.89), 30)
+
+        assertEquals("/v1/live?lat=38.27000&lng=67.89000&r=30", server.takeRequest().path)
+        assertEquals(
+            listOf(LiveEvent(90012, CameraType.MOBILE_RADAR, GeoPoint(38.281, 67.902), 30, 2, 1_733_402_100L)),
+            live.events,
+        )
+        assertEquals(
+            CandidateObject(10511, CameraType.SPEED_FIXED, GeoPoint(38.274, 67.897), null),
+            live.candidates.single(),
+        )
+        assertEquals(setOf(10233), live.verifyIds)
     }
 
     private class MemoryStore : CredentialStore {

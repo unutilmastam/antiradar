@@ -93,13 +93,13 @@ internal object WireFormat {
     }
 }
 
-private fun JsonObject.long(key: String): Long =
+internal fun JsonObject.long(key: String): Long =
     this[key]?.jsonPrimitive?.longOrNull ?: throw ApiException("Missing $key")
 
-private fun JsonArray.primitive(i: Int): JsonPrimitive? = (this[i] as? JsonPrimitive)?.takeUnless { it is JsonNull }
+internal fun JsonArray.primitive(i: Int): JsonPrimitive? = (this[i] as? JsonPrimitive)?.takeUnless { it is JsonNull }
 
-private fun JsonArray.int(i: Int): Int? = primitive(i)?.intOrNull
+internal fun JsonArray.int(i: Int): Int? = primitive(i)?.intOrNull
 
-private fun JsonArray.double(i: Int): Double? = primitive(i)?.doubleOrNull
+internal fun JsonArray.double(i: Int): Double? = primitive(i)?.doubleOrNull
 
-private fun JsonArray.string(i: Int): String? = primitive(i)?.takeIf { it.isString }?.content
+internal fun JsonArray.string(i: Int): String? = primitive(i)?.takeIf { it.isString }?.content
