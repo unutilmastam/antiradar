@@ -1,0 +1,126 @@
+# 01 — Umumiy arxitektura
+
+## 1. Tizim tarkibi
+
+```
+┌──────────────────────────── Avtomobil ────────────────────────────┐
+│                                                                   │
+│  ┌─────────────── Android ilova (OGOH) ───────────────┐           │
+│  │  LocationEngine ─► AlertEngine ─► UI / Overlay      │  BLE     │
+│  │        │               ▲    └──► VoiceOutput        │◄──────┐  │
+│  │        ▼               │                            │       │  │
+│  │  BrakeDetector    CameraIndex (RAM)                 │  ┌────┴─────────┐
+│  │        │               ▲                            │  │ OGOH Laser   │
+│  │        ▼               │                            │  │ ESP32-C3 +   │
+│  │  TelemetryQueue   Room DB (offline baza)           │  │ IR fotodiod  │
+│  └────────┬──────────────┬─────────────────────────────┘  └──────────────┘
+└───────────┼──────────────┼────────────────────────────────────────┘
+            │ HTTPS        │ HTTPS (snapshot / delta / live)
+            ▼              │
+┌──────────────────── Server (cPanel, PHP 8.2 + MySQL) ─────────────┐
+│  REST API (Slim 4)   ◄──── Admin panel (veb, iPad uchun moslashgan)│
+│        │                                                          │
+│  MySQL: cameras, candidates, reports, votes, brake_events, ...    │
+│        ▲                                                          │
+│  Cron: osm-import · cluster · score · decay · snapshot-build      │
+│        ▲                                                          │
+│  Overpass API (OpenStreetMap)                                     │
+└───────────────────────────────────────────────────────────────────┘
+```
+
+## 2. Android ilova
+
+### 2.1 Platforma
+| Parametr | Qiymat | Sabab |
+|---|---|---|
+| `minSdk` | 23 (Android 6.0) | Eski magnitolalar |
+| `targetSdk` / `compileSdk` | 35 | Play talabi |
+| Til | Kotlin 2.x | |
+| UI | Jetpack Compose (Material3 faqat asos sifatida, ko'rinishi to'liq o'zimizniki) | |
+| Yo'nalishlar | Landscape (magnitola), portrait va landscape (telefon) | |
+| ABI | `armeabi-v7a`, `arm64-v8a` | Magnitolalarning ko'pi 32-bit |
+
+### 2.2 Gradle modullari
+
+```
+:app                      — Application, DI, navigation, MainActivity
+:core:model               — sof Kotlin: Camera, CameraType, GeoPoint, Alert, ... (Android'siz)
+:core:designsystem        — tokenlar, shriftlar, ikonkalar, komponentlar
+:core:database            — Room: CameraEntity, LiveEventEntity, QueueEntity, DAO
+:core:network             — OkHttp, Retrofit, kotlinx.serialization, DTO, auth interceptor
+:core:datastore           — Proto/Preferences DataStore: sozlamalar
+:core:location            — LocationManager wrapper, GPS filtri, dead reckoning
+:core:audio               — VoiceOutput: SoundPool, audio focus, ibora yig'uvchi
+:engine:alert             — sof Kotlin: CameraIndex, AlertEngine, AverageSpeedTracker
+:engine:brake             — sof Kotlin: BrakeDetector (passiv aniqlash)
+:data:cameras             — CameraRepository: sync (snapshot/delta), indeksni yangilash
+:data:reports             — ReportRepository, VoteRepository, TelemetryRepository (navbat + WorkManager)
+:hw:laser                 — BLE: skanerlash, ulanish, protokol dekoderi
+:service:drive            — DriveService (foreground), BootReceiver, OverlayController
+:feature:drive            — Asosiy ekran
+:feature:map              — Xarita ekrani (MapLibre)
+:feature:report           — Xabar berish sheet
+:feature:settings         — Sozlamalar
+:feature:module           — Laser modulni ulash va holati
+:feature:onboarding       — Ruxsatlar oqimi
+```
+
+### 2.3 Bog'liqlik qoidalari
+- `:feature:*` → `:core:*`, `:data:*`. Feature'lar bir-biriga bog'lanmaydi.
+- `:service:drive` → `:engine:*`, `:data:*`, `:core:location`, `:core:audio`, `:hw:laser`.
+- `:engine:*` → faqat `:core:model`. Android API ishlatilmaydi → JVM unit testlar tez ishlaydi.
+- `:app` hamma narsani yig'adi.
+
+### 2.4 Ruxsat etilgan kutubxonalar
+| Maqsad | Kutubxona |
+|---|---|
+| DI | Hilt |
+| UI | Compose BOM, Navigation Compose |
+| DB | Room (KSP) |
+| Sozlamalar | DataStore |
+| Tarmoq | OkHttp 4, Retrofit 2, kotlinx.serialization |
+| Fon ishlari | WorkManager |
+| Xarita | MapLibre Native Android |
+| BLE | Nordic Android-BLE-Library |
+| Log | Timber |
+| Crash | ACRA (o'z serverimizga yuboradi; Firebase yo'q, magnitolalarda GMS bo'lmasligi mumkin) |
+| Test | JUnit5, Turbine, MockK, Robolectric (faqat kerak joyda) |
+
+### 2.5 Ishlash oqimi (runtime)
+1. `DriveService` (foreground, `foregroundServiceType="location|connectedDevice"`) ilova ochilganda yoki magnitola yonganda (`BOOT_COMPLETED`, `ACTION_MY_PACKAGE_REPLACED`) ishga tushadi.
+2. `LocationEngine` 1 Hz GPS fiksatsiyalarini filtrlaydi → `Flow<Fix>`.
+3. `AlertEngine` har fiksatsiyada `CameraIndex` dan nomzodlarni oladi → `StateFlow<DriveState>`.
+4. `DriveState` UI, Overlay va VoiceOutput tomonidan kuzatiladi. **Yagona haqiqat manbai** — `DriveState`.
+5. `BrakeDetector` parallel ravishda tormozlash voqealarini topadi → `TelemetryQueue` (Room) → WorkManager har 15 daqiqada (Wi-Fi/mobil, zaryadga qaramay) yuboradi.
+6. `CameraRepository` ilova ochilganda va har 6 soatda delta sync qiladi; harakat paytida har 60 soniyada atrofdagi jonli voqealarni (`live`) yangilaydi.
+7. `LaserClient` modul ulangan bo'lsa, BLE voqealarini `AlertEngine` ga `ExternalSignal` sifatida beradi.
+
+### 2.6 Magnitola xususiyatlari
+- **Avto-start:** `BOOT_COMPLETED` + ba'zi magnitolalarda ACC ON signali (`android.intent.action.ACC_ON` kabi vendor intentlar — ro'yxat `docs/11-quality.md` da). Sozlamada o'chirib qo'yiladi.
+- **Fon cheklovlari:** batareya optimallashtirishdan chiqarish so'raladi; vendor "app killer" bo'lsa, onboarding'da qo'llanma ko'rsatiladi.
+- **Overlay:** `SYSTEM_ALERT_WINDOW`. Navigator (Yandex, Google Maps) ustida kichik panel.
+- **Play Store yo'q bo'lishi mumkin:** ilova o'zini yangilay oladi (`/v1/app/latest` → APK yuklash → `PackageInstaller`).
+- **Audio:** navigator ovozi bilan to'qnashmaslik uchun `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`.
+
+## 3. Server
+
+| Parametr | Qiymat |
+|---|---|
+| Til | PHP 8.2+, `declare(strict_types=1)` |
+| Freymvork | Slim 4 + PHP-DI |
+| DB | MySQL 8 / MariaDB 10.6+ (hostingdagi) |
+| Fon ishlari | cPanel cron (eng kichik interval 1 daqiqa) |
+| Domen | `api.ogoh.uz` yoki `ogoh.itcode.uz` (subdomen) |
+| Admin | `/admin` — server-rendered (Twig) + Leaflet xarita |
+| Kesh | Fayl kesh: tayyor snapshot `.json.gz` fayllar `storage/snapshots/` da |
+
+Batafsil: [04-backend-api.md](04-backend-api.md), [05-database.md](05-database.md).
+
+## 4. Laser moduli
+ESP32-C3, BLE 5. Passiv qabul qilgich: hech narsa nurlantirmaydi. Batafsil: [08-laser-module.md](08-laser-module.md).
+
+## 5. Xavfsizlik va maxfiylik
+- Qurilma ro'yxatdan o'tganda tasodifiy `device_id` (UUIDv4) va server bergan `device_secret` oladi. Har so'rov HMAC-SHA256 bilan imzolanadi (04-hujjat, §2).
+- **To'liq marshrut hech qachon yuborilmaydi.** Faqat tormozlash voqealari (nuqta + tezliklar) va kesilgan "o'tish hisoblari" (02-hujjat, §4.3).
+- Telemetriya ixtiyoriy (onboarding'da aniq so'raladi, sozlamada o'chiriladi).
+- OpenStreetMap ma'lumotlari ODbL litsenziyasida: ilovada "© OpenStreetMap contributors" ko'rsatiladi; OSM'dan kelgan yozuvlar `source='osm'` bilan belgilanadi. Bazani tarqatishdan oldin ODbL talablarini yurist bilan aniqlang.

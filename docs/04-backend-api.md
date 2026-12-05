@@ -1,0 +1,149 @@
+# 04 — Server va API
+
+## 1. Muhit cheklovlari (cPanel shared hosting)
+- Doimiy jarayon yo'q → barcha fon ishlari cron orqali, har biri **≤ 50 s** ishlashi va lock fayl (`storage/locks/*.lock`, `flock`) bilan bir vaqtda ikki marta ishga tushmasligi kerak.
+- Katta ishlar bo'laklarga bo'linadi (`cursor` jadvali `job_state`).
+- Javoblar gzip bilan (`Content-Encoding: gzip`). Snapshot tayyor fayl sifatida beriladi (`readfile`), har so'rovda qayta yig'ilmaydi.
+
+## 2. Autentifikatsiya
+
+### 2.1 Ro'yxatdan o'tish
+`POST /v1/devices/register`
+```json
+{ "install_id": "uuid-v4", "platform": "android", "os": 29, "model": "MTK8227L",
+  "app_version": "1.0.0", "head_unit": true }
+```
+Javob:
+```json
+{ "device_id": "d_8f3k...", "device_secret": "base64-32-bayt", "trust": 0.5 }
+```
+`device_secret` qurilmada `EncryptedSharedPreferences` da (API 23+), bo'lmasa Keystore bilan shifrlangan DataStore'da.
+
+### 2.2 So'rov imzosi
+Har so'rov sarlavhalari:
+```
+X-Device-Id: d_8f3k...
+X-Timestamp: 1733400000            (unix soniya, server bilan farq ≤ 300 s)
+X-Signature: hex(HMAC_SHA256(secret, method + "\n" + path + "\n" + timestamp + "\n" + sha256(body)))
+```
+Noto'g'ri imzo → `401`. Server vaqti `Date` sarlavhasida qaytadi, mijoz farqni saqlab tuzatadi.
+
+### 2.3 Cheklovlar (rate limit)
+| Endpoint | Limit |
+|---|---|
+| `reports` | 20 / 24 soat, 1 / 20 s |
+| `votes` | 60 / 24 soat |
+| `telemetry/*` | 10 / soat |
+| `live` | 1 / 30 s |
+| boshqalar | 120 / soat |
+MySQL `rate_limits` jadvalida (`device_id`, `bucket`, `window_start`, `count`). Oshsa → `429` + `Retry-After`.
+
+## 3. Endpointlar
+
+Barchasi `/v1` ostida, JSON, UTF-8. Xato formati:
+```json
+{ "error": { "code": "rate_limited", "message": "..." } }
+```
+
+### 3.1 Konfiguratsiya
+`GET /v1/config` → masofaviy sozlamalar (dvigatel parametrlarini ilovani yangilamasdan o'zgartirish uchun):
+```json
+{ "min_app_version": 100, "lookahead_s": 25, "lookahead_min_m": 300, "lookahead_max_m": 1200,
+  "cross_max_m": 35, "verify_prompts_per_trip": 3, "live_poll_s": 60, "telemetry_enabled": true }
+```
+
+### 3.2 Snapshot
+`GET /v1/cameras/snapshot` (`If-None-Match` qo'llab-quvvatlanadi)
+```json
+{ "version": 18342, "generated_at": "2026-12-05T12:00:00Z",
+  "cameras": [
+    [10233, "SPEED_FIXED", 38.27431, 67.89712, 215, 70, 0.92, "A", 0],
+    ...
+  ],
+  "avg_sections": [ [501, 10240, 10241, 4820, 70] ]
+}
+```
+Kamera massivi tartibi: `[id, type, lat, lng, heading|null, limit|null, conf, status(A=ACTIVE,S=STALE), flags]`.
+`flags` bitlari: `1=hotspot`, `2=osm`, `4=locked`.
+Ixcham massiv — 10 000 kamera ≈ 450 KB JSON → gzip ≈ 120 KB.
+
+### 3.3 Delta
+`GET /v1/cameras/delta?since=18200`
+```json
+{ "version": 18342, "upserts": [ [...] ], "deletes": [10011, 10099], "full_required": false }
+```
+`since` 2000 versiyadan eski bo'lsa → `full_required: true`, mijoz snapshot oladi.
+
+### 3.4 Jonli qatlam
+`GET /v1/live?lat=38.27&lng=67.89&r=30` (km, maks. 50)
+```json
+{ "events": [ [90012, "MOBILE_RADAR", 38.281, 67.902, 30, 2, 1733402100] ],
+  "verify_ids": [10233] }
+```
+Tartib: `[id, type, lat, lng, heading|null, confirmations, expires_at]`.
+
+### 3.5 Xabar berish
+`POST /v1/reports`
+```json
+{ "client_id": "uuid", "type": "MOBILE_RADAR", "lat": 38.2812, "lng": 67.9021,
+  "heading": 32, "speed_kmh": 64, "accuracy": 6, "ts": 1733401900, "source": "button" }
+```
+`source`: `button | laser`. Javob: `{ "status": "merged", "object_id": 90012 }` yoki `"created"`. `client_id` bo'yicha idempotent.
+
+### 3.6 Ovoz berish
+`POST /v1/votes`
+```json
+{ "client_id": "uuid", "object_id": 10233, "value": 1, "ts": 1733401950,
+  "lat": 38.2745, "lng": 67.8973 }
+```
+`value`: `1` = bor, `-1` = yo'q. Qurilma o'sha paytda obyektdan ≤ 300 m da bo'lishi tekshiriladi.
+
+### 3.7 Telemetriya
+`POST /v1/telemetry/brake` — to'plam, maks. 200 ta:
+```json
+{ "events": [ { "lat": 38.27, "lng": 67.89, "heading": 210, "v0": 78, "vmin": 62, "v1": 75,
+                "acc": 5, "hour": 1733400000 } ] }
+```
+`POST /v1/telemetry/passes` — kunlik hisob:
+```json
+{ "day": "2026-12-05", "cells": { "tq2x8kd:4": 3, "tq2x8kf:4": 1 } }
+```
+Kalit: `geohash7:heading_bucket(0–7)`.
+
+### 3.8 Ilova yangilanishi (Play'siz magnitolalar uchun)
+`GET /v1/app/latest` → `{ "version_code": 104, "version_name": "1.0.4", "url": "https://.../ogoh-1.0.4.apk", "sha256": "...", "notes_uz": "..." }`
+APK fayli GitHub Release'dan serverga cron bilan ko'chiriladi yoki admin yuklaydi. Mijoz SHA-256 ni tekshiradi.
+
+### 3.9 Crash hisobotlari
+`POST /v1/crash` — ACRA formatida, `storage/crash/` ga yoziladi, admin panelda ro'yxat.
+
+## 4. Cron vazifalar
+
+| Vazifa | Jadval | Ish |
+|---|---|---|
+| `osm-import` | `15 3 * * *` | Overpass → nomzodlar/yangilash (02, §3) |
+| `cluster` | `*/10 * * * *` | Passiv klasterlash (02, §5.3) |
+| `score` | `*/5 * * * *` | Kutilayotgan signallarni `conf` ga qo'llash, holat o'tishlari, `version` oshirish |
+| `live-expire` | `* * * * *` | Muddati o'tgan jonli voqealarni o'chirish |
+| `decay` | `0 * * * *` | Eskirish (02, §6.3) |
+| `snapshot-build` | `*/10 * * * *` | O'zgarish bo'lsa snapshot + delta fayllar |
+| `cleanup` | `30 4 * * *` | 30 kundan eski `brake_events`, 90 kundan eski `rate_limits`, crash fayllar |
+
+cPanel'da bitta yozuv: `* * * * * php /home/USER/ogoh/backend/bin/cron.php` — u ichida jadvalni o'zi tekshiradi.
+
+## 5. Admin panel (`/admin`)
+- Kirish: login + parol (bcrypt) + TOTP (2FA).
+- **Xarita:** Leaflet, OSM tayllar. Qatlamlar: ACTIVE, STALE, CANDIDATE (passiv/xabar), jonli. Nuqtani bosish → tafsilotlar: manbalar, signallar tarixi, ovozlar, `conf` grafik.
+- **Amallar:** tasdiqlash, rad etish, tur/chegara/yo'nalishni o'zgartirish (xaritada yo'nalish strelkasini aylantirib), birlashtirish (2 nuqta → 1), `lock`.
+- **Navbat:** "Ko'rib chiqish kerak" — ziddiyatli obyektlar (ko'p "Ha" va ko'p "Yo'q").
+- **Qurilmalar:** trust, xabarlar soni, bloklash.
+- **Statistika:** 02-hujjat §9 ko'rsatkichlari.
+- iPad'da qulay: minimal kenglik 768 px, tugmalar ≥ 44 px.
+- Dizayn: ilova bilan bir xil tokenlar (06-hujjat), yorug' mavzu.
+
+## 6. Deploy
+```
+ssh → cd ~/ogoh && git pull && cd backend && composer install --no-dev -o && php bin/migrate.php
+```
+- `public/` — subdomen document root. `src/`, `storage/`, `.env` — document root'dan tashqarida.
+- Migratsiyalar: `migrations/NNNN_name.sql`, `schema_migrations` jadvali.
