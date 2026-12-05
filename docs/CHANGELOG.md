@@ -1,5 +1,12 @@
 # Changelog
 
+## Bosqich 5 — Overlay (2026-12-05)
+- Navigator ustidagi panel: yig'ilgan (tezlik + GPS nuqtasi), ogohlantirish (tur, masofa, chegara belgisi, holat rangidagi chegara), o'rtacha tezlik ("O'rt. 68 / Ruxsat 74") va tasdiqlash varianti (320×120, 56 dp tugmalar); magnitola va telefon o'lchamlari, skrinshot testlarida.
+- Sudrash, qo'yib yuborilganda yaqin vertikal chetga yopishish (12 dp, `motion.base`), pozitsiya har ekran yo'nalishi uchun alohida saqlanadi; panel kattalashganda o'z chetida qoladi.
+- Bosish ilovani ochadi, 600 ms bosish shu safar uchun yashiradi ("Overlay yashirildi"); ilova ochiq bo'lsa, sozlama o'chiq yoki ruxsat yo'q bo'lsa ko'rinmaydi.
+- Ovoz: ElevenLabs bilan yasalgan 50 ta erkak ovozi yozuvi (`tools/voice/split.py` bitta fayldan kesadi), yangi iboralar: soxta kamera, uch kamera, bir yarim kilometr; ayol ovozi rejadan olib tashlandi.
+- Cheklov: Yandex Navigator ustida haqiqiy qurilmada sinov dala sinovlarida (CI'da emulyator yo'q); tasdiqlash paneli 6-bosqichda ulanadi.
+
 ## Bosqich 10 — Xarita (2026-12-05)
 - `:feature:map`: MapLibre 13.0.2 (Kotlin 2.1 bilan mos oxirgi versiya), OpenFreeMap vektor tayllari; uslublar `tools/map/generate_styles.py` dan — monoxrom qorong'i va yorug', POI/relyefsiz, 15-zoomdan 3D binolar.
 - "Kuzatish" rejimi: xarita yo'nalishga buriladi, 3D da 50° qiyalik; foydalanuvchi surganda to'xtaydi, "Markazlash" qaytaradi. Magnitolada +/− tugmalari.
