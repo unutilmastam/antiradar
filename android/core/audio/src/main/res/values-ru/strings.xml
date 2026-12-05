@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_cam_speed">Камера скорости</string>
+    <string name="voice_cam_average_start">Начало участка средней скорости</string>
+    <string name="voice_cam_average_end">Конец участка</string>
+    <string name="voice_cam_redlight">Камера на светофоре</string>
+    <string name="voice_cam_lane">Камера контроля полосы</string>
+    <string name="voice_cam_stopline">Камера стоп-линии</string>
+    <string name="voice_radar_mobile">Мобильный радар</string>
+    <string name="voice_police_post">Пост ДПС</string>
+    <string name="voice_two_cameras">Две камеры</string>
+    <string name="voice_limit">Ограничение</string>
+    <string name="voice_laser">Лазер. Снизьте скорость</string>
+    <string name="voice_gps_lost">Сигнал GPS потерян</string>
+    <string name="voice_gps_back">GPS восстановлен</string>
+    <string name="voice_module_lost">Лазерный модуль отключён</string>
+    <string name="voice_over_avg">Средняя скорость превышена</string>
+    <string name="voice_ahead">Впереди</string>
+    <string name="voice_n_10">десять</string>
+    <string name="voice_n_20">двадцать</string>
+    <string name="voice_n_30">тридцать</string>
+    <string name="voice_n_40">сорок</string>
+    <string name="voice_n_50">пятьдесят</string>
+    <string name="voice_n_60">шестьдесят</string>
+    <string name="voice_n_70">семьдесят</string>
+    <string name="voice_n_80">восемьдесят</string>
+    <string name="voice_n_90">девяносто</string>
+    <string name="voice_n_100">сто</string>
+    <string name="voice_n_110">сто десять</string>
+    <string name="voice_n_120">сто двадцать</string>
+    <string name="voice_n_130">сто тридцать</string>
+    <string name="voice_n_140">сто сорок</string>
+    <string name="voice_n_150">сто пятьдесят</string>
+    <string name="voice_n_100m">сто метров</string>
+    <string name="voice_n_200m">двести метров</string>
+    <string name="voice_n_300m">триста метров</string>
+    <string name="voice_n_400m">четыреста метров</string>
+    <string name="voice_n_500m">пятьсот метров</string>
+    <string name="voice_n_600m">шестьсот метров</string>
+    <string name="voice_n_700m">семьсот метров</string>
+    <string name="voice_n_800m">восемьсот метров</string>
+    <string name="voice_n_900m">девятьсот метров</string>
+    <string name="voice_n_1km">один километр</string>
+</resources>

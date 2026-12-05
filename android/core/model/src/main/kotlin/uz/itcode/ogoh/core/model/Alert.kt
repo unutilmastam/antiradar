@@ -42,8 +42,13 @@ sealed interface AlertEvent {
     val cameraId: Int
 
     /** A new alert (or group) started: announce type and limit. */
-    data class Started(override val cameraId: Int, val type: CameraType, val speedLimit: Int?, val groupSize: Int) :
-        AlertEvent
+    data class Started(
+        override val cameraId: Int,
+        val type: CameraType,
+        val speedLimit: Int?,
+        val groupSize: Int,
+        val distanceM: Double,
+    ) : AlertEvent
 
     /** Another camera joined an alert that is already announced (< 80 m apart): no new phrase. */
     data class Joined(override val cameraId: Int, val leaderId: Int) : AlertEvent

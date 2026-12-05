@@ -68,7 +68,13 @@ internal class Starter(
             } else {
                 val group = groupFrom(candidate)
                 group.forEach { add(it, id, fix) }
-                events += AlertEvent.Started(id, candidate.camera.type, candidate.camera.speedLimit, group.size)
+                events += AlertEvent.Started(
+                    cameraId = id,
+                    type = candidate.camera.type,
+                    speedLimit = candidate.camera.speedLimit,
+                    groupSize = group.size,
+                    distanceM = candidate.rel.along,
+                )
             }
         }
     }
