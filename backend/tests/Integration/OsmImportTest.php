@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Ogoh\Tests\Integration;
+
+use Ogoh\Camera\Versions;
+use Ogoh\Osm\OsmCamera;
+use Ogoh\Osm\OsmImporter;
+use Ogoh\Osm\OsmParser;
+use RuntimeException;
+
+final class OsmImportTest extends DatabaseTestCase
+{
+    /** @return array{cameras: list<OsmCamera>, sections: list<\Ogoh\Osm\OsmSection>} */
+    private function fixture(): array
+    {
+        $json = json_decode((string) file_get_contents(dirname(__DIR__) . '/fixtures/overpass-uz.json'), true);
+        self::assertIsArray($json);
+
+        return OsmParser::parse($json);
+    }
+
+    public function testFirstImportCreatesCandidatesAndSections(): void
+    {
+        $stats = (new OsmImporter($this->pdo))->import($this->fixture(), $this->clock->now());
+
+        self::assertSame(6, $stats['created']);
+        self::assertSame(1, $stats['sections']);
+        self::assertSame(1, Versions::current($this->pdo));
+        $rows = $this->pdo->query('SELECT status, confidence, flags, version FROM cameras')?->fetchAll() ?: [];
+        foreach ($rows as $row) {
+            self::assertSame('CANDIDATE', $row['status']);
+            self::assertSame('0.600', $row['confidence']);
+            self::assertSame(2, (int) $row['flags']);
+            self::assertSame(1, (int) $row['version']);
+        }
+        $section = $this->pdo->query('SELECT length_m, speed_limit FROM avg_sections')?->fetch();
+        self::assertIsArray($section);
+        self::assertEqualsWithDelta(4448, (int) $section['length_m'], 5);
+    }
+
+    public function testSameDayReimportChangesNothingAndNextDayCredits(): void
+    {
+        $importer = new OsmImporter($this->pdo);
+        $importer->import($this->fixture(), $this->clock->now());
+        $again = (new OsmImporter($this->pdo))->import($this->fixture(), $this->clock->now());
+        self::assertSame(0, array_sum($again));
+        self::assertSame(1, Versions::current($this->pdo), 'unused version is rolled back');
+
+        $tomorrow = $this->clock->now()->modify('+1 day');
+        $next = (new OsmImporter($this->pdo))->import($this->fixture(), $tomorrow);
+        self::assertSame(6, $next['credited']);
+        $confidences = $this->pdo->query('SELECT confidence FROM cameras')?->fetchAll(\PDO::FETCH_COLUMN) ?: [];
+        self::assertSame(['0.620'], array_values(array_unique($confidences)));
+    }
+
+    public function testNearbyDriverReportIsMergedNotDuplicated(): void
+    {
+        // 10 m from OSM node 101, same direction.
+        $id = $this->insertCamera('ACTIVE', 0.8, 0, 41.311171, 69.240562);
+        (new OsmImporter($this->pdo))->import($this->fixture(), $this->clock->now());
+
+        $row = $this->camera($id);
+        self::assertSame(101, (int) $row['osm_id']);
+        self::assertSame(2, (int) $row['flags'] & 2);
+        self::assertSame('0.820', $row['confidence']);
+        self::assertSame('41.311171', $row['lat'], 'driver-reported position is kept');
+        self::assertSame(6, (int) $this->pdo->query('SELECT COUNT(*) FROM cameras')?->fetchColumn());
+    }
+
+    public function testMissingFromOsmIsPenalisedOnce(): void
+    {
+        $fixture = $this->fixture();
+        (new OsmImporter($this->pdo))->import($fixture, $this->clock->now());
+        $without101 = array_values(
+            array_filter($fixture['cameras'], static fn (OsmCamera $c): bool => $c->osmId !== 101),
+        );
+        $partial = ['cameras' => $without101, 'sections' => $fixture['sections']];
+        $tomorrow = $this->clock->now()->modify('+1 day');
+
+        $stats = (new OsmImporter($this->pdo))->import($partial, $tomorrow);
+        self::assertSame(1, $stats['missing']);
+        $row = $this->pdo->query('SELECT confidence, flags FROM cameras WHERE osm_id = 101')?->fetch();
+        self::assertIsArray($row);
+        self::assertSame('0.500', $row['confidence']);
+        self::assertSame(0, (int) $row['flags'] & 2);
+
+        $later = (new OsmImporter($this->pdo))->import($partial, $tomorrow);
+        self::assertSame(0, $later['missing']);
+    }
+
+    public function testEmptyDownloadDoesNotWipeKnownCameras(): void
+    {
+        (new OsmImporter($this->pdo))->import($this->fixture(), $this->clock->now());
+        $this->expectException(RuntimeException::class);
+        $empty = ['cameras' => [], 'sections' => []];
+        (new OsmImporter($this->pdo))->import($empty, $this->clock->now()->modify('+1 day'));
+    }
+}

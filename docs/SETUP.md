@@ -54,6 +54,7 @@ Sertifikat SHA-256 barmoq izi (tekshirish uchun):
 7. **`.env` ni to'ldirish.** cPanel → *File Manager* → `ogoh/backend/.env` → **Edit** (yashirin fayllarni ko'rsatish: *Settings → Show Hidden Files*). `DB_NAME`, `DB_USER`, `DB_PASS`, `APP_KEY` ni yozing.
 8. **Migratsiya:** Terminal'da `cd ~/ogoh/backend && php bin/migrate.php` → `Nothing to migrate.` yoki `Applied: ...`.
 9. **Tekshiruv:** brauzerda `https://api.ogoh.uz/v1/health` → `{"ok":true}`.
+10. **Birinchi OSM importi** (keyin cron o'zi kuniga 1 marta bajaradi): Terminal'da `cd ~/ogoh/backend && php bin/job.php osm-import && php bin/job.php score && php bin/job.php snapshot-build`. Natija: `osm-import: ran: N objects; ...`.
 
 ### Keyingi yangilanishlar
 cPanel → *Git Version Control* → **Manage** → *Pull or Deploy* → **Update from Remote**, keyin Terminal'da:

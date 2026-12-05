@@ -13,7 +13,7 @@ use Throwable;
  */
 final class Scheduler
 {
-    /** @var list<array{name: string, schedule: CronExpression, job: callable(): void}> */
+    /** @var list<array{name: string, schedule: CronExpression, job: callable(): mixed}> */
     private array $jobs = [];
 
     public function __construct(private readonly string $lockDir)
@@ -21,7 +21,7 @@ final class Scheduler
     }
 
     /**
-     * @param callable(): void $job
+     * @param callable(): mixed $job may return a short summary string for the log
      */
     public function add(string $name, string $schedule, callable $job): void
     {
@@ -29,7 +29,7 @@ final class Scheduler
     }
 
     /**
-     * @return array<string, string> job name => "ran" | "locked" | "failed: ..."
+     * @return array<string, string> job name => "ran" | "ran: summary" | "locked" | "failed: ..."
      */
     public function run(DateTimeImmutable $now): array
     {
@@ -45,7 +45,21 @@ final class Scheduler
     }
 
     /**
-     * @param callable(): void $job
+     * Runs one job now, whatever its schedule (bin/job.php), still under its lock.
+     */
+    public function runNow(string $name): string
+    {
+        foreach ($this->jobs as $entry) {
+            if ($entry['name'] === $name) {
+                return $this->runLocked($name, $entry['job']);
+            }
+        }
+
+        return 'failed: unknown job';
+    }
+
+    /**
+     * @param callable(): mixed $job
      */
     private function runLocked(string $name, callable $job): string
     {
@@ -57,9 +71,9 @@ final class Scheduler
             if (!flock($handle, LOCK_EX | LOCK_NB)) {
                 return 'locked';
             }
-            $job();
+            $summary = $job();
 
-            return 'ran';
+            return is_string($summary) && $summary !== '' ? 'ran: ' . $summary : 'ran';
         } catch (Throwable $e) {
             return 'failed: ' . $e->getMessage();
         } finally {

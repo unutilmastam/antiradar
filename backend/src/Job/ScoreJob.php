@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Ogoh\Job;
+
+use DateTimeImmutable;
+use Ogoh\Camera\Versions;
+use PDO;
+use Throwable;
+
+/**
+ * Status transitions by confidence (docs/02-data-pipeline.md §2). Locked objects (flag 4) never
+ * change automatically. Applying queued reports and votes is added with them in Phase 6.
+ */
+final class ScoreJob
+{
+    public const ACTIVATE_AT = 0.70;
+    public const STALE_BELOW = 0.35;
+    public const DROP_BELOW = 0.15;
+
+    /** [from, to, condition] in order: an ACTIVE object at 0.10 goes STALE and then REMOVED in one run. */
+    private const TRANSITIONS = [
+        ['CANDIDATE', 'ACTIVE', 'confidence >= ' . self::ACTIVATE_AT],
+        ['STALE', 'ACTIVE', 'confidence >= ' . self::ACTIVATE_AT],
+        ['CANDIDATE', 'REJECTED', 'confidence < ' . self::DROP_BELOW],
+        ['ACTIVE', 'STALE', 'confidence < ' . self::STALE_BELOW],
+        ['STALE', 'REMOVED', 'confidence < ' . self::DROP_BELOW],
+    ];
+
+    public function __construct(private readonly PDO $pdo)
+    {
+    }
+
+    /** @return int number of status changes */
+    public function run(DateTimeImmutable $now): int
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $version = Versions::next($this->pdo);
+            $changed = 0;
+            foreach (self::TRANSITIONS as [$from, $to, $condition]) {
+                $update = $this->pdo->prepare(
+                    "UPDATE cameras SET status = ?, version = ?, updated_at = ?"
+                    . " WHERE status = ? AND flags & 4 = 0 AND {$condition}",
+                );
+                $update->execute([$to, $version, $now->format('Y-m-d H:i:s'), $from]);
+                $changed += $update->rowCount();
+            }
+            $changed > 0 ? $this->pdo->commit() : $this->pdo->rollBack();
+        } catch (Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
+
+        return $changed;
+    }
+}
