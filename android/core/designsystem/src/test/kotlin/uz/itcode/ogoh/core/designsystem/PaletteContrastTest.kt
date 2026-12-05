@@ -1,6 +1,7 @@
 package uz.itcode.ogoh.core.designsystem
 
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import uz.itcode.ogoh.core.designsystem.theme.OgohPalette
@@ -10,9 +11,15 @@ import uz.itcode.ogoh.core.designsystem.theme.contrastRatio
 /** Contrast requirements from docs/06-design-system.md §1.3. */
 class PaletteContrastTest {
     @ParameterizedTest
-    @MethodSource("palettes")
+    @MethodSource("dayPalettes")
     fun `primary text on base is at least 15 to 1`(palette: OgohPalette) {
         assertAtLeast(15.0, palette.textPrimary, palette.bgBase)
+    }
+
+    @Test
+    fun `night dimmed primary text keeps at least 7 to 1`() {
+        val night = OgohPalette.Dark.nightDimmed()
+        assertAtLeast(7.0, night.textPrimary, night.bgBase)
     }
 
     @ParameterizedTest
@@ -44,6 +51,10 @@ class PaletteContrastTest {
 
     companion object {
         @JvmStatic
-        fun palettes() = listOf(OgohPalette.Dark, OgohPalette.Light, OgohPalette.Dark.nightDimmed())
+        fun palettes() = dayPalettes() + OgohPalette.Dark.nightDimmed()
+
+        /** 06 §1.4: night dimming lowers primary text on purpose. */
+        @JvmStatic
+        fun dayPalettes() = listOf(OgohPalette.Dark, OgohPalette.Light)
     }
 }

@@ -65,7 +65,7 @@ data class OgohPalette(
             borderSubtle = 0xFFE1E4E8,
             borderStrong = 0xFFC8CDD3,
             textPrimary = 0xFF0E1116,
-            textSecondary = 0xFF5B6470,
+            textSecondary = 0xFF59626E,
             textTertiary = 0xFF9AA2AC,
             textInverse = 0xFFFFFFFF,
             fillPrimary = 0xFF0E1116,
