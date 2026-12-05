@@ -41,4 +41,6 @@
     <string name="ds_verify_question">Bu yerda kamera bormidi?</string>
     <string name="ds_yes">Ha</string>
     <string name="ds_no">Yo\'q</string>
+    <string name="ds_overlay_average">O\'rt.</string>
+    <string name="ds_overlay_allowed">Ruxsat %1$s</string>
 </resources>

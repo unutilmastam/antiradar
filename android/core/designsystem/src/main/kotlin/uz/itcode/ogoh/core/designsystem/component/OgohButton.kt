@@ -40,6 +40,9 @@ enum class OgohButtonSize(val height: Dp, val horizontalPadding: Dp, val iconSiz
     Small(44.dp, 16.dp, OgohIconSize.md),
     Standard(52.dp, 20.dp, OgohIconSize.md),
     Driver(72.dp, 24.dp, OgohIconSize.lg),
+
+    /** Answer buttons inside the 120 dp overlay (07 §6). */
+    Overlay(56.dp, 16.dp, OgohIconSize.lg),
 }
 
 internal data class ButtonColors(val background: Color, val pressed: Color, val content: Color, val border: Color?)

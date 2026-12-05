@@ -33,6 +33,7 @@ val gallerySections: List<GallerySection> = listOf(
     GallerySection("verify", R.string.gallery_section_verify) { VerifySection() },
     GallerySection("sheet", R.string.gallery_section_sheet) { SheetSection() },
     GallerySection("map", R.string.gallery_section_map) { MapSection() },
+    GallerySection("overlay", R.string.gallery_section_overlay) { OverlaySection() },
 )
 
 /** Section title + content with screen-edge padding. */

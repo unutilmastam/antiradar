@@ -34,4 +34,6 @@
     <string name="ds_verify_question">Здесь была камера?</string>
     <string name="ds_yes">Да</string>
     <string name="ds_no">Нет</string>
+    <string name="ds_overlay_average">Ср.</string>
+    <string name="ds_overlay_allowed">Можно %1$s</string>
 </resources>
