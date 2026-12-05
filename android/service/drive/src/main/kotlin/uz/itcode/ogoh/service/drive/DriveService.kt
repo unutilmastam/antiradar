@@ -20,6 +20,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import uz.itcode.ogoh.core.location.LocationRepository
+import uz.itcode.ogoh.service.drive.overlay.OverlayController
 
 /**
  * Drive mode foreground service (01 §2.5). Owns the GPS and the alert pipeline ([DriveSession]);
@@ -30,6 +31,8 @@ class DriveService : Service() {
     @Inject lateinit var location: LocationRepository
 
     @Inject lateinit var session: DriveSession
+
+    @Inject lateinit var overlay: OverlayController
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var notification: DriveNotification
@@ -49,6 +52,7 @@ class DriveService : Service() {
         }
         location.start(scope)
         session.run(scope)
+        overlay.start(scope)
         if (statusJob?.isActive != true) statusJob = scope.launch { updateStatusLoop() }
         return START_STICKY
     }
@@ -97,6 +101,7 @@ class DriveService : Service() {
 
     private fun stopEverything() {
         statusJob?.cancel()
+        overlay.stop()
         session.stop()
         location.stop()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -104,6 +109,7 @@ class DriveService : Service() {
     }
 
     override fun onDestroy() {
+        overlay.stop()
         session.stop()
         location.stop()
         scope.cancel()

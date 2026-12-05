@@ -10,4 +10,5 @@
     <string name="drive_distance_m">%1$d м</string>
     <string name="drive_distance_km">%1$s км</string>
     <string name="drive_action_stop">Остановить</string>
+    <string name="drive_overlay_hidden">Оверлей скрыт</string>
 </resources>

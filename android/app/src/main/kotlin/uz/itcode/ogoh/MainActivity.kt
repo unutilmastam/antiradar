@@ -41,6 +41,7 @@ import uz.itcode.ogoh.feature.map.MapUi
 import uz.itcode.ogoh.feature.onboarding.OnboardingScreen
 import uz.itcode.ogoh.service.drive.DriveService
 import uz.itcode.ogoh.service.drive.DriveSession
+import uz.itcode.ogoh.service.drive.overlay.AppVisibility
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -52,6 +53,8 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var cameras: CameraRepository
 
+    @Inject lateinit var appVisibility: AppVisibility
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -59,6 +62,17 @@ class MainActivity : ComponentActivity() {
                 AppContent()
             }
         }
+    }
+
+    /** The overlay hides while an OGOH screen is visible (07 §4). */
+    override fun onStart() {
+        super.onStart()
+        appVisibility.set(true)
+    }
+
+    override fun onStop() {
+        appVisibility.set(false)
+        super.onStop()
     }
 
     @Composable
