@@ -1,5 +1,8 @@
 package uz.itcode.ogoh.engine.alert
 
+import kotlin.math.ceil
+import kotlin.math.cos
+import kotlin.math.floor
 import uz.itcode.ogoh.core.model.AvgSection
 import uz.itcode.ogoh.core.model.Camera
 import uz.itcode.ogoh.core.model.GeoCell
@@ -31,6 +34,30 @@ class CameraIndex private constructor(
         return result
     }
 
+    /**
+     * Calls [action] for every camera in the cells that cover a circle of [radiusM] around [point]
+     * (a square of cells, so some cameras are farther than [radiusM]). No allocation per call;
+     * the alert engine runs this on every fix.
+     */
+    inline fun forEachAround(point: GeoPoint, radiusM: Double, action: (Camera) -> Unit) {
+        val latCells = ceil(radiusM / CELL_M).toInt()
+        val lngCells = ceil(radiusM / (CELL_M * cos(Math.toRadians(point.lat)))).toInt()
+        val centerLat = floor(point.lat * CELLS_PER_DEGREE).toLong()
+        val centerLng = floor(point.lng * CELLS_PER_DEGREE).toLong()
+        for (dLat in -latCells..latCells) {
+            for (dLng in -lngCells..lngCells) {
+                val ids = cellAt((centerLat + dLat) * LAT_FACTOR + centerLng + dLng) ?: continue
+                for (i in ids) action(cameraAt(i))
+            }
+        }
+    }
+
+    @PublishedApi
+    internal fun cellAt(key: Long): IntArray? = cells[key]
+
+    @PublishedApi
+    internal fun cameraAt(i: Int): Camera = cameras[i]
+
     /** Cameras within [radiusM] of [point], nearest first. [radiusM] must stay below ~1 km (one cell). */
     fun within(point: GeoPoint, radiusM: Double): List<Pair<Camera, Double>> = near(point)
         .map { it to GeoMath.distanceM(point, it.point) }
@@ -38,6 +65,15 @@ class CameraIndex private constructor(
         .sortedBy { it.second }
 
     companion object {
+        @PublishedApi
+        internal const val CELL_M = 1_111.95
+
+        @PublishedApi
+        internal const val CELLS_PER_DEGREE = 100
+
+        @PublishedApi
+        internal const val LAT_FACTOR = 100_000L
+
         val Empty = build(emptyList(), emptyList(), version = 0)
 
         fun build(cameras: List<Camera>, avgSections: List<AvgSection>, version: Long): CameraIndex {
