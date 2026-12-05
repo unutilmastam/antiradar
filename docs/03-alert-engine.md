@@ -80,7 +80,7 @@ L = clamp(v · 25 s, 300 m, 1200 m)
 ### 3.3 Histerezis
 - **Boshlash:** shartlar **ketma-ket 2 fiksatsiyada** bajarilishi kerak.
 - **Saqlash:** boshlangan ogohlantirish 1–4 shartlarning kengaytirilgan varianti bilan tekshiriladi: `cross ≤ 55 m`, `|angleDiff| ≤ 60°`. Bajarilmasa ketma-ket **3 fiksatsiya** dan keyin bekor.
-- **Tugash:** `along < −30 m` (o'tib ketdi) → `PASSED`.
+- **Tugash:** `along < −30 m` va saqlash shartlari bajariladi (o'tib ketdi) → `PASSED`. Saqlash shartlari bajarilmasa (kamera burilishdan keyin yon tomonda qoldi), bu `PASSED` emas: odatdagidek 3 fiksatsiyadan keyin ovozsiz bekor (S4).
 - Bekor qilingan (yo'ldan burilgan) ogohlantirish uchun ovozli xabar yo'q, faqat kartochka yo'qoladi.
 - Bitta kamera bir safarda 10 daqiqa ichida qayta ogohlantirilmaydi (aylanma yo'l, U-burilishdan tashqari: yo'nalish 150°+ o'zgarsa reset).
 
