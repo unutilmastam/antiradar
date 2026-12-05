@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_counter">%1$d / %2$d</string>
+    <string name="onb_allow">Разрешить</string>
+    <string name="onb_later">Позже</string>
+    <string name="onb_done">Продолжить</string>
+
+    <string name="onb_location_title">Доступ к местоположению</string>
+    <string name="onb_location_body">OGOH постоянно использует GPS, чтобы знать расстояние до камеры.</string>
+    <string name="onb_background_title">Местоположение в фоне</string>
+    <string name="onb_background_body">Чтобы предупреждать при выключенном экране или открытом навигаторе, выбирается «Разрешить в любом режиме».</string>
+    <string name="onb_notifications_title">Уведомления</string>
+    <string name="onb_notifications_body">В уведомлении видно, что OGOH работает, и текущую скорость.</string>
+    <string name="onb_overlay_title">Поверх других приложений</string>
+    <string name="onb_overlay_body">При открытом навигаторе предупреждение появляется поверх него в небольшой панели.</string>
+    <string name="onb_battery_title">Без ограничений батареи</string>
+    <string name="onb_battery_body">Чтобы система не останавливала OGOH в фоне, он исключается из оптимизации батареи.</string>
+    <string name="onb_telemetry_title">Анонимная телеметрия</string>
+    <string name="onb_telemetry_body">Отправляются только точки торможения, маршрут не отправляется. Отключается в настройках.</string>
+</resources>

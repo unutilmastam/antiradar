@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_counter">%1$d / %2$d</string>
+    <string name="onb_allow">Ruxsat berish</string>
+    <string name="onb_later">Keyinroq</string>
+    <string name="onb_done">Davom etish</string>
+
+    <string name="onb_location_title">Joylashuvga ruxsat</string>
+    <string name="onb_location_body">OGOH kameraga qancha qolganini bilish uchun GPS\'dan doim foydalanadi.</string>
+    <string name="onb_background_title">Fonda joylashuv</string>
+    <string name="onb_background_body">Ekran o\'chiq yoki navigator ochiq bo\'lganda ham ogohlantirish uchun \"Har doim ruxsat berish\" tanlanadi.</string>
+    <string name="onb_notifications_title">Bildirishnomalar</string>
+    <string name="onb_notifications_body">OGOH ishlayotgani va joriy tezlik bildirishnomada ko\'rinadi.</string>
+    <string name="onb_overlay_title">Boshqa ilovalar ustida</string>
+    <string name="onb_overlay_body">Navigator ochiq bo\'lganda ogohlantirish uning ustida kichik panelda chiqadi.</string>
+    <string name="onb_battery_title">Batareya cheklovisiz</string>
+    <string name="onb_battery_body">Tizim OGOH\'ni fonda to\'xtatib qo\'ymasligi uchun u batareya optimallashtirishdan chiqariladi.</string>
+    <string name="onb_telemetry_title">Anonim telemetriya</string>
+    <string name="onb_telemetry_body">Faqat tormozlash nuqtalari yuboriladi, marshrut yuborilmaydi. Sozlamalarda o\'chiriladi.</string>
+</resources>
