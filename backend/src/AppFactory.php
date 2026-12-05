@@ -8,8 +8,11 @@ use DI\Container;
 use Ogoh\Action\DeltaAction;
 use Ogoh\Action\HealthAction;
 use Ogoh\Action\JsonErrorHandler;
+use Ogoh\Action\LiveAction;
 use Ogoh\Action\RegisterDeviceAction;
+use Ogoh\Action\ReportAction;
 use Ogoh\Action\SnapshotAction;
+use Ogoh\Action\VoteAction;
 use Ogoh\Camera\SnapshotStore;
 use Ogoh\Http\DateHeaderMiddleware;
 use Ogoh\Http\HmacAuthMiddleware;
@@ -56,6 +59,9 @@ final class AppFactory
             $group->group('', function (RouteCollectorProxy $signed): void {
                 $signed->get('/cameras/snapshot', SnapshotAction::class);
                 $signed->get('/cameras/delta', DeltaAction::class);
+                $signed->get('/live', LiveAction::class);
+                $signed->post('/reports', ReportAction::class);
+                $signed->post('/votes', VoteAction::class);
             })->add(HmacAuthMiddleware::class);
         });
 
