@@ -88,9 +88,11 @@ Delta `cameras.version` bo'yicha bazadan to'g'ridan-to'g'ri olinadi (`idx_status
 `GET /v1/live?lat=38.27&lng=67.89&r=30` (km, maks. 50)
 ```json
 { "events": [ [90012, "MOBILE_RADAR", 38.281, 67.902, 30, 2, 1733402100] ],
+  "candidates": [ [10511, "SPEED_FIXED", 38.274, 67.897, 210] ],
   "verify_ids": [10233] }
 ```
 Tartib: `[id, type, lat, lng, heading|null, confirmations, expires_at]`.
+`candidates` — radiusdagi `CANDIDATE` obyektlar `[id, type, lat, lng, heading|null]`: ular snapshot'da yo'q, lekin mijoz ulardan o'tganda tasdiqlash so'raydi (02 §7). `verify_ids` — tasodifiy tanlangan ACTIVE obyektlar (har biri qurilma va kun bo'yicha ~1/20 ehtimol).
 
 ### 3.5 Xabar berish
 `POST /v1/reports`
@@ -103,10 +105,10 @@ Tartib: `[id, type, lat, lng, heading|null, confirmations, expires_at]`.
 ### 3.6 Ovoz berish
 `POST /v1/votes`
 ```json
-{ "client_id": "uuid", "object_id": 10233, "value": 1, "ts": 1733401950,
+{ "client_id": "uuid", "kind": "camera", "object_id": 10233, "value": 1, "ts": 1733401950,
   "lat": 38.2745, "lng": 67.8973 }
 ```
-`value`: `1` = bor, `-1` = yo'q. Qurilma o'sha paytda obyektdan ≤ 300 m da bo'lishi tekshiriladi.
+`kind`: `camera` (standart) yoki `live` — jonli voqea va kamera id'lari alohida. `value`: `1` = bor, `-1` = yo'q. Javob: `{ "status": "applied" }`, `"duplicate"` (shu kuni shu obyektga ovoz bergan) yoki `"ignored"` (uzoqda yoki obyekt yo'q). Qurilma o'sha paytda obyektdan ≤ 300 m da bo'lishi tekshiriladi.
 
 ### 3.7 Telemetriya
 `POST /v1/telemetry/brake` — to'plam, maks. 200 ta:

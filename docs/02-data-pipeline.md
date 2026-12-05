@@ -58,6 +58,7 @@ Har bir doimiy obyekt maydonlari: `lat`, `lng`, `heading` (kamera nazorat qiladi
 - Ovozli variant (keyingi versiya): rul tugmasi orqali.
 
 ### 4.2 Serverda qayta ishlash
+`MOBILE_RADAR` va `POLICE_POST` xabarlari jonli qatlamga boradi (§4.3); `POLICE_POST` 40 m ichida doimiy post (`cameras`) bo'lsa — o'sha obyektga qo'shiladi. Qolgan turlar quyidagicha:
 1. Yaqin obyekt qidiriladi: doimiylar uchun 40 m, `MOBILE_RADAR` uchun 150 m, yo'nalish ±45°.
 2. Topilsa → shu obyektga `+w` qo'shiladi (`w` — §6 formula).
 3. Topilmasa → yangi `CANDIDATE`, boshlang'ich `conf = 0.30 × trust`.
@@ -115,13 +116,15 @@ Sekinlashish ko'pmi yoki kammi — bilish uchun "qancha mashina sekinlashmasdan 
 | Signal | `Δconf` |
 |---|---|
 | Yangi xabar (shu obyektga) | `+0.20 × trust` |
-| "Ha, bor" ovozi | `+0.15 × trust` |
+| "Ha, bor" ovozi | `+0.40 × trust` |
 | "Yo'q" ovozi | `−0.20 × trust` |
 | OSM'da mavjud (kuniga, maks. 1 marta) | `+0.02` |
 | Passiv klaster yangilandi | `+0.03` (maks. 0.45 gacha) |
 | Laser moduli shu nuqtada signal berdi | `+0.10` |
 
 Qiymat har doim `[0, 1]` oralig'ida cheklanadi.
+
+"Ha" og'irligi: yangi xabar nomzodni `0.30 × 0.5 = 0.15` da boshlaydi; 3 ta yangi qurilmaning (trust 0.5) "Ha" ovozi `3 × 0.20 = 0.60` qo'shib `0.75 ≥ 0.70` ga yetkazadi — 3 kishi tasdiqlasa kamera faollashadi (10-roadmap 6-bosqich mezoni). Ikkitasi yetmaydi (`0.55`). Oldingi `+0.15` bilan 3 ta "Ha" faqat `0.60` berardi.
 
 ### 6.3 Eskirish (cron `decay`, har soat)
 - ACTIVE obyekt 60 kun hech qanday ijobiy signal olmasa: har kuni `−0.01`.
