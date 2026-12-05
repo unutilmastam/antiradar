@@ -1,7 +1,10 @@
 package uz.itcode.ogoh
 
+import android.app.ActivityManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -12,8 +15,11 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import dagger.hilt.android.AndroidEntryPoint
@@ -23,10 +29,15 @@ import uz.itcode.ogoh.core.datastore.AppSettings
 import uz.itcode.ogoh.core.datastore.SettingsRepository
 import uz.itcode.ogoh.core.designsystem.theme.OgohTheme
 import uz.itcode.ogoh.core.location.LocationRepository
+import uz.itcode.ogoh.core.model.DriveState
+import uz.itcode.ogoh.data.cameras.CameraRepository
 import uz.itcode.ogoh.data.cameras.CameraSyncWorker
 import uz.itcode.ogoh.feature.drive.DriveActions
 import uz.itcode.ogoh.feature.drive.DriveScreen
 import uz.itcode.ogoh.feature.drive.DriveUi
+import uz.itcode.ogoh.feature.map.Map3dPolicy
+import uz.itcode.ogoh.feature.map.MapScreen
+import uz.itcode.ogoh.feature.map.MapUi
 import uz.itcode.ogoh.feature.onboarding.OnboardingScreen
 import uz.itcode.ogoh.service.drive.DriveService
 import uz.itcode.ogoh.service.drive.DriveSession
@@ -38,6 +49,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var location: LocationRepository
 
     @Inject lateinit var session: DriveSession
+
+    @Inject lateinit var cameras: CameraRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,24 +74,55 @@ class MainActivity : ComponentActivity() {
                 onTelemetryChange = { scope.launch { settings.setTelemetry(it) } },
                 onFinished = { scope.launch { settings.setOnboardingDone(true) } },
             )
-            else -> Drive()
+            else -> Drive(loaded)
         }
     }
 
     @Composable
-    private fun Drive() {
+    private fun Drive(settings: AppSettings) {
         LaunchedEffect(Unit) { startDriveService() }
         KeepScreenOn()
         val state by session.state.collectAsState()
+        var showMap by rememberSaveable { mutableStateOf(false) }
         val actions = remember {
             DriveActions(
                 onToggleMute = session::toggleMute,
                 onRetrySync = { CameraSyncWorker.schedule(applicationContext) },
+                onOpenMap = { showMap = true },
             )
         }
         Box(Modifier.fillMaxSize().background(OgohTheme.colors.bgBase).safeDrawingPadding()) {
-            DriveScreen(DriveUi.from(state), actions)
+            if (showMap) {
+                BackHandler { showMap = false }
+                DriveMap(state, settings) { showMap = false }
+            } else {
+                DriveScreen(DriveUi.from(state), actions)
+            }
         }
+    }
+
+    @Composable
+    private fun DriveMap(state: DriveState, settings: AppSettings, onBack: () -> Unit) {
+        val index by cameras.index.collectAsState()
+        val headUnit = OgohTheme.profile.isHeadUnit
+        val threeD = remember(settings.map3d, headUnit) {
+            val memory = getSystemService(ActivityManager::class.java)
+            Map3dPolicy.enabled(
+                setting = settings.map3d,
+                isHeadUnit = headUnit,
+                is64Bit = Build.SUPPORTED_64_BIT_ABIS.isNotEmpty(),
+                isLowRam = memory?.isLowRamDevice ?: false,
+            )
+        }
+        val fix = state.location.fix
+        val ui = MapUi(
+            cameras = index.all,
+            camerasVersion = index.version,
+            position = fix?.point,
+            headingDeg = fix?.headingDeg,
+            speedKmh = fix?.speedKmh ?: 0.0,
+        )
+        MapScreen(ui, threeD, onBack)
     }
 
     /** The drive screen keeps the display on (07 §1.2); a setting for it comes in Phase 7. */

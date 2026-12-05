@@ -25,6 +25,9 @@ class CameraIndex private constructor(
 
     operator fun get(id: Int): Camera? = byId[id]
 
+    /** Every camera, for the map layer. Read-only view, no copy. */
+    val all: List<Camera> get() = cameras.asList()
+
     /** Cameras in the cell of [point] and its 8 neighbours, unsorted. */
     fun near(point: GeoPoint): List<Camera> {
         val result = ArrayList<Camera>()

@@ -7,4 +7,9 @@ data class AppSettings(
     val autostart: Boolean = true,
     /** Anonymous braking telemetry (01 §5). Asked in onboarding, on by default. */
     val telemetry: Boolean = true,
+    /** "3D xarita" (07 §7). */
+    val map3d: Map3dSetting = Map3dSetting.AUTO,
 )
+
+/** Settings → "3D xarita": Avto / Yoqilgan / O'chirilgan (07 §7). */
+enum class Map3dSetting { AUTO, ON, OFF }

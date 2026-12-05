@@ -18,8 +18,8 @@ import uz.itcode.ogoh.core.designsystem.icon.OgohIcon
 import uz.itcode.ogoh.core.designsystem.theme.OgohTheme
 
 /**
- * Bottom bar (07 §1.1–1.2): map, report (primary, double width), sound, settings. Map, report and
- * settings belong to later phases (10, 6, 7) and stay disabled until then; sound mutes now.
+ * Bottom bar (07 §1.1–1.2): map, report (primary, double width), sound, settings. Report and
+ * settings belong to later phases (6, 7) and stay disabled until then.
  */
 @Composable
 internal fun DriveActionBar(muted: Boolean, actions: DriveActions, wide: Boolean) {
@@ -36,12 +36,12 @@ internal fun DriveActionBar(muted: Boolean, actions: DriveActions, wide: Boolean
         val soundLabel = stringResource(if (muted) R.string.drive_action_unmute else R.string.drive_action_mute)
         val square = OgohButtonSize.Driver.height
         if (wide) {
-            Secondary(stringResource(R.string.drive_action_map), OgohIcon.Map, null, Modifier.weight(1f))
+            Secondary(stringResource(R.string.drive_action_map), OgohIcon.Map, actions.onOpenMap, Modifier.weight(1f))
             Report(stringResource(R.string.drive_action_report), Modifier.weight(2f))
             Secondary(stringResource(R.string.drive_action_sound), soundIcon, actions.onToggleMute, Modifier.weight(1f))
             Secondary(stringResource(R.string.drive_action_settings), OgohIcon.Settings2, null, Modifier.weight(1f))
         } else {
-            Square(OgohIcon.Map, stringResource(R.string.drive_action_map), null, square)
+            Square(OgohIcon.Map, stringResource(R.string.drive_action_map), actions.onOpenMap, square)
             Report(stringResource(R.string.drive_action_report_short), Modifier.weight(1f))
             Square(soundIcon, soundLabel, actions.onToggleMute, square)
             Square(OgohIcon.Settings2, stringResource(R.string.drive_action_settings), null, square)
