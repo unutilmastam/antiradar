@@ -110,7 +110,7 @@ Barcha ko'p baytli maydonlar little-endian.
 ### 4.4 Ilova tomoni (`:hw:laser`)
 - Avto qayta ulanish: oxirgi modul MAC saqlanadi, `DriveService` ishlayotganda har 10 s skanerlash (ulangan bo'lmasa).
 - `EVENT` → `LaserEvent` → `AlertEngine.onExternalSignal()` (03, §6).
-- Ulanish uzilsa: StatusStrip'da modul ikonkasi `text.tertiary`, ovozli xabar yo'q (faqat birinchi marta: "Laser modul uzildi").
+- Ulanish uzilsa: StatusStrip'da modul ikonkasi `text.tertiary`, ovozli xabar yo'q (faqat birinchi marta: "Lazer modul uzildi").
 
 ## 5. Sinov rejasi
 1. Stol sinovi: IR LED (940 nm) + signal generator bilan turli PRF lar → klassifikator to'g'riligi.
