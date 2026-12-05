@@ -1,0 +1,88 @@
+name: backend
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: ogoh_test
+          MYSQL_USER: ogoh
+          MYSQL_PASSWORD: ogoh
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: pdo, pdo_mysql, pdo_sqlite, json, mbstring
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ hashFiles('backend/composer.lock') }}
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: PSR-12 (phpcs)
+        run: vendor/bin/phpcs
+
+      - name: PHPStan level 6
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+
+      - name: PHPUnit
+        run: vendor/bin/phpunit
+
+      - name: Migrations run on MySQL
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: "3306"
+          DB_NAME: ogoh_test
+          DB_USER: ogoh
+          DB_PASS: ogoh
+        run: |
+          php bin/migrate.php
+          php bin/migrate.php
+
+      - name: Health endpoint over HTTP
+        run: |
+          php -S 127.0.0.1:8080 -t public public/index.php > /tmp/php-server.log 2>&1 &
+          sleep 1
+          body=$(curl -fsS http://127.0.0.1:8080/v1/health)
+          echo "$body"
+          test "$body" = '{"ok":true}'
