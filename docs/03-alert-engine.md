@@ -23,6 +23,17 @@ Har bir `Location` → `Fix` ga aylanadi yoki tashlanadi:
 ### 1.3 Dead reckoning
 GPS yo'qolsa (tunnel, ko'prik ostida): oxirgi tezlik va yo'nalish bilan **10 s** gacha pozitsiya ekstrapolyatsiya qilinadi (`Fix.isPredicted = true`). 10 s dan keyin — "GPS yo'q" holati, faol ogohlantirishlar muzlatiladi (o'chirilmaydi) 30 s gacha.
 
+### 1.3.1 GPS holatlari (`GpsStatus`)
+| Holat | Qachon | UI (StatusStrip nuqtasi) |
+|---|---|---|
+| `SEARCHING` | Ishga tushgandan beri bitta ham qabul qilingan fiksatsiya yo'q | `state.caution` |
+| `OK` | Oxirgi qabul qilingan fiksatsiya ≤ 2 s oldin | `state.ok` |
+| `PREDICTED` | 2–10 s fiksatsiya yo'q, dead reckoning ishlayapti | `state.caution` |
+| `WEAK` | > 5 s qabul qilingan fiksatsiya yo'q, lekin `accuracy > 30 m` sababli tashlanayotganlari kelyapti | `state.caution` |
+| `LOST` | > 10 s qabul qilingan fiksatsiya yo'q | `state.caution` |
+
+`WEAK` va `PREDICTED` bir vaqtda bo'lishi mumkin: 5–10 s oralig'ida pozitsiya hali ekstrapolyatsiya qilinadi, holat esa `WEAK`.
+
 ### 1.4 Tezlik — speedometr emas, GPS
 Mashina speedometri odatda 3–8% ko'proq ko'rsatadi. OGOH GPS tezligini ko'rsatadi. Sozlamada "Speedometrga moslash" (`+0…+10%`, standart `0`) — faqat ekrandagi raqam uchun, mantiq doim GPS bilan.
 

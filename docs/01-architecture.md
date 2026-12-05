@@ -83,6 +83,7 @@
 | Fon ishlari | WorkManager |
 | Xarita | MapLibre Native Android |
 | BLE | Nordic Android-BLE-Library |
+| Asinxronlik | Kotlin Coroutines (`Flow`, `StateFlow`) |
 | Log | Timber |
 | Crash | ACRA (o'z serverimizga yuboradi; Firebase yo'q, magnitolalarda GMS bo'lmasligi mumkin) |
 | Test | JUnit5, Turbine, MockK, Robolectric (faqat kerak joyda; JUnit4 runner bilan ishlagani uchun `junit-vintage-engine` orqali) |
@@ -107,7 +108,7 @@ Xavf: OpenFreeMap kafolatsiz (SLA yo'q). Shuning uchun:
 - Atributsiya: "© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors".
 
 ### 2.5 Ishlash oqimi (runtime)
-1. `DriveService` (foreground, `foregroundServiceType="location|connectedDevice"`) ilova ochilganda yoki magnitola yonganda (`BOOT_COMPLETED`, `ACTION_MY_PACKAGE_REPLACED`) ishga tushadi.
+1. `DriveService` (foreground, `foregroundServiceType="location|connectedDevice"`; 2-bosqichda faqat `location` — Android 14+ da `connectedDevice` turi Bluetooth ruxsatlarisiz ishga tushmaydi, shuning uchun u BLE bilan birga 9-bosqichda qo'shiladi) ilova ochilganda yoki magnitola yonganda (`BOOT_COMPLETED`, `ACTION_MY_PACKAGE_REPLACED`) ishga tushadi.
 2. `LocationEngine` 1 Hz GPS fiksatsiyalarini filtrlaydi → `Flow<Fix>`.
 3. `AlertEngine` har fiksatsiyada `CameraIndex` dan nomzodlarni oladi → `StateFlow<DriveState>`.
 4. `DriveState` UI, Overlay va VoiceOutput tomonidan kuzatiladi. **Yagona haqiqat manbai** — `DriveState`.
