@@ -148,7 +148,8 @@ AlertCard o'rnida chiqadi:
 
 ## 7. Xarita
 - MapLibre, vektor tayllar (OpenFreeMap — tanlov sababi 01-hujjat §2.4.1). Style JSON `assets/map/ogoh-dark.json`, `ogoh-light.json`.
-- Xarita uslubi: monoxrom. Qorong'i: suv `#0E141B`, yer `#0A0C0F`, yo'llar `#252A31` (magistral `#323843`), yozuvlar `#6B7480`. POI, binolar 3D, relyef **o'chirilgan**.
+- Xarita uslubi: monoxrom, OGOH brendi. Qorong'i: suv `#0E141B`, yer `#0A0C0F`, yo'llar `#252A31` (magistral `#323843`), yozuvlar `#6B7480`. POI va relyef **o'chirilgan**.
+- **3D:** binolar hajmli (`fill-extrusion`, 15-zoomdan), "Kuzatish" rejimida kamera mashina orqasidan 50° qiyalikda, xarita harakat yo'nalishiga buriladi. Sozlama "3D xarita": `Avto / Yoqilgan / O'chirilgan`. `Avto` — telefon va 64-bit magnitolada yoqilgan, 32-bit (armeabi-v7a) yoki `isLowRamDevice` magnitolada o'chirilgan (Cortex-A7 da 3D binolar 30 fps ni ushlab turmaydi). 3D o'chganda qiyalik ham 0°.
 - Markerlar: 28 dp doira `bg.raised` + 1 dp `border.strong` + ichida tur ikonkasi 16. Kamera yo'nalishi: markerdan chiquvchi 40° sektor, radius 36 dp, `text.secondary` 35% shaffoflik. STALE: chegara punktir. Jonli: ikonka `state.info`.
 - 13-zoomdan pastda markerlar klasterlanadi (doira + son, `caption`).
 - Foydalanuvchi: 24 dp strelka `fill.primary`, 1.5 dp `bg.base` konturi.

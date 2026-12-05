@@ -8,6 +8,9 @@ Har bosqichda: "O'qish" — boshlashdan oldin o'qiladigan hujjatlar; "Natija" �
 
 ---
 
+## Bajarilish tartibi
+Bosqich raqamlari o'zgarmaydi, lekin **10 (Xarita) 4-bosqichdan keyin** bajariladi: haydash ekrani bilan birga ilova boshidanoq to'liq antiradar ko'rinishida bo'lishi uchun (egasining talabi). Tartib: 0 → 1 → 2 → 3 → 4 → 10 → 5 → 6 → 7 → 8 → 9 → 11. 10-bosqichda admin panel xaritasi yo'q (u 8-bosqichda).
+
 ## Bosqich 0 — Poydevor
 **O'qish:** CLAUDE.md, 01.
 **Natija:**

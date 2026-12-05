@@ -46,7 +46,7 @@ Har bir doimiy obyekt maydonlari: `lat`, `lng`, `heading` (kamera nazorat qiladi
   - `relation["type"="enforcement"]["enforcement"~"maxspeed|average_speed|traffic_signals"]` (+ `device`, `from`, `to` a'zolari)
 - Xaritalash: `maxspeed` → `speed_limit`, `direction` → `heading`, `enforcement=average_speed` → `AVG_START`/`AVG_END` juftligi + `avg_sections` yozuvi.
 - Birlashtirish: mavjud nuqtadan **25 m** ichida va yo'nalishi ±45° bo'lsa — yangilash, aks holda yangi nomzod.
-- Boshlang'ich ishonch: `0.60` (CANDIDATE). 2 ta mustaqil tasdiq bilan ACTIVE bo'ladi.
+- Boshlang'ich ishonch: `0.70` → keyingi `score` ishida ACTIVE. OSM'dagi kameralarni xaritachilar qo'lda kiritgan va ular odatda to'g'ri; `0.60` bilan boshlansa, yangi serverda baza kamida 5 kun bo'sh turardi (kunlik `+0.02`). Xato nuqtalar "Yo'q" ovozlari (§6.2) va OSM'dan yo'qolish jarimasi bilan tushadi.
 - OSM'dan yo'qolgan nuqta darhol o'chirilmaydi: `-0.10` jarima, keyin odatdagi tasdiqlash jarayoni.
 
 ## 4. Manba B — Haydovchilar yuborgan nuqtalar
