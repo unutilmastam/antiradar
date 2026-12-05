@@ -11,6 +11,7 @@ plugins {
     alias(libs.plugins.hilt) apply false
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.detekt) apply false
+    alias(libs.plugins.roborazzi) apply false
 }
 
 val ktlintVersion = libs.versions.ktlint.get()
@@ -31,7 +32,12 @@ subprojects {
         parallel = true
     }
 
-    configurations.matching { it.name == "detekt" }.configureEach {
+    if (path != ":tools:detekt-rules") {
+        dependencies.add("detektPlugins", project(":tools:detekt-rules"))
+    }
+
+    // detekt runs on its own Kotlin; keep its classpath (and our rule plugin's) on that version.
+    configurations.matching { it.name == "detekt" || it.name == "detektPlugins" }.configureEach {
         resolutionStrategy.eachDependency {
             if (requested.group == "org.jetbrains.kotlin") {
                 useVersion(detektKotlinVersion)

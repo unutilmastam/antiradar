@@ -19,9 +19,17 @@ style:
   UnusedPrivateMember:
     ignoreAnnotated: ['Preview']
   MagicNumber:
-    excludes: ['**/test/**', '**/*.kts']
+    # Token tables in the design system are numbers by nature.
+    excludes: ['**/test/**', '**/*.kts', '**/core/designsystem/**']
 
 potential-bugs:
   UnsafeCallOnNullableType:
     active: true
     excludes: ['**/test/**', '**/androidTest/**']
+
+# Project rules (:tools:detekt-rules). Tokens may only be literal inside the design system.
+ogoh:
+  active: true
+  DesignTokensOnly:
+    active: true
+    excludes: ['**/core/designsystem/**', '**/tools/detekt-rules/**']
