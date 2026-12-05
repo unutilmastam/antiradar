@@ -1,7 +1,7 @@
 # Changelog
 
 ## Bosqich 2 — Joylashuv va fon xizmati (2026-12-05)
-- `:core:location`: faqat `GPS_PROVIDER` (GMS yo'q); `LocationEngine` eski/noaniq/sakragan fiksatsiyalarni tashlaydi, tezlikni Kalman bilan silliqlaydi, 8 km/soat dan pastda yo'nalishni ushlab turadi, 10 s gacha dead reckoning, GPS holatlari (03 §1.3.1). 12 ta unit test (sakrash, eski fiksatsiya, tunnel va b.).
+- `:core:location`: faqat `GPS_PROVIDER` (GMS yo'q); `LocationEngine` eski/noaniq/sakragan fiksatsiyalarni tashlaydi, tezlikni Kalman bilan silliqlaydi, 8 km/soat dan pastda yo'nalishni ushlab turadi, 10 s gacha dead reckoning, GPS holatlari (03 §1.3.1). `LocationEngine` uchun 11 ta unit test (sakrash, eski fiksatsiya, tunnel va b.).
 - `DriveService` (foreground, `location`): "OGOH faol · 87 km/soat" bildirishnomasi, 2 s da bir yangilanadi, "To'xtatish" amali. `BootReceiver`: BOOT_COMPLETED, QUICKBOOT, ilova yangilanganda; sozlama va ruxsatlar `AutoStartPolicy` da tekshiriladi.
 - Onboarding: 5 qadam (joylashuv, fonda joylashuv, bildirishnomalar, overlay, batareya + telemetriya), berilgan ruxsatlar o'tkazib yuboriladi; `:core:datastore` sozlamalari.
 - Ilova: onboarding'dan keyin xizmat ishga tushadi, vaqtinchalik ekranda GPS holati va tezlik (4-bosqichda haydash ekrani bilan almashadi).
