@@ -63,6 +63,7 @@
 :feature:settings         — Sozlamalar
 :feature:module           — Laser modulni ulash va holati
 :feature:onboarding       — Ruxsatlar oqimi
+:tools:detekt-rules       — sof Kotlin: loyiha detekt qoidalari (dizayn tokenlari), faqat CI tekshiruvi uchun
 ```
 
 ### 2.3 Bog'liqlik qoidalari
@@ -84,7 +85,9 @@
 | BLE | Nordic Android-BLE-Library |
 | Log | Timber |
 | Crash | ACRA (o'z serverimizga yuboradi; Firebase yo'q, magnitolalarda GMS bo'lmasligi mumkin) |
-| Test | JUnit5, Turbine, MockK, Robolectric (faqat kerak joyda) |
+| Test | JUnit5, Turbine, MockK, Robolectric (faqat kerak joyda; JUnit4 runner bilan ishlagani uchun `junit-vintage-engine` orqali) |
+| Skrinshot testlari | Roborazzi (Robolectric ustida, emulator kerak emas — 10-hujjat, 1-bosqich) |
+| Statik tahlil | ktlint, detekt + `detekt-api` (o'z qoidalarimiz uchun `:tools:detekt-rules`) |
 
 ### 2.4.1 Xarita tayl manbasi (0-bosqichda tanlandi)
 **Tanlov: OpenFreeMap** (`https://tiles.openfreemap.org`, OpenMapTiles sxemasidagi vektor tayllar).
