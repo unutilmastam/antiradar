@@ -10,6 +10,11 @@ android {
     }
 }
 
+// Screenshot tests need the debug-only ui-test-manifest; release unit tests would only repeat them.
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) { it.enableUnitTest = false }
+}
+
 roborazzi {
     outputDir.set(file("src/test/screenshots"))
 }
