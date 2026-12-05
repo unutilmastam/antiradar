@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ogoh\Tests\Integration;
 
+use Ogoh\Sql;
 use Ogoh\Camera\Versions;
 use Ogoh\Osm\OsmCamera;
 use Ogoh\Osm\OsmImporter;
@@ -28,14 +29,14 @@ final class OsmImportTest extends DatabaseTestCase
         self::assertSame(6, $stats['created']);
         self::assertSame(1, $stats['sections']);
         self::assertSame(1, Versions::current($this->pdo));
-        $rows = $this->pdo->query('SELECT status, confidence, flags, version FROM cameras')?->fetchAll() ?: [];
+        $rows = Sql::query($this->pdo, 'SELECT status, confidence, flags, version FROM cameras')->fetchAll() ?: [];
         foreach ($rows as $row) {
             self::assertSame('CANDIDATE', $row['status']);
             self::assertSame('0.600', $row['confidence']);
             self::assertSame(2, (int) $row['flags']);
             self::assertSame(1, (int) $row['version']);
         }
-        $section = $this->pdo->query('SELECT length_m, speed_limit FROM avg_sections')?->fetch();
+        $section = Sql::query($this->pdo, 'SELECT length_m, speed_limit FROM avg_sections')->fetch();
         self::assertIsArray($section);
         self::assertEqualsWithDelta(4448, (int) $section['length_m'], 5);
     }
@@ -51,7 +52,7 @@ final class OsmImportTest extends DatabaseTestCase
         $tomorrow = $this->clock->now()->modify('+1 day');
         $next = (new OsmImporter($this->pdo))->import($this->fixture(), $tomorrow);
         self::assertSame(6, $next['credited']);
-        $confidences = $this->pdo->query('SELECT confidence FROM cameras')?->fetchAll(\PDO::FETCH_COLUMN) ?: [];
+        $confidences = Sql::query($this->pdo, 'SELECT confidence FROM cameras')->fetchAll(\PDO::FETCH_COLUMN) ?: [];
         self::assertSame(['0.620'], array_values(array_unique($confidences)));
     }
 
@@ -66,7 +67,7 @@ final class OsmImportTest extends DatabaseTestCase
         self::assertSame(2, (int) $row['flags'] & 2);
         self::assertSame('0.820', $row['confidence']);
         self::assertSame('41.311171', $row['lat'], 'driver-reported position is kept');
-        self::assertSame(6, (int) $this->pdo->query('SELECT COUNT(*) FROM cameras')?->fetchColumn());
+        self::assertSame(6, (int) Sql::query($this->pdo, 'SELECT COUNT(*) FROM cameras')->fetchColumn());
     }
 
     public function testMissingFromOsmIsPenalisedOnce(): void
@@ -81,7 +82,7 @@ final class OsmImportTest extends DatabaseTestCase
 
         $stats = (new OsmImporter($this->pdo))->import($partial, $tomorrow);
         self::assertSame(1, $stats['missing']);
-        $row = $this->pdo->query('SELECT confidence, flags FROM cameras WHERE osm_id = 101')?->fetch();
+        $row = Sql::query($this->pdo, 'SELECT confidence, flags FROM cameras WHERE osm_id = 101')->fetch();
         self::assertIsArray($row);
         self::assertSame('0.500', $row['confidence']);
         self::assertSame(0, (int) $row['flags'] & 2);

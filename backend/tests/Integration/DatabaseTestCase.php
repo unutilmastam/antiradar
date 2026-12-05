@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ogoh\Tests\Integration;
 
+use Ogoh\Sql;
 use DateTimeImmutable;
 use DateTimeZone;
 use Ogoh\Config;
@@ -41,7 +42,7 @@ abstract class DatabaseTestCase extends TestCase
         ]);
         $this->pdo = Database::connect($this->config);
         $this->pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
-        foreach ($this->pdo->query('SHOW TABLES')?->fetchAll(PDO::FETCH_COLUMN) ?: [] as $table) {
+        foreach (Sql::query($this->pdo, 'SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) ?: [] as $table) {
             $this->pdo->exec('DROP TABLE `' . $table . '`');
         }
         $this->pdo->exec('SET FOREIGN_KEY_CHECKS = 1');

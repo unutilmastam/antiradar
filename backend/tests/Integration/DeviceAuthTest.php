@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ogoh\Tests\Integration;
 
+use Ogoh\Sql;
 use Ogoh\AppFactory;
 use Ogoh\Security\RequestSignature;
 use Psr\Http\Message\ResponseInterface;
@@ -30,6 +31,7 @@ final class DeviceAuthTest extends DatabaseTestCase
         return $data;
     }
 
+    /** @return \Slim\App<\DI\Container> */
     private function app(): \Slim\App
     {
         return AppFactory::create($this->config, $this->pdo, $this->clock);
@@ -52,7 +54,7 @@ final class DeviceAuthTest extends DatabaseTestCase
         self::assertMatchesRegularExpression('/^d_[a-z2-7]{22}$/', $device['device_id']);
         self::assertSame(32, strlen((string) base64_decode($device['device_secret'], true)));
         self::assertSame(0.5, $device['trust']);
-        $stored = $this->pdo->query('SELECT secret_enc FROM devices')?->fetchColumn();
+        $stored = Sql::query($this->pdo, 'SELECT secret_enc FROM devices')->fetchColumn();
         self::assertIsString($stored);
         self::assertStringNotContainsString((string) base64_decode($device['device_secret']), $stored);
     }

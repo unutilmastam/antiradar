@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ogoh\Osm;
 
+use Ogoh\Sql;
 use DateTimeImmutable;
 use Ogoh\Camera\Versions;
 use Ogoh\Geo\Geo;
@@ -47,7 +48,7 @@ final class OsmImporter
      */
     public function import(array $import, DateTimeImmutable $now): array
     {
-        $known = (int) $this->pdo->query('SELECT COUNT(*) FROM cameras WHERE flags & 2 = 2')?->fetchColumn();
+        $known = (int) Sql::query($this->pdo, 'SELECT COUNT(*) FROM cameras WHERE flags & 2 = 2')->fetchColumn();
         if (count($import['cameras']) < $known * self::MIN_KEEP_RATIO) {
             throw new RuntimeException(sprintf(
                 'OSM import has %d objects, %d known: refusing to mark them missing',
@@ -173,7 +174,7 @@ final class OsmImporter
      */
     private function markMissing(array $presentOsmIds): void
     {
-        $rows = $this->pdo->query('SELECT id, osm_id FROM cameras WHERE flags & 2 = 2')?->fetchAll() ?: [];
+        $rows = Sql::query($this->pdo, 'SELECT id, osm_id FROM cameras WHERE flags & 2 = 2')->fetchAll() ?: [];
         $present = array_flip($presentOsmIds);
         $update = $this->pdo->prepare(
             'UPDATE cameras SET confidence = GREATEST(0, confidence + ?), flags = flags & ~2, version = ?,'
