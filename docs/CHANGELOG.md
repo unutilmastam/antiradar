@@ -1,5 +1,13 @@
 # Changelog
 
+## Bosqich 4 — Ogohlantirish dvigateli, Drive ekrani, ovoz (2026-12-05)
+- `:engine:alert`: ko'rish masofasi L, 5 ta shart, 2/3 fiksatsiya histerezisi, APPROACH/NEAR/OVER/PASSED, 10 daqiqalik takror taqiqi (U-burilishda bekor), 80 m guruhlar, to'xtaganda va GPS yo'qolganda muzlatish (30 s), o'rtacha tezlik uchastkasi va "Ruxsat" formulasi. 10 000 kamera bilan bitta fiksatsiya ≈ 0.06 ms (JVM).
+- 11 §2 dagi S1–S12 stsenariylari: `tools/routes/generate.py` GPX + kameralar + kutilgan voqealarni yozadi, test ularni haqiqiy GPS filtri orqali o'ynatadi (±2 s). S4 dvigateldagi xatoni topdi: burilgandan keyin orqada qolgan kamera "o'tildi" deb ovoz chiqarardi — tuzatildi (03 §3.3).
+- `:core:audio`: iboralar (09 §3), sintez qilingan signallar (09 §4), ustuvorlik navbati, navigatsiya audio fokusi; yozuvlar yo'qligi uchun TTS yoki faqat signal (09 §1.1).
+- Drive ekrani: magnitola va telefon tartiblari, barcha holatlar (kamera, NEAR, OVER, o'tildi, guruh, o'rtacha tezlik, bo'sh, GPS yo'q, baza yo'q) skrinshot testlarida; bildirishnoma "Oldinda: Tezlik kamerasi · 420 m".
+- Debug ilovada "OGOH simulyatsiya": 12 ta marshrut 1×/4× tezlikda, o'z kameralari bilan, virtual soat orqali.
+- Hujjat qarorlari: OSM nuqtalari 0.70 dan boshlanadi (darhol faol), xarita bosqichi 4-dan keyin, 3D xarita qurilmaga qarab avtomatik; L — ogohlantirish boshlanadigan masofa.
+
 ## Bosqich 3 — Baza: server + sync (2026-12-05)
 - Server: to'liq sxema (05), qurilma ro'yxatdan o'tishi (sir APP_KEY bilan AES-256-GCM), HMAC imzo (so'rov qatori ham imzolanadi, `clock_skew`), `/v1/cameras/snapshot` (ETag, gzip fayl) va `/v1/cameras/delta`.
 - Cron: `osm-import` (Overpass, 25 m/±45° birlashtirish, kunlik +0.02, yo'qolganga −0.10), `score` (holat o'tishlari), `snapshot-build`; qo'lda: `php bin/job.php <ish>`. CI'da jonli import: 537 ta O'zbekiston nuqtasi (500 tezlik, 37 svetofor).
