@@ -25,15 +25,17 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
 
     suspend fun current(): AppSettings = settings.first()
 
-    suspend fun setOnboardingDone(done: Boolean) = set(Keys.ONBOARDING_DONE, done)
+    suspend fun setOnboardingDone(done: Boolean) = store.setFlag(Keys.ONBOARDING_DONE, done)
 
-    suspend fun setAutostart(enabled: Boolean) = set(Keys.AUTOSTART, enabled)
+    suspend fun setAutostart(enabled: Boolean) = store.setFlag(Keys.AUTOSTART, enabled)
 
-    suspend fun setTelemetry(enabled: Boolean) = set(Keys.TELEMETRY, enabled)
+    suspend fun setTelemetry(enabled: Boolean) = store.setFlag(Keys.TELEMETRY, enabled)
 
-    suspend fun setOverlay(enabled: Boolean) = set(Keys.OVERLAY, enabled)
+    suspend fun setOverlay(enabled: Boolean) = store.setFlag(Keys.OVERLAY, enabled)
 
-    suspend fun setVerifyPrompts(enabled: Boolean) = set(Keys.VERIFY_PROMPTS, enabled)
+    suspend fun setVerifyPrompts(enabled: Boolean) = store.setFlag(Keys.VERIFY_PROMPTS, enabled)
+
+    suspend fun setFieldLog(enabled: Boolean) = store.setFlag(Keys.FIELD_LOG, enabled)
 
     suspend fun overlayPosition(landscape: Boolean): OverlayPosition {
         val prefs = store.data.first()
@@ -53,10 +55,10 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
     suspend fun setMap3d(value: Map3dSetting) {
         store.edit { it[Keys.MAP_3D] = value.name }
     }
+}
 
-    private suspend fun set(key: Preferences.Key<Boolean>, value: Boolean) {
-        store.edit { it[key] = value }
-    }
+private suspend fun DataStore<Preferences>.setFlag(key: Preferences.Key<Boolean>, value: Boolean) {
+    edit { it[key] = value }
 }
 
 private object Keys {
@@ -66,6 +68,7 @@ private object Keys {
     val MAP_3D = stringPreferencesKey("map_3d")
     val OVERLAY = booleanPreferencesKey("overlay")
     val VERIFY_PROMPTS = booleanPreferencesKey("verify_prompts")
+    val FIELD_LOG = booleanPreferencesKey("field_log")
     val OVERLAY_LAND_RIGHT = booleanPreferencesKey("overlay_land_right")
     val OVERLAY_LAND_TOP = floatPreferencesKey("overlay_land_top")
     val OVERLAY_PORT_RIGHT = booleanPreferencesKey("overlay_port_right")
@@ -80,6 +83,7 @@ private fun Preferences.toSettings(): AppSettings {
         telemetry = this[Keys.TELEMETRY] ?: defaults.telemetry,
         overlay = this[Keys.OVERLAY] ?: defaults.overlay,
         verifyPrompts = this[Keys.VERIFY_PROMPTS] ?: defaults.verifyPrompts,
+        fieldLog = this[Keys.FIELD_LOG] ?: defaults.fieldLog,
         map3d = Map3dSetting.entries.firstOrNull { it.name == this[Keys.MAP_3D] } ?: defaults.map3d,
     )
 }

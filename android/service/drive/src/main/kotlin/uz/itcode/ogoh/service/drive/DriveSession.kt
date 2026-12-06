@@ -47,6 +47,7 @@ class DriveSession @Inject constructor(
     private val telemetry: TelemetryRepository,
     private val settings: SettingsRepository,
     private val audio: AlertAudio,
+    private val fieldLog: FieldLog,
     laserClient: LaserClient,
 ) {
     private val engine = AlertEngine()
@@ -77,6 +78,7 @@ class DriveSession @Inject constructor(
     private var verifyEnabled = true
     private val passive = PassiveRecorder(telemetry) { point -> cameras.index.value.hasActiveCameraNear(point) }
     private var telemetryEnabled = true
+    private var fieldLogEnabled = false
     private var scope: CoroutineScope? = null
     private var scenarioIndex: CameraIndex? = null
     private var wasSimulating = false
@@ -100,6 +102,7 @@ class DriveSession @Inject constructor(
                 val prompt = verify.onFix(state.fix, nowMs, index, live.snapshot.value, verifyEnabled)
                 // Simulated drives must never reach the server as braking data.
                 if (telemetryEnabled && !simulating) state.fix?.let(passive::onFix)
+                if (fieldLogEnabled && !simulating) fieldLog.onFrame(scope, state.fix, frame.events, nowMs)
                 audio.onEvents(frame.events)
                 gps.onStatus(state.status)?.let(audio::play)
                 _state.value = DriveState(
@@ -127,6 +130,8 @@ class DriveSession @Inject constructor(
             settings.settings.collect {
                 verifyEnabled = it.verifyPrompts
                 telemetryEnabled = it.telemetry
+                fieldLogEnabled = it.fieldLog
+                if (!it.fieldLog) fieldLog.close()
             }
         }
     }
@@ -143,6 +148,7 @@ class DriveSession @Inject constructor(
         verify.reset()
         passive.endTrip(send = telemetryEnabled)
         laser.stop()
+        fieldLog.close()
         engine.reset()
         _state.value = DriveState(muted = audio.muted)
     }
@@ -156,6 +162,7 @@ class DriveSession @Inject constructor(
         _state.value = _state.value.copy(verify = null)
         val at = _state.value.location.fix?.point ?: request.target.point
         val scope = scope ?: return
+        logVote(scope, VoteTarget.CAMERA, request.target.id, yes)
         scope.launch { reports.vote(VoteTarget.CAMERA, request.target.id, yes, at) }
         audio.play(AudioCue.Speak(listOf(Phrase.THANKS), CuePriority.SERVICE))
     }
@@ -166,6 +173,7 @@ class DriveSession @Inject constructor(
         val target = if (camera.isLive) VoteTarget.LIVE else VoteTarget.CAMERA
         val id = camera.liveEventId ?: camera.id
         val scope = scope ?: return
+        logVote(scope, target, id, yes)
         scope.launch { reports.vote(target, id, yes, at) }
         audio.play(AudioCue.Speak(listOf(Phrase.THANKS), CuePriority.SERVICE))
     }
@@ -199,4 +207,10 @@ class DriveSession @Inject constructor(
     }
 
     fun stopSimulation() = location.stopSimulation()
+
+    private fun logVote(scope: CoroutineScope, target: VoteTarget, id: Int, yes: Boolean) {
+        if (fieldLogEnabled && !location.simulating.value) {
+            fieldLog.onVote(scope, location.now(), _state.value.location.fix, target.wire, id, yes)
+        }
+    }
 }

@@ -13,6 +13,8 @@ data class AppSettings(
     val overlay: Boolean = true,
     /** "Bu yerda kamera bormidi?" prompts after passing an unconfirmed object (02 §7). */
     val verifyPrompts: Boolean = true,
+    /** "Sinov jurnali": field-test CSV log on the device (11 §5). Off by default. */
+    val fieldLog: Boolean = false,
 )
 
 /**
