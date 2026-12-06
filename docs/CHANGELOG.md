@@ -1,5 +1,13 @@
 # Changelog
 
+## Bosqich 6 — Xabar berish, ovozlar, jonli qatlam (2026-12-06)
+- Backend: `POST /v1/reports`, `POST /v1/votes`, `GET /v1/live`, `live-expire` (har daqiqa), ishonch modeli ("Ha" +0.40×trust), qurilma bo'yicha rate limit (429 + `Retry-After`); integratsion test: 3 ta "Ha" → CANDIDATE ACTIVE.
+- Android: Room `outbox` + WorkManager (internet kelganda yuboradi, 7 kundan eskisi o'chadi), imzolangan POST va `/v1/live` klienti.
+- Jonli qatlam: harakatda har 60 s (uzoq yurilganda 30 s) so'raladi, ko'chma radar va YPX posti ogohlantirish dvigateliga kamera kabi qo'shiladi.
+- "Xabar berish" sheet'i (2×2, 8 s, "Boshqa kamera" faqat to'xtaganda), "Yuborildi · Bekor qilish" 5 s; xaritada "Bor"/"Yo'q" ishlaydi.
+- "Bu yerda kamera bormidi?" (02 §7): o'tgandan 30–80 m keyin, ≤110 km/soat, safarga 3 ta, 3 daqiqa oraliq; overlay'da ham.
+- Cheklovlar: jonli voqealar Room'da keshlanmaydi; ovozlar ko'pchiligiga qarab trust tuzatish va hotspot belgisi keyinga qoldi.
+
 ## Bosqich 5 — Overlay (2026-12-05)
 - Navigator ustidagi panel: yig'ilgan (tezlik + GPS nuqtasi), ogohlantirish (tur, masofa, chegara belgisi, holat rangidagi chegara), o'rtacha tezlik ("O'rt. 68 / Ruxsat 74") va tasdiqlash varianti (320×120, 56 dp tugmalar); magnitola va telefon o'lchamlari, skrinshot testlarida.
 - Sudrash, qo'yib yuborilganda yaqin vertikal chetga yopishish (12 dp, `motion.base`), pozitsiya har ekran yo'nalishi uchun alohida saqlanadi; panel kattalashganda o'z chetida qoladi.
