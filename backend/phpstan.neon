@@ -5,3 +5,4 @@ parameters:
         - bin
         - public
         - tests
+        - tools
