@@ -95,7 +95,8 @@ final class ScoreAndSyncTest extends DatabaseTestCase
     {
         $request = (new ServerRequestFactory())->createServerRequest('GET', '/v1/cameras/delta?since=' . $since)
             ->withQueryParams(['since' => (string) $since]);
-        $response = (new DeltaAction($this->pdo, new Packs($this->config)))($request, (new ResponseFactory())->createResponse());
+        $action = new DeltaAction($this->pdo, new Packs($this->config));
+        $response = $action($request, (new ResponseFactory())->createResponse());
         /** @var array{version: int, upserts: list<list<mixed>>, deletes: list<int>, full_required: bool} $data */
         $data = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
