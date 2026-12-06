@@ -1,3 +1,4 @@
+# OGOH-BEGIN (written by tools/deploy.sh; cPanel's own lines below the end marker are kept)
 RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
@@ -5,3 +6,4 @@ RewriteRule ^ index.php [QSA,L]
 
 # Self-update APKs (docs/04 §3.8).
 AddType application/vnd.android.package-archive .apk
+# OGOH-END

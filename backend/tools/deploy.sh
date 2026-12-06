@@ -56,10 +56,21 @@ fi
 
 ftp "mirror -R --no-perms --parallel=4 $work/storage $FTP_DIR/storage"
 
-# cPanel's MultiPHP Manager writes the PHP version into public/.htaccess: ours goes up only once.
-if ! ftp "cls -1 $FTP_DIR/public/.htaccess" > /dev/null 2>&1; then
-  ftp "mkdir -p -f $FTP_DIR/public; put -O $FTP_DIR/public backend/public/.htaccess"
+# cPanel's MultiPHP Manager writes its PHP handler into public/.htaccess (often before the first
+# deploy). Our block between the OGOH markers is replaced; every other line on the server is kept.
+mkdir -p "$work/htaccess"
+if ftp "get $FTP_DIR/public/.htaccess -o $work/htaccess/server" > /dev/null 2>&1; then
+  awk '/^# OGOH-BEGIN/ { skip = 1 } !skip { print } /^# OGOH-END/ { skip = 0 }' \
+    "$work/htaccess/server" | sed '/./,$!d' > "$work/htaccess/rest"
+else
+  : > "$work/htaccess/rest"
 fi
+{
+  cat backend/public/.htaccess
+  echo
+  cat "$work/htaccess/rest"
+} > "$work/htaccess/.htaccess"
+ftp "mkdir -p -f $FTP_DIR/public; put $work/htaccess/.htaccess -o $FTP_DIR/public/.htaccess"
 
 # Code: mirrored with --delete, except what lives only on the server (regexes are anchored to
 # backend/, so vendor/ packages with their own tests/ or storage/ folders are not touched).
