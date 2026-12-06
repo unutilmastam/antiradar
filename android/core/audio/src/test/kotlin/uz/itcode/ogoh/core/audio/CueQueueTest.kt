@@ -35,4 +35,14 @@ class CueQueueTest {
         q.offer(speak(CuePriority.SERVICE))
         assertEquals(2, q.size)
     }
+
+    @Test
+    fun `a stopped alarm leaves the queue`() {
+        val q = CueQueue()
+        q.offer(AudioCue.Alarm(listOf(Phrase.LASER), Tone.LASER))
+        q.offer(speak(CuePriority.SERVICE))
+        q.removeIf { it is AudioCue.Alarm }
+        assertEquals(CuePriority.SERVICE, q.poll()?.priority)
+        assertEquals(0, q.size)
+    }
 }

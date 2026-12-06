@@ -25,6 +25,7 @@ class AlertAudio @Inject constructor(@ApplicationContext context: Context) {
     private val queue = CueQueue()
     private var current: Job? = null
     private var currentPriority: CuePriority? = null
+    private var currentCue: AudioCue? = null
 
     @Volatile var muted: Boolean = false
 
@@ -51,6 +52,14 @@ class AlertAudio @Inject constructor(@ApplicationContext context: Context) {
         }
     }
 
+    /** Ends a running [AudioCue.Alarm]; a queued one is dropped as well. */
+    fun stopAlarm() {
+        scope.launch {
+            queue.removeIf { it is AudioCue.Alarm }
+            if (currentCue is AudioCue.Alarm) current?.cancel()
+        }
+    }
+
     fun release() {
         current?.cancel()
         voice.release()
@@ -59,6 +68,7 @@ class AlertAudio @Inject constructor(@ApplicationContext context: Context) {
 
     private fun start(cue: AudioCue) {
         currentPriority = cue.priority
+        currentCue = cue
         focus.acquire()
         val job = scope.launch { perform(cue) }
         current = job
@@ -67,6 +77,7 @@ class AlertAudio @Inject constructor(@ApplicationContext context: Context) {
                 if (current !== job) return@launch
                 current = null
                 currentPriority = null
+                currentCue = null
                 val next = queue.poll()
                 if (next != null && !muted) start(next) else focus.release()
             }
@@ -77,6 +88,10 @@ class AlertAudio @Inject constructor(@ApplicationContext context: Context) {
         when (cue) {
             is AudioCue.Beep -> tones.play(cue.tone)
             is AudioCue.Speak -> if (!voice.speak(cue.parts)) fallbackTone(cue.priority)?.let { tones.play(it) }
+            is AudioCue.Alarm -> {
+                voice.speak(cue.parts)
+                while (true) tones.play(cue.tone) // ends when the job is cancelled
+            }
         }
     }
 

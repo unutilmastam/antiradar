@@ -18,6 +18,10 @@ class CueQueue(private val capacity: Int = DEFAULT_CAPACITY) {
         items += cue
     }
 
+    fun removeIf(predicate: (AudioCue) -> Boolean) {
+        items.removeAll(predicate)
+    }
+
     fun poll(): AudioCue? {
         val best = items.maxByOrNull { it.priority } ?: return null
         items.remove(best)

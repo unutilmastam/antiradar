@@ -67,4 +67,9 @@ sealed interface AudioCue {
     data class Speak(val parts: List<Phrase>, override val priority: CuePriority) : AudioCue
 
     data class Beep(val tone: Tone, override val priority: CuePriority) : AudioCue
+
+    /** Speaks [parts] once, then repeats [tone] until [AlertAudio.stopAlarm] (09 §4, `tone_laser`). */
+    data class Alarm(val parts: List<Phrase>, val tone: Tone) : AudioCue {
+        override val priority: CuePriority get() = CuePriority.LASER
+    }
 }
