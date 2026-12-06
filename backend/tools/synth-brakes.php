@@ -2,15 +2,13 @@
 
 declare(strict_types=1);
 
-/**
- * Loads synthetic braking data (Ogoh\Passive\SynthBrakes) into the database from .env, for
- * checking the `cluster` job by hand on a test server:
- *
- *   php tools/synth-brakes.php            # insert, then: php bin/job.php cluster
- *   php tools/synth-brakes.php --remove   # delete the synthetic rows again
- *
- * Expected: exactly one passive candidate, at the "camera" point printed below.
- */
+// Loads synthetic braking data (Ogoh\Passive\SynthBrakes) into the database from .env, for
+// checking the `cluster` job by hand on a test server:
+//
+//   php tools/synth-brakes.php            # insert, then: php bin/job.php cluster
+//   php tools/synth-brakes.php --remove   # delete the synthetic rows again
+//
+// Expected: exactly one passive candidate, at the "camera" point printed below.
 
 use Ogoh\Config;
 use Ogoh\Database;

@@ -113,8 +113,7 @@ final class TelemetryService
         string $kind,
         DateTimeImmutable $now,
         callable $store,
-    ): array
-    {
+    ): array {
         $this->pdo->beginTransaction();
         try {
             $this->pdo->prepare(
