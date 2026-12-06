@@ -27,6 +27,7 @@ class TelemetryRepository @Inject constructor(
     private val clock: ServerClock,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val laserBuffer = ArrayList<LaserSample>()
 
     fun recordBrake(sample: BrakeSample) {
         val json = OutboxPayloads.brake(sample, clock.nowSeconds())
@@ -50,9 +51,38 @@ class TelemetryRepository @Inject constructor(
         }
     }
 
+    /**
+     * Buffers one learning-mode packet of the laser module; every [LASER_BATCH] packets go into
+     * the outbox as one request (03 §6). [flushLaserRaw] queues the rest when a trip ends.
+     */
+    fun recordLaserRaw(sensor: Int, ipiUs: List<Int>) {
+        val full = synchronized(laserBuffer) {
+            laserBuffer += LaserSample(clock.nowSeconds(), sensor, ipiUs)
+            if (laserBuffer.size >= LASER_BATCH) takeLaserBuffer() else emptyList()
+        }
+        queueLaser(full)
+    }
+
+    fun flushLaserRaw() {
+        queueLaser(synchronized(laserBuffer) { takeLaserBuffer() })
+    }
+
+    private fun takeLaserBuffer(): List<LaserSample> = laserBuffer.toList().also { laserBuffer.clear() }
+
+    private fun queueLaser(packets: List<LaserSample>) {
+        if (packets.isEmpty()) return
+        val clientId = UUID.randomUUID().toString()
+        val json = OutboxPayloads.laserRaw(clientId, packets)
+        scope.launch {
+            outbox.insert(OutboxEntity(clientId, OutboxPayloads.KIND_LASER_RAW, json, now()))
+            scheduler.schedule(0)
+        }
+    }
+
     private fun now() = System.currentTimeMillis()
 
     private companion object {
         const val MILLIS = 1000L
+        const val LASER_BATCH = 50
     }
 }

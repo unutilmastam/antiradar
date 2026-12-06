@@ -134,6 +134,25 @@ class OutboxTest {
         assertEquals(emptyList<OutboxEntity>(), store.entries)
     }
 
+    @Test
+    fun `laser learning packets go to their endpoint and a 403 drops them`() = runTest {
+        val json = OutboxPayloads.laserRaw("l1", listOf(LaserSample(1_733_401_900, 1, listOf(400, 401, 399, 400))))
+        val packet = Json.parseToJsonElement(json).jsonObject.getValue("packets").jsonArray[0].jsonObject
+        assertEquals("1", packet.getValue("sensor").jsonPrimitive.content)
+        assertEquals(4, packet.getValue("ipi_us").jsonArray.size)
+
+        val store = MemoryOutbox(OutboxEntity("l1", OutboxPayloads.KIND_LASER_RAW, json, now))
+        val paths = mutableListOf<String>()
+        val sender = OutboxSender(store, { path, _ ->
+            paths += path
+            throw ApiException("HTTP 403", 403)
+        }) { now }
+
+        assertEquals(OutboxSender.Outcome.DONE, sender.run())
+        assertEquals(listOf("v1/telemetry/laser-raw"), paths)
+        assertEquals(emptyList<OutboxEntity>(), store.entries, "not a lab device: never retried")
+    }
+
     private fun entry(id: String, createdAt: Long, kind: String = OutboxPayloads.KIND_REPORT) =
         OutboxEntity(id, kind, "{$id}", createdAt)
 

@@ -4,6 +4,7 @@ import java.util.UUID
 import kotlin.math.roundToInt
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import uz.itcode.ogoh.core.model.CameraType
@@ -24,6 +25,9 @@ data class BrakeSample(
     val accuracyM: Int,
 )
 
+/** One learning-mode packet of the laser module (08 §3.5): `t` in server seconds, sensor 0 front / 1 rear. */
+data class LaserSample(val tsSeconds: Long, val sensor: Int, val ipiUs: List<Int>)
+
 /** What a vote is about: a camera (incl. candidates) or a live event; their ids are separate. */
 enum class VoteTarget(val wire: String) { CAMERA("camera"), LIVE("live") }
 
@@ -33,10 +37,12 @@ object OutboxPayloads {
     const val KIND_VOTE = "vote"
     const val KIND_BRAKE = "brake"
     const val KIND_PASSES = "passes"
+    const val KIND_LASER_RAW = "laser_raw"
     const val REPORTS_PATH = "v1/reports"
     const val VOTES_PATH = "v1/votes"
     const val BRAKE_PATH = "v1/telemetry/brake"
     const val PASSES_PATH = "v1/telemetry/passes"
+    const val LASER_RAW_PATH = "v1/telemetry/laser-raw"
 
     /** Events per `/telemetry/brake` request (04 §3.7). */
     const val MAX_BRAKES = 200
@@ -113,11 +119,29 @@ object OutboxPayloads {
         put("cells", buildJsonObject { cells.forEach { (cell, count) -> put(cell, count) } })
     }.toString()
 
+    /** Learning-mode packets for `/telemetry/laser-raw`; only lab devices are accepted (403 otherwise). */
+    fun laserRaw(clientId: String, packets: List<LaserSample>) = buildJsonObject {
+        put("client_id", clientId)
+        put(
+            "packets",
+            JsonArray(
+                packets.map { packet ->
+                    buildJsonObject {
+                        put("t", packet.tsSeconds)
+                        put("sensor", packet.sensor)
+                        put("ipi_us", JsonArray(packet.ipiUs.map(::JsonPrimitive)))
+                    }
+                },
+            ),
+        )
+    }.toString()
+
     fun path(kind: String): String? = when (kind) {
         KIND_REPORT -> REPORTS_PATH
         KIND_VOTE -> VOTES_PATH
         KIND_BRAKE -> BRAKE_PATH
         KIND_PASSES -> PASSES_PATH
+        KIND_LASER_RAW -> LASER_RAW_PATH
         else -> null
     }
 }

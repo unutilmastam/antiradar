@@ -109,7 +109,12 @@ class OutboxSender(
         const val MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000
         private const val BATCH = 20
         private val SINGLE_KINDS =
-            listOf(OutboxPayloads.KIND_REPORT, OutboxPayloads.KIND_VOTE, OutboxPayloads.KIND_PASSES)
+            listOf(
+                OutboxPayloads.KIND_REPORT,
+                OutboxPayloads.KIND_VOTE,
+                OutboxPayloads.KIND_PASSES,
+                OutboxPayloads.KIND_LASER_RAW,
+            )
         private val BRAKE_KINDS = listOf(OutboxPayloads.KIND_BRAKE)
     }
 }
