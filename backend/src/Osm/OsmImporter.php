@@ -29,6 +29,7 @@ final class OsmImporter
     public const DAILY_CREDIT = 0.02;
     public const MISSING_PENALTY = -0.10;
     public const FLAG_OSM = 2;
+    public const FLAG_LOCKED = 4;
 
     /** An import with less than half of the known OSM objects is treated as a broken download. */
     private const MIN_KEEP_RATIO = 0.5;
@@ -97,6 +98,10 @@ final class OsmImporter
         }
         $id = (int) $existing['id'];
         $flags = (int) $existing['flags'];
+        if (($flags & self::FLAG_LOCKED) !== 0) {
+            // An admin fixed this object by hand (04 §5): the import only keeps it linked.
+            return $id;
+        }
         $changed = ($flags & self::FLAG_OSM) !== 0 ? [] : ['flags' => $flags | self::FLAG_OSM];
         if ($existing['country'] === null) {
             $changed['country'] = $this->area->country;
@@ -189,7 +194,9 @@ final class OsmImporter
      */
     private function markMissing(array $presentOsmIds): void
     {
-        $find = $this->pdo->prepare('SELECT id, osm_id FROM cameras WHERE flags & 2 = 2 AND osm_area = ?');
+        $find = $this->pdo->prepare(
+            'SELECT id, osm_id FROM cameras WHERE flags & 2 = 2 AND flags & 4 = 0 AND osm_area = ?',
+        );
         $find->execute([$this->area->id]);
         $rows = $find->fetchAll();
         $present = array_flip($presentOsmIds);

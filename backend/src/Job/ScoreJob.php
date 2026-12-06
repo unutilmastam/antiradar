@@ -48,11 +48,15 @@ final class ScoreJob
                         ? Confidence::TRUST_REPORT_ACTIVE
                         : Confidence::TRUST_REPORT_REJECTED);
                 }
+                // activated_at: CANDIDATE → ACTIVE time for the admin statistics (02 §9).
+                $activates = $from === 'CANDIDATE' && $to === 'ACTIVE';
+                $activated = $activates ? ', activated_at = COALESCE(activated_at, ?)' : '';
                 $update = $this->pdo->prepare(
-                    "UPDATE cameras SET status = ?, version = ?, updated_at = ?"
+                    "UPDATE cameras SET status = ?, version = ?, updated_at = ?{$activated}"
                     . " WHERE status = ? AND flags & 4 = 0 AND {$condition}",
                 );
-                $update->execute([$to, $version, $now->format('Y-m-d H:i:s'), $from]);
+                $time = $now->format('Y-m-d H:i:s');
+                $update->execute($activates ? [$to, $version, $time, $time, $from] : [$to, $version, $time, $from]);
                 $changed += $update->rowCount();
             }
             $changed > 0 ? $this->pdo->commit() : $this->pdo->rollBack();

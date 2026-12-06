@@ -227,7 +227,7 @@ final class ClusterJob
     {
         $find = $this->pdo->prepare(
             "SELECT confidence, (SELECT COUNT(*) FROM confidence_log WHERE camera_id = c.id AND reason = 'cluster'"
-            . ' AND created_at >= ?) AS today FROM cameras c WHERE c.id = ?',
+            . ' AND created_at >= ?) AS today FROM cameras c WHERE c.id = ? AND c.flags & 4 = 0',
         );
         $find->execute([$now->format('Y-m-d 00:00:00'), $cameraId]);
         /** @var array{confidence: string, today: int|string}|false $row */

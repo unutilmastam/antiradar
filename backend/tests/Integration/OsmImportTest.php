@@ -108,4 +108,30 @@ final class OsmImportTest extends DatabaseTestCase
         $empty = ['cameras' => [], 'sections' => []];
         (new OsmImporter($this->pdo))->import($empty, $this->clock->now()->modify('+1 day'));
     }
+
+    public function testLockedObjectIsNotChangedByImport(): void
+    {
+        $fixture = $this->fixture();
+        (new OsmImporter($this->pdo))->import($fixture, $this->clock->now());
+        $this->pdo->exec('UPDATE cameras SET heading = 123, confidence = 0.800, flags = flags | 4 WHERE osm_id = 101');
+        $without101 = array_values(
+            array_filter($fixture['cameras'], static fn (OsmCamera $c): bool => $c->osmId !== 101),
+        );
+        $tomorrow = $this->clock->now()->modify('+1 day');
+
+        $missing = (new OsmImporter($this->pdo))->import(
+            ['cameras' => $without101, 'sections' => $fixture['sections']],
+            $tomorrow,
+        );
+        (new OsmImporter($this->pdo))->import($fixture, $tomorrow->modify('+1 day'));
+
+        $row = Sql::query($this->pdo, 'SELECT heading, confidence, flags FROM cameras WHERE osm_id = 101')->fetch();
+        self::assertIsArray($row);
+        self::assertSame([0, 123, '0.800', 6], [
+            $missing['missing'],
+            (int) $row['heading'],
+            $row['confidence'],
+            (int) $row['flags'] & 6,
+        ]);
+    }
 }
