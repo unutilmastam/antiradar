@@ -149,7 +149,7 @@ final class DeviceAuthTest extends DatabaseTestCase
         $gzip = $this->app()->handle($base->withHeader('Accept-Encoding', 'gzip'));
         self::assertSame(200, $gzip->getStatusCode());
         self::assertSame('gzip', $gzip->getHeaderLine('Content-Encoding'));
-        self::assertSame('"v1"', $gzip->getHeaderLine('ETag'));
+        self::assertSame('"UZ-v1"', $gzip->getHeaderLine('ETag'));
         $data = json_decode((string) gzdecode((string) $gzip->getBody()), true);
         self::assertIsArray($data);
         self::assertSame(1, $data['version']);
@@ -159,7 +159,7 @@ final class DeviceAuthTest extends DatabaseTestCase
         self::assertSame('', $plain->getHeaderLine('Content-Encoding'));
         self::assertSame($data, json_decode((string) $plain->getBody(), true));
 
-        $notModified = $this->app()->handle($base->withHeader('If-None-Match', '"v1"'));
+        $notModified = $this->app()->handle($base->withHeader('If-None-Match', '"UZ-v1"'));
         self::assertSame(304, $notModified->getStatusCode());
         self::assertSame('', (string) $notModified->getBody());
     }
