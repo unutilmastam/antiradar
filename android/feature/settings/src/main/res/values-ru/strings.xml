@@ -50,4 +50,8 @@
     <string name="settings_update_check">Проверить</string>
     <string name="settings_update_install">Установить</string>
     <string name="settings_privacy">Политика конфиденциальности</string>
+    <string name="settings_field_log">Журнал испытаний</string>
+    <string name="settings_field_log_hint">Трек GPS и оповещения пишутся только на этом устройстве, для полевых испытаний</string>
+    <string name="settings_field_log_share">Поделиться журналом</string>
+    <string name="settings_field_log_files">Файлов: %1$d</string>
 </resources>

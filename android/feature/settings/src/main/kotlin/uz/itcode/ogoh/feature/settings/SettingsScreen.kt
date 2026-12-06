@@ -25,6 +25,9 @@ data class SettingsUi(
     /** Laser module: null when none is paired, else whether it is connected now. */
     val moduleConnected: Boolean? = null,
     val app: AppVersionRow = AppVersionRow("", AppUpdateUi.Unknown),
+    /** "Sinov jurnali" (11 §5) and how many logs are on the device. */
+    val fieldLog: Boolean = false,
+    val fieldLogFiles: Int = 0,
 )
 
 /** "Ilova" section: installed version and the self-update (01 §2.6). */
@@ -53,6 +56,8 @@ data class SettingsActions(
     val onCheckUpdate: () -> Unit,
     val onInstallUpdate: () -> Unit,
     val onOpenPrivacy: () -> Unit,
+    val onFieldLog: (Boolean) -> Unit,
+    val onShareFieldLog: () -> Unit,
 )
 
 @Composable
@@ -99,6 +104,20 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions) {
             ui.verifyPrompts,
             actions.onVerifyPrompts,
         )
+        SwitchRow(
+            stringResource(R.string.settings_field_log),
+            stringResource(R.string.settings_field_log_hint),
+            ui.fieldLog,
+            actions.onFieldLog,
+        )
+        if (ui.fieldLogFiles > 0) {
+            OgohListItem(
+                title = stringResource(R.string.settings_field_log_share),
+                subtitle = stringResource(R.string.settings_field_log_files, ui.fieldLogFiles),
+                onClick = actions.onShareFieldLog,
+                trailing = { OgohListChevron() },
+            )
+        }
         OgohSectionHeader(stringResource(R.string.settings_section_app))
         AppVersionItem(ui.app, actions)
         OgohListItem(

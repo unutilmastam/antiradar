@@ -50,4 +50,8 @@
     <string name="settings_update_check">Tekshirish</string>
     <string name="settings_update_install">O\'rnatish</string>
     <string name="settings_privacy">Maxfiylik siyosati</string>
+    <string name="settings_field_log">Sinov jurnali</string>
+    <string name="settings_field_log_hint">GPS treki va ogohlantirishlar faqat shu qurilmada yoziladi, dala sinovi uchun</string>
+    <string name="settings_field_log_share">Jurnalni ulashish</string>
+    <string name="settings_field_log_files">%1$d ta fayl</string>
 </resources>
