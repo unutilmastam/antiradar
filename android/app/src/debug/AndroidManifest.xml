@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Debug-only second launcher entry: component gallery (06 §9). -->
+        <activity
+            android:name=".debug.GalleryActivity"
+            android:exported="true"
+            android:label="@string/debug_gallery_label"
+            android:taskAffinity="uz.itcode.ogoh.gallery">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Debug-only: replay of the simulation routes (11 §2). -->
+        <activity
+            android:name=".debug.SimulationActivity"
+            android:exported="true"
+            android:label="@string/debug_simulation_label"
+            android:taskAffinity="uz.itcode.ogoh.simulation">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

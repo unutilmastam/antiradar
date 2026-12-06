@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Voice phrase texts (docs/09-voice.md §2) for the TTS fallback (§1.1). -->
+    <string name="voice_cam_speed">Tezlik kamerasi</string>
+    <string name="voice_cam_average_start">O\'rtacha tezlik uchastkasi boshlanadi</string>
+    <string name="voice_cam_average_end">Uchastka tugadi</string>
+    <string name="voice_cam_redlight">Svetofor kamerasi</string>
+    <string name="voice_cam_lane">Yo\'lak kamerasi</string>
+    <string name="voice_cam_stopline">To\'xtash chizig\'i kamerasi</string>
+    <string name="voice_radar_mobile">Ko\'chma radar</string>
+    <string name="voice_police_post">Yo\'l patrul posti</string>
+    <string name="voice_two_cameras">Ikki kamera</string>
+    <string name="voice_limit">Cheklov</string>
+    <string name="voice_laser">Lazer. Tezlikni kamaytiring</string>
+    <string name="voice_gps_lost">GPS signali yo\'qoldi</string>
+    <string name="voice_gps_back">GPS tiklandi</string>
+    <string name="voice_module_lost">Lazer modul uzildi</string>
+    <string name="voice_over_avg">O\'rtacha tezlik oshib ketdi</string>
+    <string name="voice_ahead">Oldinda</string>
+    <string name="voice_n_10">o\'n</string>
+    <string name="voice_n_20">yigirma</string>
+    <string name="voice_n_30">o\'ttiz</string>
+    <string name="voice_n_40">qirq</string>
+    <string name="voice_n_50">ellik</string>
+    <string name="voice_n_60">oltmish</string>
+    <string name="voice_n_70">yetmish</string>
+    <string name="voice_n_80">sakson</string>
+    <string name="voice_n_90">to\'qson</string>
+    <string name="voice_n_100">yuz</string>
+    <string name="voice_n_110">yuz o\'n</string>
+    <string name="voice_n_120">yuz yigirma</string>
+    <string name="voice_n_130">yuz o\'ttiz</string>
+    <string name="voice_n_140">yuz qirq</string>
+    <string name="voice_n_150">yuz ellik</string>
+    <string name="voice_n_100m">yuz metr</string>
+    <string name="voice_n_200m">ikki yuz metr</string>
+    <string name="voice_n_300m">uch yuz metr</string>
+    <string name="voice_n_400m">to\'rt yuz metr</string>
+    <string name="voice_n_500m">besh yuz metr</string>
+    <string name="voice_n_600m">olti yuz metr</string>
+    <string name="voice_n_700m">yetti yuz metr</string>
+    <string name="voice_n_800m">sakkiz yuz metr</string>
+    <string name="voice_n_900m">to\'qqiz yuz metr</string>
+    <string name="voice_n_1km">bir kilometr</string>
+    <string name="voice_cam_dummy">Soxta kamera</string>
+    <string name="voice_three_cameras">Uch kamera</string>
+    <string name="voice_module_back">Lazer modul ulandi</string>
+    <string name="voice_n_1_5km">bir yarim kilometr</string>
+    <string name="voice_slow_down">Tezlikni kamaytiring</string>
+    <string name="voice_report_sent">Xabar yuborildi</string>
+    <string name="voice_thanks">Rahmat</string>
+    <string name="voice_verify_ask">Kamera joyidami?</string>
+    <string name="voice_sound_on">Ovoz yoqildi</string>
+</resources>

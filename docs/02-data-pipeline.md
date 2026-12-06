@@ -40,14 +40,15 @@ Har bir doimiy obyekt maydonlari: `lat`, `lng`, `heading` (kamera nazorat qiladi
 
 ## 3. Manba A — OpenStreetMap importi
 
-- Cron `osm-import`, kuniga 1 marta (03:15).
-- Overpass so'rovi (O'zbekiston chegarasi, `area["ISO3166-1"="UZ"]`):
+- Cron `osm-import`, tunda har 10 daqiqada (02:00–04:50), har safar **bitta hudud**: eng uzoq vaqt yangilanmagan (`osm_imports`). Hudud = mamlakat (`COUNTRIES` sozlamasi, standart `UZ,RU,KZ,KG,TJ`) yoki katta mamlakatning bo'lagi: Rossiya federatsiya subyektlari guruhlariga (`ISO3166-2`, 10 guruh: Moskva, Moskva viloyati, ... Uzoq Sharq) bo'linadi: butun Rossiya chegarasi bo'yicha Overpass so'rovi 45 s ga sig'maydi (CI'da tekshirildi), birlashtirish ham 50 s (04 §1) va shared hosting xotirasiga sig'maydi. Hudud kuniga ko'pi bilan 1 marta yangilanadi; xato bo'lsa 30 daqiqadan keyin qayta.
+- Overpass so'rovi (mamlakat chegarasi `area["ISO3166-1"="<cc>"]`, guruh uchun `area["ISO3166-2"~"^(RU-MOW|...)$"]`):
   - `node["highway"="speed_camera"]`
   - `relation["type"="enforcement"]["enforcement"~"maxspeed|average_speed|traffic_signals"]` (+ `device`, `from`, `to` a'zolari)
 - Xaritalash: `maxspeed` → `speed_limit`, `direction` → `heading`, `enforcement=average_speed` → `AVG_START`/`AVG_END` juftligi + `avg_sections` yozuvi.
 - Birlashtirish: mavjud nuqtadan **25 m** ichida va yo'nalishi ±45° bo'lsa — yangilash, aks holda yangi nomzod.
-- Boshlang'ich ishonch: `0.60` (CANDIDATE). 2 ta mustaqil tasdiq bilan ACTIVE bo'ladi.
-- OSM'dan yo'qolgan nuqta darhol o'chirilmaydi: `-0.10` jarima, keyin odatdagi tasdiqlash jarayoni.
+- Boshlang'ich ishonch: `0.70` → keyingi `score` ishida ACTIVE. OSM'dagi kameralarni xaritachilar qo'lda kiritgan va ular odatda to'g'ri; `0.60` bilan boshlansa, yangi serverda baza kamida 5 kun bo'sh turardi (kunlik `+0.02`). Xato nuqtalar "Yo'q" ovozlari (§6.2) va OSM'dan yo'qolish jarimasi bilan tushadi.
+- OSM'dan yo'qolgan nuqta darhol o'chirilmaydi: `-0.10` jarima, keyin odatdagi tasdiqlash jarayoni. "Yo'qolgan" faqat shu hududdan kelgan obyektlar orasida tekshiriladi (`cameras.osm_area`).
+- Har obyektning `country` maydoni bor: OSM'dan kelganda hudud mamlakati; haydovchi xabari yoki passiv nomzodda — ~50 km ichidagi eng yaqin kameraning mamlakati, u ham bo'lmasa taxminiy bbox. Mijozga baza mamlakat bo'yicha paketlarda beriladi (04 §3.2a).
 
 ## 4. Manba B — Haydovchilar yuborgan nuqtalar
 
@@ -58,6 +59,7 @@ Har bir doimiy obyekt maydonlari: `lat`, `lng`, `heading` (kamera nazorat qiladi
 - Ovozli variant (keyingi versiya): rul tugmasi orqali.
 
 ### 4.2 Serverda qayta ishlash
+`MOBILE_RADAR` va `POLICE_POST` xabarlari jonli qatlamga boradi (§4.3); `POLICE_POST` 40 m ichida doimiy post (`cameras`) bo'lsa — o'sha obyektga qo'shiladi. Qolgan turlar quyidagicha:
 1. Yaqin obyekt qidiriladi: doimiylar uchun 40 m, `MOBILE_RADAR` uchun 150 m, yo'nalish ±45°.
 2. Topilsa → shu obyektga `+w` qo'shiladi (`w` — §6 formula).
 3. Topilmasa → yangi `CANDIDATE`, boshlang'ich `conf = 0.30 × trust`.
@@ -98,9 +100,9 @@ Sekinlashish ko'pmi yoki kammi — bilish uchun "qancha mashina sekinlashmasdan 
    - `ratio = n_brake_passes / n_total_passes ≥ 0.35` (o'tish hisoblari §5.2 dan);
    - kamida 3 xil kunda kuzatilgan;
    - klaster radiusi (nuqtalarning 80%i) ≤ 45 m.
-4. Svetofor filtri: OSM'da `highway=traffic_signals` 60 m ichida bo'lsa → `ratio ≥ 0.55` talab qilinadi va tur `RED_LIGHT` taxmin qilinadi.
+4. Svetofor filtri: OSM'da `highway=traffic_signals` 60 m ichida bo'lsa (svetoforlar haftalik `osm-signals` jobi bilan alohida jadvalga yuklanadi — kamera importi kichik va tez qolishi uchun) → `ratio ≥ 0.55` talab qilinadi va tur `RED_LIGHT` taxmin qilinadi.
 5. Tezlik chegarasi taxmini: `v_min` qiymatlari 40/50/60/70/80/90/100 ga yaqin to'plansa (mod ±5), eng ko'p uchragan qiymat `speed_limit_guess`.
-6. Passiv nomzod ishonchi: `conf = min(0.45, 0.15 + 0.03 × n_dev)` — **passiv signal yolg'iz ACTIVE qila olmaydi**, odam tasdig'i kerak.
+6. Passiv nomzod ishonchi: `conf = min(0.45, 0.15 + 0.03 × n_dev)` — **passiv signal yolg'iz ACTIVE qila olmaydi**, odam tasdig'i kerak. Nomzod `cameras` jadvaliga `CANDIDATE` (flag `8 passive`) sifatida yoziladi, shu sababli `/v1/live` orqali haydovchilardan tasdiq so'raladi. 40 m ichida mos obyekt bo'lsa, yangisi ochilmaydi: unga kuniga bir marta `+0.03` (0.45 gacha).
 
 ## 6. Ishonch modeli
 
@@ -115,13 +117,15 @@ Sekinlashish ko'pmi yoki kammi — bilish uchun "qancha mashina sekinlashmasdan 
 | Signal | `Δconf` |
 |---|---|
 | Yangi xabar (shu obyektga) | `+0.20 × trust` |
-| "Ha, bor" ovozi | `+0.15 × trust` |
+| "Ha, bor" ovozi | `+0.40 × trust` |
 | "Yo'q" ovozi | `−0.20 × trust` |
 | OSM'da mavjud (kuniga, maks. 1 marta) | `+0.02` |
 | Passiv klaster yangilandi | `+0.03` (maks. 0.45 gacha) |
 | Laser moduli shu nuqtada signal berdi | `+0.10` |
 
 Qiymat har doim `[0, 1]` oralig'ida cheklanadi.
+
+"Ha" og'irligi: yangi xabar nomzodni `0.30 × 0.5 = 0.15` da boshlaydi; 3 ta yangi qurilmaning (trust 0.5) "Ha" ovozi `3 × 0.20 = 0.60` qo'shib `0.75 ≥ 0.70` ga yetkazadi — 3 kishi tasdiqlasa kamera faollashadi (10-roadmap 6-bosqich mezoni). Ikkitasi yetmaydi (`0.55`). Oldingi `+0.15` bilan 3 ta "Ha" faqat `0.60` berardi.
 
 ### 6.3 Eskirish (cron `decay`, har soat)
 - ACTIVE obyekt 60 kun hech qanday ijobiy signal olmasa: har kuni `−0.01`.
@@ -140,7 +144,7 @@ Haydovchi CANDIDATE yoki STALE nuqtadan o'tganda:
 ## 8. Mijozga tarqatish
 - Faqat `ACTIVE`, `STALE` va jonli voqealar yuboriladi.
 - Har o'zgarish global `version` raqamini oshiradi (`cameras.version` = `MAX`+1).
-- Cron `snapshot-build` (har 10 daqiqa, faqat o'zgarish bo'lsa): to'liq snapshot `.json.gz` va oxirgi 2000 versiyaning delta jurnali.
+- Cron `snapshot-build` (har 10 daqiqa, faqat o'zgarish bo'lsa): to'liq snapshot `.json.gz`. Delta (oxirgi 2000 versiya) so'rov paytida `cameras.version` bo'yicha olinadi (04 §3.3).
 - Format va endpointlar: 04-hujjat.
 
 ## 9. Sifat ko'rsatkichlari (admin panelda)

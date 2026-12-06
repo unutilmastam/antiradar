@@ -23,13 +23,24 @@ Har bir `Location` → `Fix` ga aylanadi yoki tashlanadi:
 ### 1.3 Dead reckoning
 GPS yo'qolsa (tunnel, ko'prik ostida): oxirgi tezlik va yo'nalish bilan **10 s** gacha pozitsiya ekstrapolyatsiya qilinadi (`Fix.isPredicted = true`). 10 s dan keyin — "GPS yo'q" holati, faol ogohlantirishlar muzlatiladi (o'chirilmaydi) 30 s gacha.
 
+### 1.3.1 GPS holatlari (`GpsStatus`)
+| Holat | Qachon | UI (StatusStrip nuqtasi) |
+|---|---|---|
+| `SEARCHING` | Ishga tushgandan beri bitta ham qabul qilingan fiksatsiya yo'q | `state.caution` |
+| `OK` | Oxirgi qabul qilingan fiksatsiya ≤ 2 s oldin | `state.ok` |
+| `PREDICTED` | 2–10 s fiksatsiya yo'q, dead reckoning ishlayapti | `state.caution` |
+| `WEAK` | > 5 s qabul qilingan fiksatsiya yo'q, lekin `accuracy > 30 m` sababli tashlanayotganlari kelyapti | `state.caution` |
+| `LOST` | > 10 s qabul qilingan fiksatsiya yo'q | `state.caution` |
+
+`WEAK` va `PREDICTED` bir vaqtda bo'lishi mumkin: 5–10 s oralig'ida pozitsiya hali ekstrapolyatsiya qilinadi, holat esa `WEAK`.
+
 ### 1.4 Tezlik — speedometr emas, GPS
 Mashina speedometri odatda 3–8% ko'proq ko'rsatadi. OGOH GPS tezligini ko'rsatadi. Sozlamada "Speedometrga moslash" (`+0…+10%`, standart `0`) — faqat ekrandagi raqam uchun, mantiq doim GPS bilan.
 
 ## 2. Kamera indeksi (`CameraIndex`)
 
 - Butun baza RAM'da (10 000 obyekt ≈ 1 MB). Room'dan ilova ishga tushganda yuklanadi, sync'dan keyin atomik almashtiriladi (`AtomicReference<IndexSnapshot>`).
-- To'r: `0.01° × 0.01°` katakchalar (`HashMap<Long, IntArray>`). Kalit: `(floor(lat*100) shl 32) or floor(lng*100)`.
+- To'r: `0.01° × 0.01°` katakchalar (`HashMap<Long, IntArray>`). Kalit serverdagi `cell` ustuni bilan bir xil: `floor(lat*100) * 100000 + floor(lng*100)` (`GeoCell`, 05 §1) — Room va server indekslari bitta formulada.
 - So'rov: joriy katakcha + 8 qo'shni (≈ 3.3 × 2.7 km maydon) → ≈ 0.1 ms.
 - Masofa: ekvirektangulyar yaqinlashish (`< 5 km` da xato < 0.1%). Haversine faqat testlarda tekshiruv uchun.
 
@@ -55,10 +66,12 @@ L = clamp(v · 25 s, 300 m, 1200 m)
 
 `AVG_START`, `POLICE_POST`: `L + 300 m`. `MOBILE_RADAR`: `L + 200 m`.
 
+`L` — ogohlantirish **boshlanadigan** masofa. Masalan, 120 km/soatda kamera 833 m dan, kamida 800 m dan e'lon qilinadi (11-hujjat S10).
+
 ### 3.2 Mos kelish shartlari (hammasi bajarilishi kerak)
 | # | Shart | Qiymat |
 |---|---|---|
-| 1 | Oldinda | `along > −15 m` va `along ≤ L` |
+| 1 | Oldinda | `along > −15 m` va `along ≤ L + v · 1 s` (bir fiksatsiya zaxirasi: §3.3 dagi 2-fiksatsiya histerezisi tufayli ogohlantirish aynan `L` masofada boshlanadi, undan keyin emas) |
 | 2 | Yon masofa | `cross ≤ 35 m` (shahar), `cross ≤ 45 m` agar `v > 80 km/soat` |
 | 3 | Kamera yo'nalishi | `C.heading == null` yoki `|angleDiff(C.heading, H)| ≤ 40°` |
 | 4 | Burchak | `d > 120 m` bo'lsa `|Δ| ≤ 20°`; `d ≤ 120 m` da 2-shart yetarli |
@@ -67,7 +80,7 @@ L = clamp(v · 25 s, 300 m, 1200 m)
 ### 3.3 Histerezis
 - **Boshlash:** shartlar **ketma-ket 2 fiksatsiyada** bajarilishi kerak.
 - **Saqlash:** boshlangan ogohlantirish 1–4 shartlarning kengaytirilgan varianti bilan tekshiriladi: `cross ≤ 55 m`, `|angleDiff| ≤ 60°`. Bajarilmasa ketma-ket **3 fiksatsiya** dan keyin bekor.
-- **Tugash:** `along < −30 m` (o'tib ketdi) → `PASSED`.
+- **Tugash:** `along < −30 m` va saqlash shartlari bajariladi (o'tib ketdi) → `PASSED`. Saqlash shartlari bajarilmasa (kamera burilishdan keyin yon tomonda qoldi), bu `PASSED` emas: odatdagidek 3 fiksatsiyadan keyin ovozsiz bekor (S4).
 - Bekor qilingan (yo'ldan burilgan) ogohlantirish uchun ovozli xabar yo'q, faqat kartochka yo'qoladi.
 - Bitta kamera bir safarda 10 daqiqa ichida qayta ogohlantirilmaydi (aylanma yo'l, U-burilishdan tashqari: yo'nalish 150°+ o'zgarsa reset).
 
@@ -108,6 +121,10 @@ IDLE ─► APPROACH ─► NEAR ─► (OVER) ─► PASSED ─► IDLE
 - `LaserEvent(sensor, prfHz, strength, ts)` → `AlertEngine` darhol `LASER` ogohlantirishini beradi, **hech qanday filtr kutmasdan** (eng yuqori ustuvorlik), 6 s davom etadi, har yangi impuls paketida uzayadi.
 - Ekran: butun yuqori chiziq `danger`, "Lazer" kartochkasi. Ovoz: maxsus uzluksiz ton (09-hujjat).
 - Hodisa joyi serverga `MOBILE_RADAR` sifatida avtomatik xabar qilinadi (`source='laser'`, og'irlik §6.2 02-hujjat).
+  - Shartlar: GPS aniqligi ≤ 30 m; oldingi avtomatik xabardan kamida 300 m yoki 5 daqiqa o'tgan; `TEST` hodisasi hech qachon yuborilmaydi; simulyatsiyada yuborilmaydi.
+- `NOISE` (doimiy lidar) ogohlantirish bermaydi va xabar qilinmaydi.
+- Modul ulanishi uzilsa `module_lost` bir safar har sayohatda aytiladi; qayta ulanganda `module_back`.
+- O'rganish rejimidagi `RAW` paketlar outbox orqali `/v1/telemetry/laser-raw` ga 50 tadan to'plab yuboriladi (sayohat oxirida qoldig'i ham); server faqat lab qurilmalardan qabul qiladi, 403 bo'lsa paket tashlab yuboriladi.
 
 ## 7. Xatolardan himoya — nazorat ro'yxati
 

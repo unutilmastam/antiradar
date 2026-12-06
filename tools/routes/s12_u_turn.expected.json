@@ -1,0 +1,35 @@
+{
+ "title": "S12 U-burilish va qaytish: qayta ogohlantirish",
+ "events": [
+  {
+   "event": "START",
+   "camera": 1,
+   "t": 28
+  },
+  {
+   "event": "NEAR",
+   "camera": 1,
+   "t": 41
+  },
+  {
+   "event": "PASSED",
+   "camera": 1,
+   "t": 57
+  },
+  {
+   "event": "START",
+   "camera": 1,
+   "t": 101
+  },
+  {
+   "event": "NEAR",
+   "camera": 1,
+   "t": 115
+  },
+  {
+   "event": "PASSED",
+   "camera": 1,
+   "t": 131
+  }
+ ]
+}

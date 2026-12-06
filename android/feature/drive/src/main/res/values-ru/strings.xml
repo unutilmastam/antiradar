@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drive_idle_title">Впереди камер нет</string>
+    <string name="drive_idle_count">В базе %1$s объектов</string>
+    <string name="drive_no_gps">Нет сигнала GPS. Выйдите на открытое место или проверьте антенну.</string>
+    <string name="drive_no_database">База не загружена</string>
+    <string name="drive_no_database_hint">База загрузится автоматически при подключении к интернету. GPS работает.</string>
+    <string name="drive_retry">Повторить</string>
+    <string name="drive_action_map">Карта</string>
+    <string name="drive_action_report">Сообщить</string>
+    <string name="drive_action_report_short">Сообщить</string>
+    <string name="drive_action_sound">Звук</string>
+    <string name="drive_action_unmute">Включить звук</string>
+    <string name="drive_action_mute">Выключить звук</string>
+    <string name="drive_action_settings">Настройки</string>
+    <string name="drive_group">Камер: %1$d</string>
+    <string name="drive_simulation">Симуляция</string>
+</resources>

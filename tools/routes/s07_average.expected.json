@@ -1,0 +1,69 @@
+{
+ "title": "S7 O'rtacha tezlik uchastkasi 5 km, chegara 70, o'rtacha 75",
+ "events": [
+  {
+   "event": "START",
+   "camera": 1,
+   "t": 9
+  },
+  {
+   "event": "OVER",
+   "camera": 1,
+   "t": 11
+  },
+  {
+   "event": "NEAR",
+   "camera": 1,
+   "t": 40
+  },
+  {
+   "event": "PASSED",
+   "camera": 1,
+   "t": 50
+  },
+  {
+   "event": "AVG_START",
+   "camera": 1,
+   "t": 50
+  },
+  {
+   "event": "AVG_OVER",
+   "camera": 1,
+   "t": 55
+  },
+  {
+   "event": "START",
+   "camera": 2,
+   "t": 264
+  },
+  {
+   "event": "OVER",
+   "camera": 2,
+   "t": 266
+  },
+  {
+   "event": "NEAR",
+   "camera": 2,
+   "t": 281
+  },
+  {
+   "event": "PASSED",
+   "camera": 2,
+   "t": 290
+  },
+  {
+   "event": "AVG_END",
+   "camera": 2,
+   "t": 290
+  }
+ ],
+ "average": [
+  {
+   "t": 150,
+   "averageKmh": 75.0,
+   "allowedKmh": 66.8,
+   "remainingM": 2917,
+   "tolerance": 1.5
+  }
+ ]
+}

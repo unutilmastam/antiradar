@@ -48,6 +48,7 @@ OGOH — asbob, o'yinchoq emas. Yaxshi avtomobil asbob paneli kabi: tinch, kontr
 | `sign.ring` | `#E0322B` | Tezlik chegarasi belgisi halqasi (yo'l belgisi standarti) |
 | `sign.face` | `#FFFFFF` | Belgi yuzasi |
 | `sign.text` | `#0A0C0F` | Belgi raqami |
+| `bg.scrim` | `#000000` 60% | Modal sheet ortidagi qoplama (blur yo'q) |
 
 ### 1.2 Yorug' mavzu (faqat telefon, kunduzi, ixtiyoriy)
 | Token | Hex |
@@ -59,14 +60,20 @@ OGOH — asbob, o'yinchoq emas. Yaxshi avtomobil asbob paneli kabi: tinch, kontr
 | `border.subtle` | `#E1E4E8` |
 | `border.strong` | `#C8CDD3` |
 | `text.primary` | `#0E1116` |
-| `text.secondary` | `#5B6470` |
+| `text.secondary` | `#59626E` |
 | `text.tertiary` | `#9AA2AC` |
+| `text.inverse` | `#FFFFFF` |
 | `fill.primary` | `#0E1116` |
 | `fill.pressed` | `#2A3038` |
-| `state.caution` | `#C77A00` |
+| `state.caution` | `#A86400` |
+| `state.caution.bg` | `#FDF1DC` |
 | `state.danger` | `#D92D20` |
-| `state.ok` | `#16A34A` |
+| `state.danger.bg` | `#FDE7E5` |
+| `state.ok` | `#15803D` |
 | `state.info` | `#2E6FD8` |
+| `bg.scrim` | `#0E1116` 40% |
+
+`sign.*` ikkala mavzuda bir xil. 1-bosqichda o'zgartirildi: `state.caution` `#C77A00` → `#A86400` va `state.ok` `#16A34A` → `#15803D`, chunki eski qiymatlar oq kartochkada 3.4:1 va 3.3:1 bo'lib, §1.3 dagi 4.5:1 talabiga yetmasdi (yangilari 4.7:1 va 5.0:1). `text.secondary` `#5B6470` → `#59626E` (oq fonda 5.997:1 edi, 6:1 talab; yangisi 6.18:1). Yetishmagan tokenlar (`text.inverse`, `*.bg`, `bg.scrim`) qo'shildi. Kontrast `:core:designsystem` unit testida tekshiriladi.
 
 ### 1.3 Kontrast talablari
 - `text.primary` / `bg.base`: ≥ 15:1. `text.secondary` / `bg.raised`: ≥ 6:1.
@@ -74,7 +81,7 @@ OGOH — asbob, o'yinchoq emas. Yaxshi avtomobil asbob paneli kabi: tinch, kontr
 - Rang **yagona** signal bo'lmaydi: har holat ikonka/matn bilan ham ifodalanadi (rangni ajratmaydigan haydovchilar uchun).
 
 ### 1.4 Tungi rejim (magnitola)
-Sozlama "Tunda xiralashtirish": 20:00–06:00 yoki yorug'lik sensori bo'yicha. `text.primary` → `#C5CAD0`, raqamlar ham. Holat ranglari o'zgarmaydi.
+Sozlama "Tunda xiralashtirish": 20:00–06:00 yoki yorug'lik sensori bo'yicha. `text.primary` → `#C5CAD0`, raqamlar ham. Holat ranglari o'zgarmaydi. Tungi rejimda §1.3 dagi 15:1 talabi qo'llanmaydi (ataylab xiralashtiriladi, `#C5CAD0` / `bg.base` = 11.9:1); minimal talab 7:1 (WCAG AAA).
 
 ## 2. Tipografiya
 
@@ -159,7 +166,7 @@ Haydovchi ishlatadigan har qanday boshqaruv (Drive ekrani, overlay, tasdiqlash p
 
 ## 6. Ikonkalar
 
-- **Bitta to'plam:** [Lucide](https://lucide.dev) (ISC litsenziya), SVG → VectorDrawable (`tools/icons/convert.sh`). Faqat kerakli ikonkalar import qilinadi. Material Icons **ishlatilmaydi** (aralashib ketmasligi uchun).
+- **Bitta to'plam:** [Lucide](https://lucide.dev) (ISC litsenziya), SVG → Compose `ImageVector` yo'l ma'lumotlari (`tools/icons/convert.sh` → `OgohIconData.kt`). VectorDrawable XML emas, chunki XML da chiziq qalinligi qotib qoladi, bizga esa telefon (1.75) va magnitola (2) uchun turli qalinlik kerak. Android resursi kerak bo'lgan joylar (bildirishnoma ikonkasi) alohida VectorDrawable bo'ladi. Faqat kerakli ikonkalar import qilinadi. Material Icons **ishlatilmaydi** (aralashib ketmasligi uchun).
 - **To'r:** 24 × 24 dp, xavfsiz maydon 2 dp, chiziq qalinligi **1.75 dp** (telefon) / **2 dp** (magnitola), uchlari va burchaklari yumaloq.
 - **O'lchamlar:** `icon.sm = 16`, `icon.md = 20`, `icon.lg = 24`, `icon.xl = 32` (kartochkadagi kamera turi), `icon.xxl = 48` (magnitola asosiy kartochka).
 - Faqat chiziqli (outline). To'ldirilgan variant — faqat tanlangan holat (masalan, ovoz o'chirilgan).

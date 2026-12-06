@@ -1,0 +1,26 @@
+{
+ "title": "S8 2 kamera 60 m oraliqda: bitta guruh",
+ "events": [
+  {
+   "event": "START",
+   "camera": 1,
+   "t": 37,
+   "group": 2
+  },
+  {
+   "event": "NEAR",
+   "camera": 1,
+   "t": 54
+  },
+  {
+   "event": "PASSED",
+   "camera": 1,
+   "t": 64
+  },
+  {
+   "event": "PASSED",
+   "camera": 2,
+   "t": 67
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_back">Назад</string>
+    <string name="map_center">Центрировать</string>
+    <string name="map_zoom_in">Приблизить</string>
+    <string name="map_zoom_out">Отдалить</string>
+    <string name="map_attribution">© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors</string>
+    <string name="map_confidence_high">Надёжность: высокая</string>
+    <string name="map_confidence_medium">Надёжность: средняя</string>
+    <string name="map_confidence_low">Надёжность: низкая</string>
+    <string name="map_source_osm">Источник: OpenStreetMap</string>
+    <string name="map_source_drivers">Источник: водители</string>
+    <string name="map_stale">Давно не подтверждалась</string>
+    <string name="map_verify_yes">Есть</string>
+    <string name="map_verify_no">Нет</string>
+    <string name="map_close">Закрыть</string>
+</resources>

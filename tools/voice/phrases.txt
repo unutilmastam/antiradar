@@ -1,0 +1,50 @@
+ahead|Oldinda
+cam_speed|Tezlik kamerasi
+cam_average_start|O'rtacha tezlik uchastkasi boshlanadi
+cam_average_end|Uchastka tugadi
+cam_redlight|Svetofor kamerasi
+cam_lane|Yo'lak kamerasi
+cam_stopline|To'xtash chizig'i kamerasi
+radar_mobile|Ko'chma radar
+police_post|Yo'l patrul posti
+two_cameras|Ikki kamera
+limit|Cheklov
+laser|Lazer. Tezlikni kamaytiring
+gps_lost|GPS signali yo'qoldi
+gps_back|GPS tiklandi
+module_lost|Lazer modul uzildi
+over_avg|O'rtacha tezlik oshib ketdi
+n_10|O'n
+n_20|Yigirma
+n_30|O'ttiz
+n_40|Qirq
+n_50|Ellik
+n_60|Oltmish
+n_70|Yetmish
+n_80|Sakson
+n_90|To'qson
+n_100|Yuz
+n_110|Yuz o'n
+n_120|Yuz yigirma
+n_130|Yuz o'ttiz
+n_140|Yuz qirq
+n_150|Yuz ellik
+n_100m|Yuz metr
+n_200m|Ikki yuz metr
+n_300m|Uch yuz metr
+n_400m|To'rt yuz metr
+n_500m|Besh yuz metr
+n_600m|Olti yuz metr
+n_700m|Yetti yuz metr
+n_800m|Sakkiz yuz metr
+n_900m|To'qqiz yuz metr
+n_1km|Bir kilometr
+cam_dummy|Soxta kamera
+three_cameras|Uch kamera
+n_1_5km|Bir yarim kilometr
+slow_down|Tezlikni kamaytiring
+module_back|Lazer modul ulandi
+report_sent|Xabar yuborildi
+thanks|Rahmat
+verify_ask|Kamera joyidami?
+sound_on|Ovoz yoqildi

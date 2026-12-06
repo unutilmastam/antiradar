@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Units -->
+    <string name="ds_unit_kmh">km/soat</string>
+    <string name="ds_unit_m">m</string>
+    <string name="ds_unit_km">km</string>
+
+    <!-- Object types (06 §6.1, 09 §2) -->
+    <string name="ds_type_speed_fixed">Tezlik kamerasi</string>
+    <string name="ds_type_avg_start">O\'rtacha tezlik uchastkasi</string>
+    <string name="ds_type_avg_end">Uchastka oxiri</string>
+    <string name="ds_type_red_light">Svetofor kamerasi</string>
+    <string name="ds_type_lane">Yo\'lak kamerasi</string>
+    <string name="ds_type_stop_line">To\'xtash chizig\'i kamerasi</string>
+    <string name="ds_type_police_post">YPX posti</string>
+    <string name="ds_type_dummy">Soxta kamera</string>
+    <string name="ds_type_mobile_radar">Ko\'chma radar</string>
+    <string name="ds_laser">Lazer</string>
+
+    <!-- Speed limit sign -->
+    <string name="ds_limit_cd">Cheklov %1$d km/soat</string>
+    <string name="ds_limit_unknown_cd">Cheklov noma\'lum</string>
+
+    <!-- Status strip -->
+    <string name="ds_status_gps">GPS</string>
+    <string name="ds_status_gps_count">GPS %1$d</string>
+    <string name="ds_status_module">Modul</string>
+    <string name="ds_status_muted_cd">Ovoz o\'chirilgan</string>
+
+    <!-- Laser card (07 §3) -->
+    <string name="ds_laser_front">Old</string>
+    <string name="ds_laser_rear">Orqa</string>
+    <string name="ds_laser_slow_down">Tezlikni kamaytiring</string>
+
+    <!-- Average speed panel (07 §2) -->
+    <string name="ds_avg_average">O\'rtacha</string>
+    <string name="ds_avg_remaining">Qoldi</string>
+    <string name="ds_avg_allowed">Ruxsat</string>
+
+    <!-- Verify prompt (07 §6) -->
+    <string name="ds_verify_question">Bu yerda kamera bormidi?</string>
+    <string name="ds_yes">Ha</string>
+    <string name="ds_no">Yo\'q</string>
+    <string name="ds_overlay_average">O\'rt.</string>
+    <string name="ds_overlay_allowed">Ruxsat %1$s</string>
+</resources>

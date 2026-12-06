@@ -1,0 +1,66 @@
+name: firmware
+
+on:
+  push:
+    paths:
+      - "firmware/**"
+      - ".github/workflows/firmware.yml"
+  pull_request:
+    paths:
+      - "firmware/**"
+      - ".github/workflows/firmware.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: firmware/laser-module
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio
+          key: pio-${{ hashFiles('firmware/laser-module/platformio.ini') }}
+
+      - name: Install PlatformIO
+        run: pip install --upgrade platformio
+
+      - name: Host tests (classifier bench simulation, protocol, OTA)
+        run: pio test -e native
+
+      - name: Build
+        run: pio run -e esp32c3
+
+      - name: Size
+        run: pio run -e esp32c3 -t size | tail -5
+
+      - name: Collect binaries
+        run: |
+          mkdir -p "$RUNNER_TEMP/fw"
+          cp .pio/build/esp32c3/firmware.bin "$RUNNER_TEMP/fw/ogoh-laser.bin"
+          cp .pio/build/esp32c3/bootloader.bin "$RUNNER_TEMP/fw/bootloader.bin"
+          cp .pio/build/esp32c3/partitions.bin "$RUNNER_TEMP/fw/partitions.bin"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ogoh-laser-fw
+          path: ${{ runner.temp }}/fw/*.bin
+          if-no-files-found: error
+          retention-days: 30

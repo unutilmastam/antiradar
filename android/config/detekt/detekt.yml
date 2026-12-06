@@ -1,0 +1,42 @@
+# Built on top of detekt's default config (buildUponDefaultConfig = true).
+
+config:
+  validation: true
+  # The `ogoh` rule set comes from :tools:detekt-rules, which cannot load itself as a plugin.
+  excludes: 'ogoh.*'
+# `!!` is banned outside tests: potential-bugs > UnsafeCallOnNullableType (active by default).
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+
+complexity:
+  LongParameterList:
+    functionThreshold: 8
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+
+style:
+  UnusedPrivateMember:
+    ignoreAnnotated: ['Preview']
+  MagicNumber:
+    # Enum entries carry protocol codes (BLE commands, OTA ops).
+    ignoreEnums: true
+    # Token tables in the design system are numbers by nature.
+    excludes: ['**/test/**', '**/*.kts', '**/core/designsystem/**']
+
+potential-bugs:
+  UnsafeCallOnNullableType:
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**']
+
+# Project rules (:tools:detekt-rules). Tokens may only be literal inside the design system.
+ogoh:
+  active: true
+  DesignTokensOnly:
+    active: true
+    excludes: ['**/core/designsystem/**', '**/tools/detekt-rules/**']

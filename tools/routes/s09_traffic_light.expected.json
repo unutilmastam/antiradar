@@ -1,0 +1,30 @@
+{
+ "title": "S9 Svetofor oldida 3 daqiqa: yangi ogohlantirish yo'q, mavjudi muzlatilgan",
+ "events": [
+  {
+   "event": "START",
+   "camera": 1,
+   "t": 19
+  },
+  {
+   "event": "NEAR",
+   "camera": 1,
+   "t": 218
+  },
+  {
+   "event": "PASSED",
+   "camera": 1,
+   "t": 231
+  }
+ ],
+ "present": [
+  {
+   "camera": 1,
+   "t": 42
+  },
+  {
+   "camera": 1,
+   "t": 207
+  }
+ ]
+}

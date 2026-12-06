@@ -2,9 +2,14 @@
 
 Claude Code'ga buyruq: **"docs/10-roadmap.md dagi N-bosqichni bajar"**. Har bosqich alohida branch (`phase/N-nomi`) → PR → CI yashil → `main` ga merge.
 
+**Hosting qarori (2026-12-05, egasi):** hamma bosqichlar avval GitHub'da yoziladi va GitHub Actions'da yig'iladi/sinovdan o'tadi. Hostmaster'ga ko'chirish ilova to'liq tayyor bo'lgach, 11-bosqichda bir martada qilinadi. Shu sababli bosqichlardagi server bilan bog'liq qabul mezonlari (domendagi endpointlar, cPanel cron) GitHub Actions'dagi MySQL service konteyneri va lokal `php -S` serveri ustida tekshiriladi; haqiqiy domendagi tekshiruv 11-bosqichga o'tkaziladi.
+
 Har bosqichda: "O'qish" — boshlashdan oldin o'qiladigan hujjatlar; "Natija" — nima qilinadi; "Qabul" — tugadi deyish mezonlari.
 
 ---
+
+## Bajarilish tartibi
+Bosqich raqamlari o'zgarmaydi, lekin **10 (Xarita) 4-bosqichdan keyin** bajariladi: haydash ekrani bilan birga ilova boshidanoq to'liq antiradar ko'rinishida bo'lishi uchun (egasining talabi). Tartib: 0 → 1 → 2 → 3 → 4 → 10 → 5 → 6 → 7 → 8 → 9 → 11. 10-bosqichda admin panel xaritasi yo'q (u 8-bosqichda).
 
 ## Bosqich 0 — Poydevor
 **O'qish:** CLAUDE.md, 01.
@@ -16,11 +21,11 @@ Har bosqichda: "O'qish" — boshlashdan oldin o'qiladigan hujjatlar; "Natija" �
   - `android.yml`: lint + unit test + `assembleRelease` (imzolash `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` sirlari bilan; sirlar bo'lmasa debug APK) → artifact `ogoh-apk`.
   - `backend.yml`: PHP 8.2, composer, PHPUnit, PHPStan level 6.
   - `firmware.yml`: `pio run` → artifact `.bin`.
-- Imzolash kaliti: Claude Code keystore'ni o'z muhitida (`keytool`) yaratadi va `gh secret set` bilan to'g'ridan-to'g'ri repo sirlariga qo'yadi. Keystore **hech qachon** commit yoki Actions artifact bo'lmaydi (repo ochiq). Zaxira nusxa (base64) egasiga beriladi — u xavfsiz joyda saqlaydi; yo'qolsa ilovani yangilab bo'lmaydi.
+- Imzolash kaliti: Claude Code keystore'ni o'z muhitida (`keytool`) yaratadi. Claude Code muhitidan repo sirlarini yozish (Actions secrets API) proxy tomonidan taqiqlangan, shuning uchun 4 ta qiymat egasiga beriladi va u ularni GitHub veb-sahifasida (Settings → Secrets and variables → Actions) telefondan qo'yadi — qadamlar `docs/SETUP.md` da. Keystore **hech qachon** commit yoki Actions artifact bo'lmaydi (repo ochiq). Zaxira nusxa (base64) egasiga beriladi — u xavfsiz joyda saqlaydi; yo'qolsa ilovani yangilab bo'lmaydi.
 - `docs/SETUP.md`: sirlar ro'yxati, hostingga birinchi deploy, cPanel cron qo'shish — telefondan bajariladigan qadamlar bilan.
 - Xarita tayl manbasini tanlash (OpenFreeMap / MapTiler) va qarorni 01-hujjatga yozish.
 
-**Qabul:** 3 ta workflow yashil; APK telefonga o'rnatiladi va bo'sh ekran ochiladi; `https://<domen>/v1/health` → `{"ok":true}`.
+**Qabul:** 3 ta workflow yashil; APK telefonga o'rnatiladi va bo'sh ekran ochiladi; CI ichida `GET /v1/health` → `{"ok":true}` (domendagi tekshiruv — 11-bosqichda).
 
 ## Bosqich 1 — Dizayn tizimi
 **O'qish:** 06, 07.
@@ -57,6 +62,11 @@ Har bosqichda: "O'qish" — boshlashdan oldin o'qiladigan hujjatlar; "Natija" �
 **Natija:** `:engine:brake` (BrakeDetector + o'tish hisoblari), telemetriya endpointlari, `cluster` cron, admin uchun nomzodlar qatlami (oddiy JSON hozircha).
 **Qabul:** BrakeDetector unit testlari (svetofor, burilish, tirbandlik rad etiladi; kamera oldidagi sekinlashish qabul qilinadi); sintetik ma'lumot generatori (`backend/tools/synth-brakes.php`) bilan klaster kutilgan nomzodni topadi va soxta nomzod bermaydi.
 
+## Bosqich 7b — Mamlakat bazalari
+**O'qish:** 02 §3, 04 §3.2a, 05, 07 §8.
+**Natija:** Har kameraning `country` maydoni, OSM importi hududlar bo'yicha (UZ, RU subyekt guruhlari, KZ, KG, TJ), mamlakat snapshot/delta, `GET /v1/regions`; ilovada "Kamera bazalari" ekrani: yuklash, yangilash, o'chirish.
+**Qabul:** Ilova bir nechta paketni saqlaydi va internetsiz hammasidan ogohlantiradi; paket o'chirilsa faqat uning kameralari o'chadi; eski (v2) ilova bazasi UZ paketi sifatida saqlanib qoladi; CI'da Overpass'dan UZ importi o'tadi.
+
 ## Bosqich 8 — Admin panel
 **O'qish:** 04 §5, 06.
 **Natija:** Login + TOTP, xarita, obyekt tafsilotlari, amallar, navbat, qurilmalar, statistika, audit log.
@@ -74,7 +84,7 @@ Har bosqichda: "O'qish" — boshlashdan oldin o'qiladigan hujjatlar; "Natija" �
 
 ## Bosqich 11 — Mustahkamlash va chiqarish
 **O'qish:** 11.
-**Natija:** Ilova o'zini yangilashi (`/v1/app/latest`), ACRA crash hisobotlari, batareya profillash, magnitola moslik ro'yxati, Play Store listing matnlari (uz/ru), maxfiylik siyosati sahifasi.
+**Natija:** Hostmaster'ga birinchi deploy (`docs/SETUP.md` §3–4, cron), domendagi barcha endpointlarni tekshirish, ilova o'zini yangilashi (`/v1/app/latest`), ACRA crash hisobotlari, batareya profillash, magnitola moslik ro'yxati, Play Store listing matnlari (uz/ru), maxfiylik siyosati sahifasi.
 **Qabul:** 11-hujjat §4 metrikalari bajarilgan; 3 xil magnitolada 1 haftalik real sinov hisoboti `docs/field-tests/` da.
 
 ---

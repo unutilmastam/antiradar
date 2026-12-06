@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_title">Что вы видели?</string>
+    <string name="report_other_title">Какая камера?</string>
+    <string name="report_fixed">Стационарная камера</string>
+    <string name="report_other">Другая камера</string>
+    <string name="report_sent">Отправлено</string>
+    <string name="report_undo">Отменить</string>
+</resources>

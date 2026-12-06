@@ -52,6 +52,6 @@ antiradar/
 ## Kompyutersiz ishlash
 
 Loyiha egasining kompyuteri yo'q. Shuning uchun:
-- APK **GitHub Actions** da yig'iladi: Actions → oxirgi ish → Artifacts → `ogoh-release.apk`.
+- APK **GitHub Actions** da yig'iladi: Actions → android → oxirgi ish → Artifacts → `ogoh-apk` (ichida `ogoh-release.apk`). Sozlash: [`docs/SETUP.md`](docs/SETUP.md).
 - Firmware ham Actions da yig'iladi (`.bin`), modulga telefon orqali BLE OTA bilan yoziladi (Bosqich 9).
 - Backend hostingga SSH ilovasi orqali `git pull` + `php bin/migrate.php` bilan chiqariladi.

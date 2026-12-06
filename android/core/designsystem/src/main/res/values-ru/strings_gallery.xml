@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gallery_title">Галерея компонентов</string>
+    <string name="gallery_theme">Тема</string>
+    <string name="gallery_theme_dark">Тёмная</string>
+    <string name="gallery_theme_light">Светлая</string>
+    <string name="gallery_device">Устройство</string>
+    <string name="gallery_device_phone">Телефон</string>
+    <string name="gallery_device_head_unit">Магнитола</string>
+    <string name="gallery_night_dim">Затемнение ночью</string>
+
+    <string name="gallery_section_tokens">Токены</string>
+    <string name="gallery_section_buttons">Кнопки</string>
+    <string name="gallery_section_selection">Элементы выбора</string>
+    <string name="gallery_section_list">Список</string>
+    <string name="gallery_section_surfaces">Карточка и тост</string>
+    <string name="gallery_section_status">Состояние</string>
+    <string name="gallery_section_readouts">Знак и цифры</string>
+    <string name="gallery_section_icons">Иконки</string>
+    <string name="gallery_section_alerts">Предупреждения</string>
+    <string name="gallery_section_average">Средняя скорость</string>
+    <string name="gallery_section_verify">Панель подтверждения</string>
+    <string name="gallery_section_sheet">Шторка</string>
+
+    <string name="gallery_sample_report">Сообщить</string>
+    <string name="gallery_sample_retry">Повторить</string>
+    <string name="gallery_sample_later">Позже</string>
+    <string name="gallery_sample_forget">Забыть модуль</string>
+    <string name="gallery_sample_map">Карта</string>
+    <string name="gallery_sample_sound">Звук</string>
+    <string name="gallery_sample_settings">Настройки</string>
+    <string name="gallery_sample_disabled">Неактивна</string>
+    <string name="gallery_sample_close">Закрыть</string>
+
+    <string name="gallery_sample_section_alerts">Предупреждения</string>
+    <string name="gallery_sample_tolerance">Допустимое превышение</string>
+    <string name="gallery_sample_voice_mode">Режим звука</string>
+    <string name="gallery_sample_voice_mode_voice">Голос</string>
+    <string name="gallery_sample_voice_mode_beep">Только сигнал</string>
+    <string name="gallery_sample_volume">Громкость</string>
+    <string name="gallery_sample_autostart">Автозапуск</string>
+    <string name="gallery_sample_autostart_hint">Приложение запускается при включении магнитолы</string>
+    <string name="gallery_sample_update_db">Обновить базу</string>
+    <string name="gallery_sample_db_version">v18342</string>
+    <string name="gallery_sample_module">Лазерный модуль</string>
+    <string name="gallery_sample_connected">Подключён</string>
+    <string name="gallery_sample_card_title">База не загружена</string>
+    <string name="gallery_sample_card_body">GPS и лазерный модуль всё равно работают.</string>
+    <string name="gallery_sample_sent">Отправлено</string>
+    <string name="gallery_sample_undo">Отменить</string>
+    <string name="gallery_sample_overlay_hidden">Оверлей скрыт</string>
+    <string name="gallery_sample_sync">Сегодня 09:14</string>
+    <string name="gallery_sample_tag_unconfirmed">Не подтверждено</string>
+    <string name="gallery_sample_tag_reports">2 водителя сообщили · 14 мин</string>
+    <string name="gallery_sample_sheet_title">Что вы видели?</string>
+    <string name="gallery_section_map">Знаки карты</string>
+    <string name="gallery_section_overlay">Оверлей</string>
+</resources>

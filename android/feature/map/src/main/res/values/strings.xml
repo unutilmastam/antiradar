@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_back">Orqaga</string>
+    <string name="map_center">Markazlash</string>
+    <string name="map_zoom_in">Yaqinlashtirish</string>
+    <string name="map_zoom_out">Uzoqlashtirish</string>
+    <string name="map_attribution">© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors</string>
+    <string name="map_confidence_high">Ishonch: yuqori</string>
+    <string name="map_confidence_medium">Ishonch: o\'rta</string>
+    <string name="map_confidence_low">Ishonch: past</string>
+    <string name="map_source_osm">Manba: OpenStreetMap</string>
+    <string name="map_source_drivers">Manba: haydovchilar</string>
+    <string name="map_stale">Uzoq vaqt tasdiqlanmagan</string>
+    <string name="map_verify_yes">Bor</string>
+    <string name="map_verify_no">Yo\'q</string>
+    <string name="map_close">Yopish</string>
+</resources>

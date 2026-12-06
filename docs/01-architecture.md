@@ -63,12 +63,14 @@
 :feature:settings         — Sozlamalar
 :feature:module           — Laser modulni ulash va holati
 :feature:onboarding       — Ruxsatlar oqimi
+:tools:detekt-rules       — sof Kotlin: loyiha detekt qoidalari (dizayn tokenlari), faqat CI tekshiruvi uchun
 ```
 
 ### 2.3 Bog'liqlik qoidalari
 - `:feature:*` → `:core:*`, `:data:*`. Feature'lar bir-biriga bog'lanmaydi.
 - `:service:drive` → `:engine:*`, `:data:*`, `:core:location`, `:core:audio`, `:hw:laser`.
 - `:engine:*` → faqat `:core:model`. Android API ishlatilmaydi → JVM unit testlar tez ishlaydi.
+- `:data:cameras` → `:engine:alert`: sync'dan keyin `CameraIndex` ni u quradi va almashtiradi (§2.5 p.6).
 - `:app` hamma narsani yig'adi.
 
 ### 2.4 Ruxsat etilgan kutubxonalar
@@ -78,20 +80,41 @@
 | UI | Compose BOM, Navigation Compose |
 | DB | Room (KSP) |
 | Sozlamalar | DataStore |
-| Tarmoq | OkHttp 4, Retrofit 2, kotlinx.serialization |
+| Tarmoq | OkHttp 4, Retrofit 2, kotlinx.serialization (ixcham massivli javoblar uchun Retrofit shart emas — `OkHttp` + `JsonArray`) |
 | Fon ishlari | WorkManager |
 | Xarita | MapLibre Native Android |
-| BLE | Nordic Android-BLE-Library |
+| BLE | Nordic Android-BLE-Library (ruxsat etilgan; 9-bosqichda kerak bo'lmadi: `:hw:laser` Android'ning o'z `BluetoothGatt` API si ustida ketma-ket operatsiyalar navbati bilan yozildi — protokol kichik, qo'shimcha kutubxona yo'q) |
+| Firmware BLE (ESP32-C3) | NimBLE-Arduino 1.4.x (h2zero, Apache-2.0) — Bluedroid'dan kichik, ikki OTA bo'limiga sig'adi (08 §4). Testlar: PlatformIO `native` + Unity |
+| Asinxronlik | Kotlin Coroutines (`Flow`, `StateFlow`) |
 | Log | Timber |
 | Crash | ACRA (o'z serverimizga yuboradi; Firebase yo'q, magnitolalarda GMS bo'lmasligi mumkin) |
-| Test | JUnit5, Turbine, MockK, Robolectric (faqat kerak joyda) |
+| Test | JUnit5, Turbine, MockK, Robolectric (faqat kerak joyda; JUnit4 runner bilan ishlagani uchun `junit-vintage-engine` orqali) |
+| Skrinshot testlari | Roborazzi (Robolectric ustida, emulator kerak emas — 10-hujjat, 1-bosqich) |
+| Statik tahlil | ktlint, detekt + `detekt-api` (o'z qoidalarimiz uchun `:tools:detekt-rules`) |
+
+### 2.4.1 Xarita tayl manbasi (0-bosqichda tanlandi)
+**Tanlov: OpenFreeMap** (`https://tiles.openfreemap.org`, OpenMapTiles sxemasidagi vektor tayllar).
+
+| Mezon | OpenFreeMap | MapTiler (bepul tarif) |
+|---|---|---|
+| API kalit | Kerak emas | Kerak — ochiq repo va APK ichidan kalit oson olinadi |
+| Limit | So'rov limiti yo'q (ochiq, xayriya hisobidan) | 100 000 so'rov/oy, oshsa xizmat to'xtaydi |
+| Tijorat foydalanish | Ruxsat | Bepul tarifda cheklangan, pullik tarif kerak |
+| Ma'lumot | OSM (ODbL), O'zbekiston to'liq | OSM + o'z qatlamlari |
+| MapLibre bilan | To'liq mos | To'liq mos |
+
+Sabablar: kalit sir sifatida saqlab bo'lmaydi (APK ochiq), foydalanuvchilar soni oshganda limitga urilmaslik, nol xarajat.
+Xavf: OpenFreeMap kafolatsiz (SLA yo'q). Shuning uchun:
+- Uslub JSON ichidagi tayl URL ilovaga qattiq yozilmaydi — `GET /v1/config` da `map_tiles_url` maydoni bilan almashtiriladi (3-bosqichda qo'shiladi). Kerak bo'lsa MapTiler'ga yoki o'z tayl serverimizga kod o'zgarmasdan o'tiladi.
+- Xarita ilovaning ikkinchi darajali ekrani: tayllar ochilmasa ham ogohlantirish ishlayveradi (baza Room'da).
+- Atributsiya: "© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors".
 
 ### 2.5 Ishlash oqimi (runtime)
-1. `DriveService` (foreground, `foregroundServiceType="location|connectedDevice"`) ilova ochilganda yoki magnitola yonganda (`BOOT_COMPLETED`, `ACTION_MY_PACKAGE_REPLACED`) ishga tushadi.
+1. `DriveService` (foreground, `foregroundServiceType="location|connectedDevice"`; 2-bosqichda faqat `location` — Android 14+ da `connectedDevice` turi Bluetooth ruxsatlarisiz ishga tushmaydi, shuning uchun u BLE bilan birga 9-bosqichda qo'shiladi) ilova ochilganda yoki magnitola yonganda (`BOOT_COMPLETED`, `ACTION_MY_PACKAGE_REPLACED`) ishga tushadi.
 2. `LocationEngine` 1 Hz GPS fiksatsiyalarini filtrlaydi → `Flow<Fix>`.
 3. `AlertEngine` har fiksatsiyada `CameraIndex` dan nomzodlarni oladi → `StateFlow<DriveState>`.
 4. `DriveState` UI, Overlay va VoiceOutput tomonidan kuzatiladi. **Yagona haqiqat manbai** — `DriveState`.
-5. `BrakeDetector` parallel ravishda tormozlash voqealarini topadi → `TelemetryQueue` (Room) → WorkManager har 15 daqiqada (Wi-Fi/mobil, zaryadga qaramay) yuboradi.
+5. `BrakeDetector` parallel ravishda tormozlash voqealarini topadi → `outbox` (Room, `kind = brake | passes`) → WorkManager yuboradi: safar oxirida va har qanday xabar/ovoz bilan birga, voqealar bitta to'plamga (≤ 200) birlashtiriladi. Soatiga 10 so'rov chegarasi (04 §2.4) shu tufayli oshmaydi.
 6. `CameraRepository` ilova ochilganda va har 6 soatda delta sync qiladi; harakat paytida har 60 soniyada atrofdagi jonli voqealarni (`live`) yangilaydi.
 7. `LaserClient` modul ulangan bo'lsa, BLE voqealarini `AlertEngine` ga `ExternalSignal` sifatida beradi.
 
@@ -110,8 +133,9 @@
 | Freymvork | Slim 4 + PHP-DI |
 | DB | MySQL 8 / MariaDB 10.6+ (hostingdagi) |
 | Fon ishlari | cPanel cron (eng kichik interval 1 daqiqa) |
-| Domen | `api.ogoh.uz` yoki `ogoh.itcode.uz` (subdomen) |
-| Admin | `/admin` — server-rendered (Twig) + Leaflet xarita |
+| Domen | `ogoh.itcode.uz` (subdomen, 11-bosqichda tanlandi) |
+| Deploy | GitHub Actions → FTPS (`lftp mirror`): `composer install --no-dev` CI'da, serverda composer/Terminal kerak emas; migratsiyalarni keyingi cron daqiqasi bajaradi (`storage/deploy/migrate.flag`) |
+| Admin | `/admin` — server-rendered (oddiy PHP shablonlar `templates/admin/`, har chiqish `e()` bilan ekranlanadi; Twig olinmadi — bitta kutubxona kam, shablonlar oddiy) + Leaflet 1.9.4 (BSD-2, `public/assets/admin/` ga joylangan, CDN'siz) |
 | Kesh | Fayl kesh: tayyor snapshot `.json.gz` fayllar `storage/snapshots/` da |
 
 Batafsil: [04-backend-api.md](04-backend-api.md), [05-database.md](05-database.md).

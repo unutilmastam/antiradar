@@ -1,0 +1,10 @@
+/vendor/
+/.env
+/storage/locks/*
+/storage/logs/*
+/storage/snapshots/*
+/storage/crash/*
+!/storage/**/.gitkeep
+/.phpunit.cache/
+/.phpunit.result.cache
+/storage/passive/*

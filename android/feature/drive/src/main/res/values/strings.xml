@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drive_idle_title">Oldinda kamera yo\'q</string>
+    <string name="drive_idle_count">Bazada %1$s obyekt</string>
+    <string name="drive_no_gps">GPS signali yo\'q. Ochiq joyga chiqing yoki antennani tekshiring.</string>
+    <string name="drive_no_database">Baza yuklanmagan</string>
+    <string name="drive_no_database_hint">Internetga ulanganda baza avtomatik yuklanadi. GPS ishlayapti.</string>
+    <string name="drive_retry">Qayta urinish</string>
+    <string name="drive_action_map">Xarita</string>
+    <string name="drive_action_report">Xabar berish</string>
+    <string name="drive_action_report_short">Xabar</string>
+    <string name="drive_action_sound">Ovoz</string>
+    <string name="drive_action_unmute">Ovozni yoqish</string>
+    <string name="drive_action_mute">Ovozni o\'chirish</string>
+    <string name="drive_action_settings">Sozlama</string>
+    <string name="drive_group">%1$d ta kamera</string>
+    <string name="drive_simulation">Simulyatsiya</string>
+</resources>

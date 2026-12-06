@@ -1,0 +1,143 @@
+{
+ "version": 0.6,
+ "elements": [
+  {
+   "type": "node",
+   "id": 101,
+   "lat": 41.311081,
+   "lon": 69.240562,
+   "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "60",
+    "direction": "90"
+   }
+  },
+  {
+   "type": "node",
+   "id": 102,
+   "lat": 41.32,
+   "lon": 69.25,
+   "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "RU:urban",
+    "direction": "NE"
+   }
+  },
+  {
+   "type": "node",
+   "id": 201,
+   "lat": 41.33,
+   "lon": 69.26
+  },
+  {
+   "type": "node",
+   "id": 202,
+   "lat": 41.33,
+   "lon": 69.262,
+   "tags": {
+    "highway": "speed_camera"
+   }
+  },
+  {
+   "type": "node",
+   "id": 301,
+   "lat": 40.5,
+   "lon": 68.7
+  },
+  {
+   "type": "node",
+   "id": 302,
+   "lat": 40.54,
+   "lon": 68.7
+  },
+  {
+   "type": "node",
+   "id": 401,
+   "lat": 41.34,
+   "lon": 69.27
+  },
+  {
+   "type": "node",
+   "id": 402,
+   "lat": 41.341,
+   "lon": 69.27
+  },
+  {
+   "type": "relation",
+   "id": 9001,
+   "members": [
+    {
+     "type": "node",
+     "ref": 201,
+     "role": "from"
+    },
+    {
+     "type": "node",
+     "ref": 202,
+     "role": "device"
+    }
+   ],
+   "tags": {
+    "type": "enforcement",
+    "enforcement": "maxspeed",
+    "maxspeed": "70"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 9002,
+   "members": [
+    {
+     "type": "node",
+     "ref": 301,
+     "role": "from"
+    },
+    {
+     "type": "node",
+     "ref": 302,
+     "role": "to"
+    }
+   ],
+   "tags": {
+    "type": "enforcement",
+    "enforcement": "average_speed",
+    "maxspeed": "100"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 9003,
+   "members": [
+    {
+     "type": "node",
+     "ref": 401,
+     "role": "from"
+    },
+    {
+     "type": "node",
+     "ref": 402,
+     "role": "device"
+    }
+   ],
+   "tags": {
+    "type": "enforcement",
+    "enforcement": "traffic_signals"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 9004,
+   "members": [
+    {
+     "type": "node",
+     "ref": 999,
+     "role": "device"
+    }
+   ],
+   "tags": {
+    "type": "enforcement",
+    "enforcement": "maxspeed"
+   }
+  }
+ ]
+}

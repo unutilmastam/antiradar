@@ -142,12 +142,14 @@ AlertCard o'rnida chiqadi:
 - Ekranning pastki qismida, ActionBar ustida, to'liq kenglik, balandlik 104 (M) / 96 (T), `bg.overlay`, yuqori chegara 1 dp `border.strong`.
 - Chapda: kamera turi ikonka 32 + `body.strong` "Bu yerda kamera bormidi?" + `caption` tur nomi.
 - O'ngda 2 tugma 72 dp balandlik, 160 dp kenglik: `Secondary` "Yo'q", `Primary` "Ha". Oraliq 16.
+- T: 411 dp kenglikda matn yonida 2 × 160 dp tugma sig'maydi, shuning uchun tugmalar matn ostida, teng kenglikda (balandlik ≥ 96).
 - Yuqori chetda 8 s teskari hisob chizig'i 2 dp. Javobsiz — yopiladi, hech narsa yuborilmaydi.
 - Overlay rejimida: overlay 320×120 ga kengayadi, xuddi shu 2 tugma (56 dp).
 
 ## 7. Xarita
-- MapLibre, vektor tayllar (OpenFreeMap yoki MapTiler — shartlarini tekshirib, 0-bosqichda tanlanadi). Style JSON `assets/map/ogoh-dark.json`, `ogoh-light.json`.
-- Xarita uslubi: monoxrom. Qorong'i: suv `#0E141B`, yer `#0A0C0F`, yo'llar `#252A31` (magistral `#323843`), yozuvlar `#6B7480`. POI, binolar 3D, relyef **o'chirilgan**.
+- MapLibre, vektor tayllar (OpenFreeMap — tanlov sababi 01-hujjat §2.4.1). Style JSON `assets/map/ogoh-dark.json`, `ogoh-light.json`.
+- Xarita uslubi: monoxrom, OGOH brendi. Qorong'i: suv `#0E141B`, yer `#0A0C0F`, yo'llar `#252A31` (magistral `#323843`), yozuvlar `#6B7480`. POI va relyef **o'chirilgan**.
+- **3D:** binolar hajmli (`fill-extrusion`, 15-zoomdan), "Kuzatish" rejimida kamera mashina orqasidan 50° qiyalikda, xarita harakat yo'nalishiga buriladi. Sozlama "3D xarita": `Avto / Yoqilgan / O'chirilgan`. `Avto` — telefon va 64-bit magnitolada yoqilgan, 32-bit (armeabi-v7a) yoki `isLowRamDevice` magnitolada o'chirilgan (Cortex-A7 da 3D binolar 30 fps ni ushlab turmaydi). 3D o'chganda qiyalik ham 0°.
 - Markerlar: 28 dp doira `bg.raised` + 1 dp `border.strong` + ichida tur ikonkasi 16. Kamera yo'nalishi: markerdan chiquvchi 40° sektor, radius 36 dp, `text.secondary` 35% shaffoflik. STALE: chegara punktir. Jonli: ikonka `state.info`.
 - 13-zoomdan pastda markerlar klasterlanadi (doira + son, `caption`).
 - Foydalanuvchi: 24 dp strelka `fill.primary`, 1.5 dp `bg.base` konturi.
@@ -161,10 +163,11 @@ Bitta ro'yxat, bo'limlar `overline` sarlavha bilan, qator 56 (T) / 72 (M). M da 
 | Bo'lim | Elementlar |
 |---|---|
 | Ogohlantirish | Ruxsat etilgan oshish: segment `0 / +5 / +10`; Turlar: har tur uchun switch; Ovoz rejimi: segment `Ovozli / Faqat signal`; O'tgandan keyin ton: switch |
-| Ovoz | Balandlik: slider; Ovoz: segment `Erkak / Ayol`; Navigator ovozini pasaytirish: switch |
+| Ovoz | Balandlik: slider; Navigator ovozini pasaytirish: switch |
 | Ekran | Mavzu: segment `Avto / Qorong'i / Yorug'`; Tunda xiralashtirish: switch; Speedometrga moslash: `0…+10%` stepper; Qurilma turi: segment `Avto / Telefon / Magnitola`; Ekranni o'chirmaslik: switch |
 | Overlay | Yoqish: switch; O'lcham: segment `Kichik / Standart` |
 | Laser modul | → Modul ekrani (qatorda holat: "Ulangan" + `StatusDot`) |
+| Kamera bazalari | → Bazalar ekrani: mamlakatlar ro'yxati (nomi, kameralar soni, hajmi, "Siz shu yerdasiz" belgisi); har qatorda `Yuklash` / `Yangilash` / `O'chirish`. Yuklangan baza telefonda saqlanadi va internetsiz ishlaydi; kamida bitta baza qoladi |
 | Ma'lumotlar | Bazani yaxshilashga yordam berish (telemetriya): switch + 2 qator izoh; Tasdiqlash so'rovlari: switch; Bazani yangilash: tugma + "Oxirgi: bugun 09:14 · v18342" |
 | Ilova | Avto-start: switch; Yangilanishlar: qator; Ilova haqida: versiya, litsenziyalar, OSM atributsiyasi |
 

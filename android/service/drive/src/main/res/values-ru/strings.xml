@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drive_channel_name">Режим вождения</string>
+    <string name="drive_notification_title">OGOH</string>
+    <string name="drive_status_speed">OGOH активен · %1$d км/ч</string>
+    <string name="drive_status_searching">OGOH активен · поиск GPS</string>
+    <string name="drive_status_weak">OGOH активен · слабый сигнал GPS</string>
+    <string name="drive_status_lost">OGOH активен · нет сигнала GPS</string>
+    <string name="drive_status_ahead">Впереди: %1$s · %2$s</string>
+    <string name="drive_distance_m">%1$d м</string>
+    <string name="drive_distance_km">%1$s км</string>
+    <string name="drive_action_stop">Остановить</string>
+    <string name="drive_overlay_hidden">Оверлей скрыт</string>
+</resources>
