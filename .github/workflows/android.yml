@@ -18,7 +18,8 @@ on:
 
 concurrency:
   group: android-${{ github.ref }}
-  cancel-in-progress: true
+  # A main build may be publishing the APK (SETUP §4.1): never cut off halfway.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   # write: the job commits recorded screenshot baselines back to the branch (see below).
@@ -131,6 +132,27 @@ jobs:
           ./gradlew --stacktrace assembleDebug assembleRelease
           mkdir -p "$RUNNER_TEMP/apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/apk/ogoh-debug.apk"
+
+      # docs/SETUP.md §4.1: in-app updates for head units without Play. Only signed builds from main
+      # (or "Run workflow"), and only once the FTP secrets exist.
+      - name: Publish APK for in-app updates
+        if: >-
+          steps.keystore.outputs.signed == 'true' &&
+          (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ vars.FTP_DIR || 'backend' }}
+          API_URL: ${{ vars.API_URL || 'https://ogoh.itcode.uz' }}
+          FTP_VERIFY_CERT: ${{ vars.FTP_VERIFY_CERT || 'yes' }}
+        run: |
+          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USER" ] || [ -z "$LFTP_PASSWORD" ]; then
+            echo "::notice::FTP secrets not set: APK not published (docs/SETUP.md §4.1)"
+            exit 0
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp > /dev/null
+          tools/publish-apk.sh "$RUNNER_TEMP/apk/ogoh-release.apk" "$GITHUB_RUN_NUMBER" "1.0.$GITHUB_RUN_NUMBER"
 
       - name: Remove keystore
         if: always()
