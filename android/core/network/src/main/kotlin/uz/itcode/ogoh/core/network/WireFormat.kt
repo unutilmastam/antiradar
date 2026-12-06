@@ -12,6 +12,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
+import uz.itcode.ogoh.core.model.AppRelease
 import uz.itcode.ogoh.core.model.AvgSection
 import uz.itcode.ogoh.core.model.Camera
 import uz.itcode.ogoh.core.model.CameraStatus
@@ -59,6 +60,23 @@ internal object WireFormat {
         fullRequired = root["full_required"]?.jsonPrimitive?.booleanOrNull ?: false,
         avgSections = sections(root["avg_sections"]),
     )
+
+    /** `/v1/app/latest` (04 §3.8); null when a field is missing or the URL is not https. */
+    fun appRelease(root: JsonObject): AppRelease? {
+        fun text(key: String) = (root[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        val code = (root["version_code"] as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 }
+        val name = text("version_name")
+        val url = text("url")?.takeIf { it.startsWith("https://") }
+        val sha = text("sha256")?.lowercase()?.takeIf { it.matches(SHA256) }
+        if (code == null || name == null) return null
+        return if (url == null || sha == null) {
+            null
+        } else {
+            AppRelease(code, name, url, sha, text("notes_uz").orEmpty(), text("notes_ru").orEmpty())
+        }
+    }
+
+    private val SHA256 = Regex("[0-9a-f]{64}")
 
     /** `{regions: [{code, cameras, bytes, bbox: [s, w, n, e]}]}`; unreadable entries are skipped. */
     fun regions(root: JsonObject): List<RegionInfo> =

@@ -46,6 +46,33 @@ class OgohApiTest {
     }
 
     @Test
+    fun `latest app is read without registering and checked`() = runTest {
+        val sha = "a3f1c0d2e4b5a6978877665544332211a3f1c0d2e4b5a6978877665544332211"
+        server.enqueue(MockResponse().setResponseCode(204))
+        server.enqueue(
+            MockResponse().setBody(
+                """{"version_code":57,"version_name":"1.0.57",""" +
+                    """"url":"https://ogoh.itcode.uz/downloads/ogoh-1.0.57.apk",""" +
+                    """"sha256":"${sha.uppercase()}","notes_uz":"Laser"}""",
+            ),
+        )
+        server.enqueue(
+            MockResponse().setBody("""{"version_code":58,"version_name":"x","url":"http://a/b.apk","sha256":"$sha"}"""),
+        )
+
+        assertNull(api.latestApp())
+        val release = api.latestApp()
+        assertEquals(57, release?.versionCode)
+        assertEquals(sha, release?.sha256)
+        assertEquals("", release?.notesRu)
+        assertEquals(true, release?.isNewerThan(56))
+        assertNull(api.latestApp(), "plain http is refused")
+        assertEquals("/v1/app/latest", server.takeRequest().path)
+        assertNull(server.takeRequest().getHeader("X-Signature"))
+        assertEquals(null, store.load(), "no registration needed")
+    }
+
+    @Test
     fun `registers once, then signs every request`() = runTest {
         server.enqueue(registerOk)
         server.enqueue(emptyDelta)

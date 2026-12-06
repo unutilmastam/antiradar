@@ -17,6 +17,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okio.ByteString.Companion.decodeBase64
 import timber.log.Timber
+import uz.itcode.ogoh.core.model.AppRelease
 import uz.itcode.ogoh.core.model.GeoPoint
 import uz.itcode.ogoh.core.model.LiveSnapshot
 import uz.itcode.ogoh.core.model.RegionInfo
@@ -53,6 +54,15 @@ class OgohApi(
     suspend fun delta(country: String, since: Long): DeltaPayload =
         signed("GET", "v1/cameras/delta?since=$since&country=${country.code()}", null)
             .use { WireFormat.delta(it.jsonBody()) }
+
+    /** Newest APK (04 §3.8): unsigned, works before registration; null until one is published. */
+    suspend fun latestApp(): AppRelease? {
+        val request = Request.Builder().url(config.baseUrl.resolve("v1/app/latest") ?: throw ApiException("Bad URL"))
+            .get().build()
+        return execute(request).checkSuccess().use {
+            if (it.code == HTTP_NO_CONTENT) null else WireFormat.appRelease(it.jsonBody())
+        }
+    }
 
     /** Country packs the server offers (04 §3.2a). */
     suspend fun regions(): List<RegionInfo> = signed("GET", "v1/regions", null).use {
@@ -148,6 +158,7 @@ class OgohApi(
     private fun Response.jsonBody() = WireFormat.parseObject(body?.string() ?: throw ApiException("Empty body"))
 
     private companion object {
+        const val HTTP_NO_CONTENT = 204
         const val HTTP_NOT_MODIFIED = 304
         const val HTTP_UNAUTHORIZED = 401
         val JSON = "application/json; charset=utf-8".toMediaType()
