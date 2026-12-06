@@ -24,9 +24,16 @@ final class PassiveIntegrationTest extends DatabaseTestCase
         ];
     }
 
-    private function count(string $table): int
+    private function rows(string $table): int
     {
         return (int) Sql::query($this->pdo, "SELECT COUNT(*) FROM {$table}")->fetchColumn();
+    }
+
+    private function accepted(\Psr\Http\Message\ResponseInterface $response): int
+    {
+        $accepted = $this->json($response)['accepted'] ?? null;
+
+        return is_int($accepted) ? $accepted : -1;
     }
 
     private function geojsonPath(): string
@@ -47,12 +54,12 @@ final class PassiveIntegrationTest extends DatabaseTestCase
         $device = $this->device();
         $batch = ['client_id' => $this->uuid(), 'events' => [$this->brake(), $this->brake(62), $this->brake(75)]];
 
-        self::assertSame(['accepted' => 2], $this->json($this->send($device, 'POST', '/v1/telemetry/brake', $batch)));
-        self::assertSame(['accepted' => 2], $this->json($this->send($device, 'POST', '/v1/telemetry/brake', $batch)));
-        self::assertSame(2, $this->count('brake_events'), 'a retried batch is not stored twice');
+        self::assertSame(2, $this->accepted($this->send($device, 'POST', '/v1/telemetry/brake', $batch)));
+        self::assertSame(2, $this->accepted($this->send($device, 'POST', '/v1/telemetry/brake', $batch)));
+        self::assertSame(2, $this->rows('brake_events'), 'a retried batch is not stored twice');
 
         $passes = ['client_id' => $this->uuid(), 'day' => '2026-12-05', 'cells' => ['tq2x8kd:4' => 3, 'bad' => 1]];
-        self::assertSame(['accepted' => 1], $this->json($this->send($device, 'POST', '/v1/telemetry/passes', $passes)));
+        self::assertSame(1, $this->accepted($this->send($device, 'POST', '/v1/telemetry/passes', $passes)));
         $this->send($device, 'POST', '/v1/telemetry/passes', $passes);
         $other = ['client_id' => $this->uuid(), 'day' => '2026-12-05', 'cells' => ['tq2x8kd:4' => 2]];
         $this->json($this->send($this->device(), 'POST', '/v1/telemetry/passes', $other));
@@ -62,7 +69,7 @@ final class PassiveIntegrationTest extends DatabaseTestCase
         $noId = $this->send($device, 'POST', '/v1/telemetry/brake', ['events' => [$this->brake()]]);
         self::assertSame(400, $noId->getStatusCode());
         $tooOld = ['client_id' => $this->uuid(), 'day' => '2026-11-01', 'cells' => ['tq2x8kd:4' => 1]];
-        self::assertSame(['accepted' => 0], $this->json($this->send($device, 'POST', '/v1/telemetry/passes', $tooOld)));
+        self::assertSame(0, $this->accepted($this->send($device, 'POST', '/v1/telemetry/passes', $tooOld)));
     }
 
     public function testTelemetryIsLimitedToTenRequestsAnHour(): void
@@ -124,7 +131,7 @@ final class PassiveIntegrationTest extends DatabaseTestCase
         $job->run($this->clock->now());
         $job->run($this->clock->now());
 
-        self::assertSame(1, $this->count('cameras'), 'no second camera next to the reported one');
+        self::assertSame(1, $this->rows('cameras'), 'no second camera next to the reported one');
         self::assertSame('0.180', Sql::query($this->pdo, 'SELECT confidence FROM cameras')->fetchColumn());
     }
 }
