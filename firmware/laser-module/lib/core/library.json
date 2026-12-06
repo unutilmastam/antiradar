@@ -1,0 +1,8 @@
+{
+  "name": "ogoh-core",
+  "version": "0.9.0",
+  "description": "Hardware-free logic of the OGOH Laser module: classifier, threshold, BLE protocol, OTA session",
+  "frameworks": "*",
+  "platforms": "*",
+  "build": { "flags": "-std=gnu++17" }
+}
