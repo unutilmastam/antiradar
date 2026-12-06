@@ -19,6 +19,8 @@ final class RateLimiter
         'votes' => [['vote_day', 86400, 60]],
         'live' => [['live_30s', 30, 1]],
         'telemetry' => [['tel_hour', 3600, 10]],
+        // Keyed by a hash of the IP (LoginAction::ipKey), not a device.
+        'admin-login' => [['adm_login', 900, 10]],
     ];
 
     public function __construct(private readonly PDO $pdo)

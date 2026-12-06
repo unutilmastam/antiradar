@@ -78,3 +78,10 @@ $check($status === 200, "RU pack snapshot → {$status}");
 
 [$status] = $signed('/v1/cameras/snapshot', random_bytes(32));
 $check($status === 401, "wrong signature → {$status}");
+
+[$status, $body] = $call('GET', $base . '/admin/login');
+$check($status === 200 && str_contains($body, 'name="code"'), "admin login form → {$status}");
+
+$form = ['Content-Type' => 'application/x-www-form-urlencoded'];
+[$status] = $call('POST', $base . '/admin/camera?id=1', $form, 'action=confirm');
+$check($status === 403, "admin action without session → {$status}");

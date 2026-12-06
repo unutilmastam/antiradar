@@ -16,6 +16,11 @@ use Ogoh\Action\SnapshotAction;
 use Ogoh\Action\TelemetryBrakeAction;
 use Ogoh\Action\TelemetryPassesAction;
 use Ogoh\Action\VoteAction;
+use Ogoh\Admin\AdminAuthMiddleware;
+use Ogoh\Admin\Http\Commands;
+use Ogoh\Admin\Http\LoginAction;
+use Ogoh\Admin\Http\Pages;
+use Ogoh\Admin\View;
 use Ogoh\Camera\SnapshotStore;
 use Ogoh\Http\DateHeaderMiddleware;
 use Ogoh\Http\HmacAuthMiddleware;
@@ -43,6 +48,7 @@ final class AppFactory
             SnapshotStore::class => \DI\factory(static fn (): SnapshotStore => new SnapshotStore(
                 $config->get('SNAPSHOT_DIR', $config->rootDir . '/storage/snapshots'),
             )),
+            View::class => \DI\factory(static fn (): View => new View($config->rootDir . '/templates/admin')),
         ]);
 
         $app = SlimAppFactory::createFromContainer($container);
@@ -70,6 +76,21 @@ final class AppFactory
                 $signed->post('/telemetry/passes', TelemetryPassesAction::class);
             })->add(HmacAuthMiddleware::class);
         });
+
+        $app->get('/admin/login', LoginAction::class . ':form');
+        $app->post('/admin/login', LoginAction::class . ':login');
+        $app->group('/admin', function (RouteCollectorProxy $admin): void {
+            $admin->get('', Pages::class . ':map');
+            $admin->get('/api/points', Pages::class . ':points');
+            $admin->get('/camera', Pages::class . ':camera');
+            $admin->post('/camera', Commands::class . ':camera');
+            $admin->get('/queue', Pages::class . ':queue');
+            $admin->get('/devices', Pages::class . ':devices');
+            $admin->post('/devices', Commands::class . ':device');
+            $admin->get('/stats', Pages::class . ':stats');
+            $admin->get('/audit', Pages::class . ':audit');
+            $admin->post('/logout', LoginAction::class . ':logout');
+        })->add(AdminAuthMiddleware::class);
 
         return $app;
     }
