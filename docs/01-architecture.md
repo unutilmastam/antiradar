@@ -133,7 +133,8 @@ Xavf: OpenFreeMap kafolatsiz (SLA yo'q). Shuning uchun:
 | Freymvork | Slim 4 + PHP-DI |
 | DB | MySQL 8 / MariaDB 10.6+ (hostingdagi) |
 | Fon ishlari | cPanel cron (eng kichik interval 1 daqiqa) |
-| Domen | `api.ogoh.uz` yoki `ogoh.itcode.uz` (subdomen) |
+| Domen | `ogoh.itcode.uz` (subdomen, 11-bosqichda tanlandi) |
+| Deploy | GitHub Actions → FTPS (`lftp mirror`): `composer install --no-dev` CI'da, serverda composer/Terminal kerak emas; migratsiyalarni keyingi cron daqiqasi bajaradi (`storage/deploy/migrate.flag`) |
 | Admin | `/admin` — server-rendered (oddiy PHP shablonlar `templates/admin/`, har chiqish `e()` bilan ekranlanadi; Twig olinmadi — bitta kutubxona kam, shablonlar oddiy) + Leaflet 1.9.4 (BSD-2, `public/assets/admin/` ga joylangan, CDN'siz) |
 | Kesh | Fayl kesh: tayyor snapshot `.json.gz` fayllar `storage/snapshots/` da |
 

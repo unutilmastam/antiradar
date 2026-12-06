@@ -31,37 +31,30 @@ Sertifikat SHA-256 barmoq izi (tekshirish uchun):
 
 ## 3. Hostingga birinchi deploy (hostmaster.uz, cPanel)
 
-`USER` — cPanel foydalanuvchi nomi, `api.ogoh.uz` — tanlangan subdomen (01-hujjat §3).
+Kod serverga GitHub Actions orqali FTP bilan yuklanadi: kutubxonalar CI'da o'rnatiladi, serverda Terminal va composer kerak emas. `USER` — cPanel foydalanuvchi nomi.
 
-1. **PHP versiyasi.** cPanel → *MultiPHP Manager* → subdomen uchun **PHP 8.2** yoki yangiroq.
-2. **Baza.** cPanel → *MySQL Database Wizard*: baza `USER_ogoh`, foydalanuvchi `USER_ogoh`, kuchli parol, **ALL PRIVILEGES**. Parolni saqlab qo'ying.
-3. **Kod.** cPanel → *Git Version Control* → **Create**:
-   - Clone URL: `https://github.com/unutilmastam/antiradar.git`
-   - Repository Path: `/home/USER/ogoh`
-4. **Subdomen.** cPanel → *Domains* → **Create A New Domain**: `api.ogoh.uz`, Document Root: `ogoh/backend/public` ("Share document root" belgisini olib tashlang). `src/`, `storage/`, `.env` document root'dan tashqarida qoladi.
-5. **SSL.** cPanel → *SSL/TLS Status* → **Run AutoSSL**.
-6. **Bog'liqliklar va migratsiya.** cPanel → *Terminal* (yo'q bo'lsa — telefondagi SSH ilovasi, masalan Termius, hostmaster bergan SSH ma'lumotlari bilan):
-   ```sh
-   cd ~/ogoh/backend
-   php -v                       # 8.2+ bo'lishi kerak; aks holda: /opt/cpanel/ea-php82/root/usr/bin/php
-   # composer yo'q bo'lsa, bir marta o'rnatiladi:
-   mkdir -p ~/bin && php -r "copy('https://getcomposer.org/installer','composer-setup.php');" \
-     && php composer-setup.php --install-dir=$HOME/bin --filename=composer && rm composer-setup.php
-   ~/bin/composer install --no-dev -o
-   cp .env.example .env && chmod 600 .env
-   php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"   # chiqqan qatorni APP_KEY ga qo'ying
-   ```
-7. **`.env` ni to'ldirish.** cPanel → *File Manager* → `ogoh/backend/.env` → **Edit** (yashirin fayllarni ko'rsatish: *Settings → Show Hidden Files*). `DB_NAME`, `DB_USER`, `DB_PASS`, `APP_KEY` ni yozing.
-8. **Migratsiya:** Terminal'da `cd ~/ogoh/backend && php bin/migrate.php` → `Nothing to migrate.` yoki `Applied: ...`.
-9. **Tekshiruv:** brauzerda `https://api.ogoh.uz/v1/health` → `{"ok":true}`.
-10. **Admin yaratish:** Terminal'da `cd ~/ogoh/backend && php bin/admin.php create <login>`; parol so'raladi (kamida 12 belgi, yozganda ko'rinmaydi). Chiqqan 2FA kalitini telefondagi autentifikator ilovasiga (Google Authenticator, Aegis va h.k.) qo'lda kiriting. Panel: `https://api.ogoh.uz/admin`. Parol yoki telefon yo'qolsa: `php bin/admin.php reset <login>`.
-11. **Birinchi OSM importi** (keyin cron o'zi kuniga 1 marta bajaradi): Terminal'da `cd ~/ogoh/backend && php bin/job.php osm-import && php bin/job.php score && php bin/job.php snapshot-build`. Natija: `osm-import: ran: N objects; ...`.
+1. **PHP versiyasi.** cPanel → *MultiPHP Manager* → `ogoh.itcode.uz` uchun **PHP 8.2** yoki yangiroq.
+2. **Baza.** cPanel → *MySQL Database Wizard*: baza `USER_ogoh`, foydalanuvchi `USER_ogoh`, kuchli parol, **ALL PRIVILEGES**.
+3. **Subdomen.** cPanel → *Domains* → **Create A New Domain**: `ogoh.itcode.uz`, Document Root: `ogoh/backend/public` ("Share document root" belgisini olib tashlang). `src/`, `storage/`, `.env` document root'dan tashqarida qoladi.
+4. **SSL.** cPanel → *SSL/TLS Status* → **Run AutoSSL**.
+5. **FTP hisobi.** cPanel → *FTP Accounts*: foydalanuvchi `deploy`, kuchli parol, **Directory: `ogoh`** (ya'ni `/home/USER/ogoh`). FTP server nomi shu sahifadagi *Configure FTP Client* da (odatda `ftp.itcode.uz` yoki server nomi).
+6. **GitHub sirlari** (§1 dagi kabi *Settings → Secrets and variables → Actions*):
+
+   | Nom | Qiymat |
+   |---|---|
+   | `FTP_HOST` | FTP server nomi |
+   | `FTP_USER` | `deploy@itcode.uz` (cPanel ko'rsatgan to'liq nom) |
+   | `FTP_PASSWORD` | FTP paroli |
+   | `DB_NAME`, `DB_USER`, `DB_PASS` | 2-qadamdagi baza ma'lumotlari |
+
+7. **Deploy.** *Actions → backend → Run workflow* (branch tanlab). Testlar o'tgach `deploy` ishi kodni `ogoh/backend` ga yuklaydi. Birinchi marta serverda `.env` yo'q bo'lsa, ish uni sirlardan yaratadi va `APP_KEY` ni **o'zi tasodifiy hosil qiladi** (kalit faqat serverda qoladi, GitHub'da ham, logda ham yo'q). Mavjud `.env` hech qachon qayta yozilmaydi: `APP_KEY` o'zgarsa qurilmalar qayta ro'yxatdan o'tishi kerak bo'ladi.
+8. **Cron** (§4) — migratsiyalar shu orqali bajariladi.
+9. **Tekshiruv:** 1–2 daqiqadan keyin brauzerda `https://ogoh.itcode.uz/v1/health` → `{"ok":true}`.
+10. **Admin yaratish.** Birinchi deploy `storage/admin-setup.txt` faylini yozadi. cPanel → *File Manager* → `ogoh/backend/storage/admin-setup.txt` ni oching, ichidagi kodni nusxalang. Brauzerda `https://ogoh.itcode.uz/admin/setup` → kod, login, parol (kamida 12 belgi). Chiqqan 2FA kalitini autentifikator ilovasiga (Google Authenticator, Aegis) kiriting. Admin yaratilgach sahifa o'chadi va fayl o'chiriladi. Terminal bo'lsa, `php bin/admin.php create <login>` ham ishlaydi; parol tiklash: `php bin/admin.php reset <login>`.
+11. **OSM importi** cron bilan har kecha 02:00–05:00 (UTC) avtomatik bajariladi; birinchi kechadan keyin baza to'ladi.
 
 ### Keyingi yangilanishlar
-cPanel → *Git Version Control* → **Manage** → *Pull or Deploy* → **Update from Remote**, keyin Terminal'da:
-```sh
-cd ~/ogoh/backend && ~/bin/composer install --no-dev -o && php bin/migrate.php
-```
+`main` ga har push'da (yoki *Run workflow* bilan) testlar o'tsa avtomatik deploy bo'ladi. Yangi migratsiyalarni keyingi cron daqiqasi qo'llaydi; natija `storage/logs/cron.log` da (`migrate: ...`).
 
 ## 4. Cron (bitta yozuv)
 cPanel → *Cron Jobs* → *Common Settings*: **Once Per Minute (\* \* \* \* \*)**. Command:
@@ -70,14 +63,19 @@ cPanel → *Cron Jobs* → *Common Settings*: **Once Per Minute (\* \* \* \* \*)
 ```
 `/usr/local/bin/php` 8.2 dan eski bo'lsa, `/opt/cpanel/ea-php82/root/usr/bin/php` yozing.
 
-Tekshiruv: 2–3 daqiqadan keyin *File Manager* → `ogoh/backend/storage/logs/cron-heartbeat.txt` — ichidagi vaqt har daqiqada yangilanadi. Vazifalar (04-hujjat §4) `bin/cron.php` ichida bosqichma-bosqich qo'shiladi; cron yozuvi o'zgarmaydi.
+Tekshiruv: 2–3 daqiqadan keyin *File Manager* → `ogoh/backend/storage/logs/cron-heartbeat.txt` — ichidagi vaqt har daqiqada yangilanadi.
+
+### 4.1 Ilova yangilanishi (Play'siz)
+`android` ishi `main` ga push'da yoki *Run workflow* da imzolash va FTP sirlari bo'lsa, release APK ni `ogoh/backend/public/downloads/` ga va `storage/app/latest.json` ni yuklaydi. Ilovalar `GET /v1/app/latest` orqali yangi versiyani ko'radi va o'rnatishni taklif qiladi (SHA-256 tekshiriladi).
 
 ## 5. Firmware
-**Actions → firmware** → oxirgi ish → **Artifacts → ogoh-laser-fw** (`ogoh-laser.bin`, `bootloader.bin`, `partitions.bin`). Modulga yozish usuli (BLE OTA) 9-bosqichda qo'shiladi.
+**Actions → firmware** → oxirgi ish → **Artifacts → ogoh-laser-fw** (`ogoh-laser.bin`, `bootloader.bin`, `partitions.bin`). Birinchi yozish USB orqali (esptool, bir marta); keyingilari ilovadan: Sozlamalar → Laser modul → Firmware → "Yangilash" → `ogoh-laser.bin` faylini tanlang.
 
 ## 6. Sirlar ro'yxati (to'liq)
 | Qayerda | Nom | Nima uchun | Bosqich |
 |---|---|---|---|
 | GitHub Secrets | `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` | Release APK imzosi | 0 |
 | Server `.env` | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` | MySQL | 0 |
-| Server `.env` | `APP_KEY` | Qurilma sirlarini shifrlash (AES-256-GCM) | 3 |
+| Server `.env` | `APP_KEY` | Qurilma sirlarini shifrlash (AES-256-GCM); birinchi deploy o'zi yaratadi | 3 |
+| GitHub Secrets | `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD` | Deploy va APK nashri | 11 |
+| GitHub Secrets | `DB_NAME`, `DB_USER`, `DB_PASS` | Birinchi deploy `.env` yaratishi uchun | 11 |

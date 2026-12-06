@@ -144,10 +144,13 @@ Har paketda 4…120 ta IPI (1…65535 µs). `client_id` bo'yicha idempotent. Jav
 
 ### 3.8 Ilova yangilanishi (Play'siz magnitolalar uchun)
 `GET /v1/app/latest` → `{ "version_code": 104, "version_name": "1.0.4", "url": "https://.../ogoh-1.0.4.apk", "sha256": "...", "notes_uz": "..." }`
-APK fayli GitHub Release'dan serverga cron bilan ko'chiriladi yoki admin yuklaydi. Mijoz SHA-256 ni tekshiradi.
+APK ni `android` CI ishi FTP orqali `public/downloads/` ga, ma'lumotni `storage/app/latest.json` ga yuklaydi (SETUP §4.1). Fayl bo'lmasa javob `204`. Mijoz SHA-256 ni tekshiradi. Imzosiz, rate limit `config` bilan umumiy.
 
 ### 3.9 Crash hisobotlari
-`POST /v1/crash` — ACRA formatida, `storage/crash/` ga yoziladi, admin panelda ro'yxat.
+`POST /v1/crash` — ACRA formatida (JSON, ≤ 256 KB), imzosiz (crash qurilma ro'yxatdan o'tmasdan ham bo'lishi mumkin), IP bo'yicha soatiga 30 ta. `storage/crash/YYYY-MM-DD/<uuid>.json` ga yoziladi (30 kundan eskisi `cleanup` da o'chadi), admin panelda "Xatolar" sahifasida ro'yxat. Javob `204`.
+
+### 3.10 Maxfiylik siyosati
+`GET /privacy` — uz/ru HTML sahifa (Play Store va onboarding havolasi).
 
 ## 4. Cron vazifalar
 
