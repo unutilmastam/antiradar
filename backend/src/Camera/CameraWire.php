@@ -36,19 +36,22 @@ final class CameraWire
     }
 
     /**
-     * Average-speed sections whose both ends are distributed: [id, start_id, end_id, length_m, limit].
+     * Average-speed sections of one country pack whose both ends are distributed:
+     * [id, start_id, end_id, length_m, limit]. A section belongs to the pack of its start camera.
      *
      * @return list<list<int>>
      */
-    public static function avgSections(PDO $pdo): array
+    public static function avgSections(PDO $pdo, string $country): array
     {
-        $statement = $pdo->query(
+        $statement = $pdo->prepare(
             "SELECT s.id, s.start_id, s.end_id, s.length_m, s.speed_limit FROM avg_sections s"
             . " JOIN cameras a ON a.id = s.start_id JOIN cameras b ON b.id = s.end_id"
-            . " WHERE a.status IN ('ACTIVE', 'STALE') AND b.status IN ('ACTIVE', 'STALE') ORDER BY s.id",
+            . " WHERE a.country = ? AND a.status IN ('ACTIVE', 'STALE') AND b.status IN ('ACTIVE', 'STALE')"
+            . ' ORDER BY s.id',
         );
+        $statement->execute([$country]);
         $result = [];
-        foreach ($statement === false ? [] : $statement->fetchAll(PDO::FETCH_NUM) as $row) {
+        foreach ($statement->fetchAll(PDO::FETCH_NUM) as $row) {
             $result[] = array_map('intval', array_values($row));
         }
 

@@ -9,6 +9,7 @@ use Ogoh\Camera\SnapshotStore;
 use Ogoh\Camera\Versions;
 use Ogoh\Job\ScoreJob;
 use Ogoh\Job\SnapshotBuildJob;
+use Ogoh\Region\Packs;
 use Slim\Psr7\Factory\ResponseFactory;
 use Slim\Psr7\Factory\ServerRequestFactory;
 
@@ -76,7 +77,7 @@ final class ScoreAndSyncTest extends DatabaseTestCase
 
         self::assertSame(1, $job->run($this->clock->now()));
         self::assertNull($job->run($this->clock->now()));
-        $current = $store->current();
+        $current = $store->country('UZ')->current();
         self::assertNotNull($current);
         $data = json_decode((string) gzdecode((string) file_get_contents($current['path'])), true);
         self::assertIsArray($data);
@@ -84,7 +85,7 @@ final class ScoreAndSyncTest extends DatabaseTestCase
 
         $this->setVersion(2);
         self::assertSame(2, $job->run($this->clock->now()));
-        self::assertSame(2, $store->current()['version'] ?? null);
+        self::assertSame(2, $store->country('UZ')->current()['version'] ?? null);
     }
 
     /**
@@ -94,7 +95,7 @@ final class ScoreAndSyncTest extends DatabaseTestCase
     {
         $request = (new ServerRequestFactory())->createServerRequest('GET', '/v1/cameras/delta?since=' . $since)
             ->withQueryParams(['since' => (string) $since]);
-        $response = (new DeltaAction($this->pdo))($request, (new ResponseFactory())->createResponse());
+        $response = (new DeltaAction($this->pdo, new Packs($this->config)))($request, (new ResponseFactory())->createResponse());
         /** @var array{version: int, upserts: list<list<mixed>>, deletes: list<int>, full_required: bool} $data */
         $data = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
 

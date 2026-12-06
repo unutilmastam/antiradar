@@ -7,13 +7,14 @@ namespace Ogoh\Action;
 use Ogoh\Camera\Snapshot;
 use Ogoh\Camera\SnapshotStore;
 use Ogoh\Clock;
+use Ogoh\Region\Packs;
 use PDO;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
 
 /**
- * GET /v1/cameras/snapshot (docs/04-backend-api.md §3.2). ETag is the version; the prepared
+ * GET /v1/cameras/snapshot?country=UZ (docs/04-backend-api.md §3.2). ETag is the version; the prepared
  * gzip file is sent as is to clients that accept gzip.
  */
 final class SnapshotAction
@@ -22,19 +23,22 @@ final class SnapshotAction
         private readonly PDO $pdo,
         private readonly SnapshotStore $store,
         private readonly Clock $clock,
+        private readonly Packs $packs,
     ) {
     }
 
     public function __invoke(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
         // First request after deploy, before cron built one.
-        $current = $this->store->current();
+        $country = $this->packs->fromRequest($request);
+        $store = $this->store->country($country);
+        $current = $store->current();
         if ($current === null) {
-            $this->store->write(Snapshot::build($this->pdo, $this->clock->now()));
-            $current = $this->store->current() ?? throw new RuntimeException('Snapshot not written');
+            $store->write(Snapshot::build($this->pdo, $this->clock->now(), $country));
+            $current = $store->current() ?? throw new RuntimeException('Snapshot not written');
         }
 
-        $etag = '"v' . $current['version'] . '"';
+        $etag = '"' . $country . '-v' . $current['version'] . '"';
         $response = $response
             ->withHeader('ETag', $etag)
             ->withHeader('Cache-Control', 'no-cache')

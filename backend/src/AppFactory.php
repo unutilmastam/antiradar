@@ -9,6 +9,7 @@ use Ogoh\Action\DeltaAction;
 use Ogoh\Action\HealthAction;
 use Ogoh\Action\JsonErrorHandler;
 use Ogoh\Action\LiveAction;
+use Ogoh\Action\RegionsAction;
 use Ogoh\Action\RegisterDeviceAction;
 use Ogoh\Action\ReportAction;
 use Ogoh\Action\SnapshotAction;
@@ -61,6 +62,7 @@ final class AppFactory
             $group->group('', function (RouteCollectorProxy $signed): void {
                 $signed->get('/cameras/snapshot', SnapshotAction::class);
                 $signed->get('/cameras/delta', DeltaAction::class);
+                $signed->get('/regions', RegionsAction::class);
                 $signed->get('/live', LiveAction::class);
                 $signed->post('/reports', ReportAction::class);
                 $signed->post('/votes', VoteAction::class);

@@ -8,7 +8,7 @@ use DateTimeImmutable;
 use PDO;
 
 /**
- * Full snapshot (docs/04-backend-api.md §3.2), read in one consistent transaction.
+ * Full snapshot of one country pack (docs/04-backend-api.md §3.2), read in one consistent transaction.
  */
 final class Snapshot
 {
@@ -16,20 +16,22 @@ final class Snapshot
      * @return array{version: int, generated_at: string, cameras: list<list<int|float|string|null>>,
      *     avg_sections: list<list<int>>}
      */
-    public static function build(PDO $pdo, DateTimeImmutable $now): array
+    public static function build(PDO $pdo, DateTimeImmutable $now, string $country): array
     {
         $pdo->beginTransaction();
         try {
             $version = Versions::current($pdo);
-            $statement = $pdo->query(
-                'SELECT ' . CameraWire::COLUMNS . " FROM cameras WHERE status IN ('ACTIVE', 'STALE') ORDER BY id",
+            $statement = $pdo->prepare(
+                'SELECT ' . CameraWire::COLUMNS
+                . " FROM cameras WHERE country = ? AND status IN ('ACTIVE', 'STALE') ORDER BY id",
             );
+            $statement->execute([$country]);
             $cameras = [];
-            foreach ($statement === false ? [] : $statement->fetchAll() as $row) {
+            foreach ($statement->fetchAll() as $row) {
                 /** @var array<string, mixed> $row */
                 $cameras[] = CameraWire::fromRow($row);
             }
-            $sections = CameraWire::avgSections($pdo);
+            $sections = CameraWire::avgSections($pdo, $country);
         } finally {
             $pdo->commit();
         }

@@ -102,13 +102,20 @@ jobs:
       - name: OSM import (live Overpass)
         run: |
           for attempt in 1 2 3; do
-            php bin/job.php osm-import && break
+            OSM_AREA=UZ php bin/job.php osm-import && break
             [ "$attempt" = 3 ] && exit 1
             sleep 60
           done
           php bin/job.php score
           php bin/job.php snapshot-build
           php tests/osm-count.php
+
+      - name: OSM import of a Russian band (informational)
+        continue-on-error: true
+        run: |
+          start=$(date +%s)
+          OSM_AREA=RU-4 php bin/job.php osm-import
+          echo "took $(( $(date +%s) - start )) s"
 
       - name: Health endpoint over HTTP
         run: |

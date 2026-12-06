@@ -52,13 +52,22 @@ abstract class DatabaseTestCase extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (glob(($this->snapshotDir ?? '/nonexistent') . '/{,.}*', GLOB_BRACE) ?: [] as $file) {
-            if (is_file($file)) {
-                unlink($file);
+        if (isset($this->snapshotDir)) {
+            self::removeTree($this->snapshotDir);
+        }
+    }
+
+    private static function removeTree(string $dir): void
+    {
+        foreach (glob($dir . '/{,.}*', GLOB_BRACE) ?: [] as $path) {
+            if (is_file($path)) {
+                unlink($path);
+            } elseif (is_dir($path) && !in_array(basename($path), ['.', '..'], true)) {
+                self::removeTree($path);
             }
         }
-        if (isset($this->snapshotDir) && is_dir($this->snapshotDir)) {
-            rmdir($this->snapshotDir);
+        if (is_dir($dir)) {
+            rmdir($dir);
         }
     }
 
@@ -69,11 +78,12 @@ abstract class DatabaseTestCase extends TestCase
         float $lat = 41.3,
         float $lng = 69.2,
         int $flags = 0,
+        ?string $country = 'UZ',
     ): int {
         $this->pdo->prepare(
             'INSERT INTO cameras (type, lat, lng, cell, heading, speed_limit, confidence, status, flags, version,'
-            . " created_at, updated_at) VALUES ('SPEED_FIXED', ?, ?, ?, 90, 70, ?, ?, ?, ?, NOW(), NOW())",
-        )->execute([$lat, $lng, \Ogoh\Geo\Geo::cell($lat, $lng), $confidence, $status, $flags, $version]);
+            . " country, created_at, updated_at) VALUES ('SPEED_FIXED', ?, ?, ?, 90, 70, ?, ?, ?, ?, ?, NOW(), NOW())",
+        )->execute([$lat, $lng, \Ogoh\Geo\Geo::cell($lat, $lng), $confidence, $status, $flags, $version, $country]);
 
         return (int) $this->pdo->lastInsertId();
     }

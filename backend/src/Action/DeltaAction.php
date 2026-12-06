@@ -7,18 +7,19 @@ namespace Ogoh\Action;
 use Ogoh\Camera\CameraWire;
 use Ogoh\Camera\Versions;
 use Ogoh\Http\ApiException;
+use Ogoh\Region\Packs;
 use PDO;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**
- * GET /v1/cameras/delta?since=N (docs/04-backend-api.md §3.3), read from cameras.version.
+ * GET /v1/cameras/delta?since=N&country=UZ (docs/04-backend-api.md §3.3), read from cameras.version.
  */
 final class DeltaAction
 {
     public const MAX_VERSIONS = 2000;
 
-    public function __construct(private readonly PDO $pdo)
+    public function __construct(private readonly PDO $pdo, private readonly Packs $packs)
     {
     }
 
@@ -29,6 +30,7 @@ final class DeltaAction
             throw ApiException::badRequest($request, 'since must be a non-negative integer');
         }
         $since = (int) $since;
+        $country = $this->packs->fromRequest($request);
 
         $this->pdo->beginTransaction();
         try {
@@ -43,8 +45,8 @@ final class DeltaAction
                     'avg_sections' => [],
                 ]);
             }
-            [$upserts, $deletes] = $since === $version ? [[], []] : $this->changes($since);
-            $sections = CameraWire::avgSections($this->pdo);
+            [$upserts, $deletes] = $since === $version ? [[], []] : $this->changes($since, $country);
+            $sections = CameraWire::avgSections($this->pdo, $country);
         } finally {
             $this->pdo->commit();
         }
@@ -61,13 +63,13 @@ final class DeltaAction
     /**
      * @return array{0: list<list<int|float|string|null>>, 1: list<int>}
      */
-    private function changes(int $since): array
+    private function changes(int $since, string $country): array
     {
         $statement = $this->pdo->prepare(
             'SELECT ' . CameraWire::COLUMNS . " FROM cameras"
-            . " WHERE status IN ('ACTIVE', 'STALE', 'REMOVED', 'REJECTED') AND version > ? ORDER BY id",
+            . " WHERE country = ? AND status IN ('ACTIVE', 'STALE', 'REMOVED', 'REJECTED') AND version > ? ORDER BY id",
         );
-        $statement->execute([$since]);
+        $statement->execute([$country, $since]);
         $upserts = [];
         $deletes = [];
         foreach ($statement->fetchAll() as $row) {

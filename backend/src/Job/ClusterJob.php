@@ -7,6 +7,7 @@ namespace Ogoh\Job;
 use DateTimeImmutable;
 use Ogoh\Camera\Versions;
 use Ogoh\Geo\Geo;
+use Ogoh\Region\CountryLocator;
 use Ogoh\Geo\Geohash;
 use Ogoh\Passive\BrakePoint;
 use Ogoh\Passive\CandidateRules;
@@ -204,10 +205,12 @@ final class ClusterJob
         $time = $now->format('Y-m-d H:i:s');
         $confidence = round(CandidateRules::confidence($stats), 3);
         $this->pdo->prepare(
-            'INSERT INTO cameras (type, lat, lng, cell, heading, limit_guess, confidence, status, flags, version,'
-            . " last_positive_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'CANDIDATE', ?, ?, ?, ?, ?)",
+            'INSERT INTO cameras (type, lat, lng, cell, heading, country, limit_guess, confidence, status, flags,'
+            . " version, last_positive_at, created_at, updated_at)"
+            . " VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'CANDIDATE', ?, ?, ?, ?, ?)",
         )->execute([
             $type, $stats->lat, $stats->lng, Geo::cell($stats->lat, $stats->lng), $stats->heading,
+            (new CountryLocator($this->pdo))->locate($stats->lat, $stats->lng),
             $stats->limitGuess, $confidence, self::FLAG_PASSIVE, Versions::next($this->pdo), $time, $time, $time,
         ]);
         $id = (int) $this->pdo->lastInsertId();

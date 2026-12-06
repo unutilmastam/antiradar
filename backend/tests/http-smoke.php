@@ -69,5 +69,12 @@ $check(is_array($snapshot) && is_array($snapshot['cameras'] ?? null), "snapshot 
 [$status, $body] = $signed('/v1/cameras/delta?since=0', $secret);
 $check($status === 200, "signed delta → {$status}");
 
+[$status, $body] = $signed('/v1/regions', $secret);
+$regions = json_decode($body, true);
+$check($status === 200 && is_array($regions) && is_array($regions['regions'] ?? null), "signed regions → {$status}");
+
+[$status, $body] = $signed('/v1/cameras/snapshot?country=RU', $secret);
+$check($status === 200, "RU pack snapshot → {$status}");
+
 [$status] = $signed('/v1/cameras/snapshot', random_bytes(32));
 $check($status === 401, "wrong signature → {$status}");

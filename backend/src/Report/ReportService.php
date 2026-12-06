@@ -8,6 +8,7 @@ use DateInterval;
 use DateTimeImmutable;
 use Ogoh\Camera\Versions;
 use Ogoh\Geo\Geo;
+use Ogoh\Region\CountryLocator;
 use Ogoh\Signal\Confidence;
 use PDO;
 use Throwable;
@@ -141,10 +142,11 @@ final class ReportService
     {
         $time = $now->format('Y-m-d H:i:s');
         $this->pdo->prepare(
-            'INSERT INTO cameras (type, lat, lng, cell, heading, confidence, status, flags, version,'
-            . " last_positive_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'CANDIDATE', 0, ?, ?, ?, ?)",
+            'INSERT INTO cameras (type, lat, lng, cell, heading, country, confidence, status, flags, version,'
+            . " last_positive_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'CANDIDATE', 0, ?, ?, ?, ?)",
         )->execute([
             $report->type, $report->lat, $report->lng, Geo::cell($report->lat, $report->lng), $report->heading,
+            (new CountryLocator($this->pdo))->locate($report->lat, $report->lng),
             round(Confidence::NEW_CANDIDATE_WEIGHT * $trust, 3), Versions::next($this->pdo), $time, $time, $time,
         ]);
 

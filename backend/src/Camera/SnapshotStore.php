@@ -15,8 +15,39 @@ final class SnapshotStore
 {
     private const POINTER = 'current.txt';
 
+    private const REGIONS = 'regions.json';
+
     public function __construct(private readonly string $dir)
     {
+    }
+
+    /** The store of one country pack: `<dir>/<cc>/` (04 §3.2a). */
+    public function country(string $code): self
+    {
+        return new self($this->dir . '/' . $code);
+    }
+
+    /**
+     * The pack list served by GET /v1/regions, written after the country snapshots.
+     *
+     * @param array{version: int, regions: list<array<string, mixed>>} $regions
+     */
+    public function writeRegions(array $regions): void
+    {
+        $this->ensureDir();
+        $this->atomicWrite(self::REGIONS, json_encode($regions, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+    }
+
+    /** @return array{version: int, regions: list<array<string, mixed>>}|null */
+    public function regions(): ?array
+    {
+        $json = @file_get_contents($this->dir . '/' . self::REGIONS);
+        $data = $json === false ? null : json_decode($json, true);
+        if (!is_array($data) || !is_int($data['version'] ?? null) || !is_array($data['regions'] ?? null)) {
+            return null;
+        }
+        /** @var array{version: int, regions: list<array<string, mixed>>} $data */
+        return $data;
     }
 
     /**
@@ -24,9 +55,7 @@ final class SnapshotStore
      */
     public function write(array $snapshot): string
     {
-        if (!is_dir($this->dir) && !mkdir($this->dir, 0750, true) && !is_dir($this->dir)) {
-            throw new RuntimeException("Cannot create {$this->dir}");
-        }
+        $this->ensureDir();
         $name = sprintf('snapshot-%d.json.gz', $snapshot['version']);
         $json = json_encode($snapshot, JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR);
         $gz = gzencode($json, 9);
@@ -56,6 +85,13 @@ final class SnapshotStore
         }
 
         return ['version' => (int) $m[1], 'file' => trim($pointer), 'path' => $path];
+    }
+
+    private function ensureDir(): void
+    {
+        if (!is_dir($this->dir) && !mkdir($this->dir, 0750, true) && !is_dir($this->dir)) {
+            throw new RuntimeException("Cannot create {$this->dir}");
+        }
     }
 
     private function atomicWrite(string $name, string $content): void

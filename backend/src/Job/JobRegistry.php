@@ -9,10 +9,10 @@ use Ogoh\Camera\SnapshotStore;
 use Ogoh\Clock;
 use Ogoh\Config;
 use Ogoh\Database;
-use Ogoh\Osm\OsmImporter;
-use Ogoh\Osm\OsmParser;
 use Ogoh\Osm\OverpassClient;
 use Ogoh\Osm\SignalsImporter;
+use Ogoh\Region\Countries;
+use Ogoh\Region\OsmArea;
 use PDO;
 
 /**
@@ -34,12 +34,13 @@ final class JobRegistry
     public function jobs(): array
     {
         return [
-            'osm-import' => ['schedule' => '15 3 * * *', 'run' => function (): string {
+            'osm-import' => ['schedule' => '*/10 2-4 * * *', 'run' => function (): string {
                 $client = OverpassClient::fromConfig($this->config->get('OVERPASS_URLS', OverpassClient::DEFAULT_URLS));
-                $parsed = OsmParser::parse($client->fetch());
-                $stats = (new OsmImporter($this->pdo()))->import($parsed, $this->clock->now());
+                $areas = OsmArea::all($this->countries());
 
-                return sprintf('%d objects; %s', count($parsed['cameras']), json_encode($stats));
+                $only = $this->config->get('OSM_AREA');
+
+                return (new OsmImportJob($this->pdo(), $client, $areas, $only))->run($this->clock->now());
             }],
             'osm-signals' => ['schedule' => '45 3 * * 0', 'run' => function (): string {
                 $client = OverpassClient::fromConfig($this->config->get('OVERPASS_URLS', OverpassClient::DEFAULT_URLS));
@@ -59,11 +60,18 @@ final class JobRegistry
                 return (new LiveExpireJob($this->pdo()))->run($this->clock->now()) . ' expired';
             }],
             'snapshot-build' => ['schedule' => '*/10 * * * *', 'run' => function (): string {
-                $version = (new SnapshotBuildJob($this->pdo(), $this->snapshotStore()))->run($this->clock->now());
+                $job = new SnapshotBuildJob($this->pdo(), $this->snapshotStore(), $this->countries());
+                $version = $job->run($this->clock->now());
 
                 return $version === null ? 'unchanged' : "built v{$version}";
             }],
         ];
+    }
+
+    /** @return non-empty-list<string> country packs served, the default first (04 §3.2a) */
+    public function countries(): array
+    {
+        return Countries::parse($this->config->get('COUNTRIES', Countries::DEFAULT));
     }
 
     /** Passive candidates for the admin (04 §4), outside public/. */
@@ -74,7 +82,7 @@ final class JobRegistry
 
     public function snapshotStore(): SnapshotStore
     {
-        return new SnapshotStore($this->config->rootDir . '/storage/snapshots');
+        return new SnapshotStore($this->config->get('SNAPSHOT_DIR', $this->config->rootDir . '/storage/snapshots'));
     }
 
     /** Connected on first use: most minutes no job needs the database. */
