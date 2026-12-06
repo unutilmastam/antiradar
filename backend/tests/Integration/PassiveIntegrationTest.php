@@ -54,8 +54,9 @@ final class PassiveIntegrationTest extends DatabaseTestCase
         $device = $this->device();
         $batch = ['client_id' => $this->uuid(), 'events' => [$this->brake(), $this->brake(62), $this->brake(75)]];
 
-        self::assertSame(2, $this->accepted($this->send($device, 'POST', '/v1/telemetry/brake', $batch)));
-        self::assertSame(2, $this->accepted($this->send($device, 'POST', '/v1/telemetry/brake', $batch)));
+        $first = $this->accepted($this->send($device, 'POST', '/v1/telemetry/brake', $batch));
+        $retry = $this->accepted($this->send($device, 'POST', '/v1/telemetry/brake', $batch));
+        self::assertSame([2, 2], [$first, $retry]);
         self::assertSame(2, $this->rows('brake_events'), 'a retried batch is not stored twice');
 
         $passes = ['client_id' => $this->uuid(), 'day' => '2026-12-05', 'cells' => ['tq2x8kd:4' => 3, 'bad' => 1]];
