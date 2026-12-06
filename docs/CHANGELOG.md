@@ -1,5 +1,13 @@
 # Changelog
 
+## Bosqich 11 — Mustahkamlash va chiqarish (2026-12-06, dala sinovlari kutilmoqda)
+- Deploy: `backend` ishi `main` ga push'da yoki *Run workflow* da FTPS orqali `ogoh.itcode.uz` ga yuklaydi; birinchi deployda `.env` (yangi `APP_KEY`) va bir martalik admin kodi faqat serverda yaratiladi, migratsiyalarni cron qo'llaydi. Birinchi admin — `/admin/setup`.
+- Ilova o'zini yangilaydi: `android` ishi imzolangan APK ni `downloads/` ga va `latest.json` ni yuklaydi, ilova `GET /v1/app/latest` orqali ko'radi, SHA-256 ni tekshirib o'rnatadi. Versiya `1.0.<CI raqami>`.
+- ACRA crash hisobotlari (`POST /v1/crash`, shaxsiy ma'lumotsiz), admin panelda "Xatolar". Maxfiylik sahifasi `/privacy` (uz/ru), eski ma'lumotlarni tozalash `cleanup` vazifasi.
+- "Sinov jurnali": GPS treki, ogohlantirishlar va ovozlar CSV ga faqat qurilmada yoziladi, Sozlamalardan Telegram'ga ulashiladi (`docs/field-tests/README.md`).
+- Hujjatlar: Play listing (uz/ru), magnitolalar ro'yxati, batareya o'lchash tartibi.
+- Cheklovlar: 3 magnitolada 1 haftalik sinov, batareya va §4 metrikalari egasi tomonidan o'tkaziladi; Play'ga chiqish uchun o'z-o'zini yangilashsiz `play` flavor kerak.
+
 ## Bosqich 9 — Laser modul (2026-12-06)
 - Firmware (ESP32-C3, `ogoh-laser.bin` CI artifakti): impuls yig'ish, klassifikator (8+ impuls, PRF 100 Hz–5 kHz, CV ≤ 0.15, lampa miltillashi va IR pult rad etiladi), avto-porog, NimBLE GATT, BLE orqali OTA (SHA-256 tekshiruvi). Sintetik simulyatsiya: 1 soat shovqin → 0 soxta LASER, birinchi hodisa ≤ 200 ms.
 - Android `hw:laser`: protokol kodeki, GATT navbati, avtomatik qayta ulanish, OTA. Lazer ogohlantirishi darhol: qizil chiziq, "Lazer" kartochkasi, uzluksiz ton, 6 s va har paketda uzayadi.
