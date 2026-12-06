@@ -136,6 +136,12 @@ Tartib: `[id, type, lat, lng, heading|null, confirmations, expires_at]`.
 Kalit: `geohash7:heading_bucket(0–7)`.
 `client_id` bo'yicha idempotent (javob yo'qolib, navbat qayta yuborsa, ikki marta sanalmaydi). Javob: `{ "accepted": 12 }` — chegaradan tashqaridagi alohida yozuvlar tashlab yuboriladi, butun to'plam emas.
 
+`POST /v1/telemetry/laser-raw` — laser modulning o'rganish rejimi yozuvlari (08 §3.5), maks. 200 paket, faqat `devices.lab = 1` qurilmalardan (aks holda `403 not_lab_device`):
+```json
+{ "client_id": "uuid", "packets": [ { "t": 1764936000, "sensor": 0, "ipi_us": [1002, 998, 1001] } ] }
+```
+Har paketda 4…120 ta IPI (1…65535 µs). `client_id` bo'yicha idempotent. Javob: `{ "accepted": 37 }`. Rate limit `telemetry/*` bilan umumiy. Admin panelda qurilma qatorida "Sinov qurilmasi" tugmasi `lab` ni yoqadi/o'chiradi (audit bilan).
+
 ### 3.8 Ilova yangilanishi (Play'siz magnitolalar uchun)
 `GET /v1/app/latest` → `{ "version_code": 104, "version_name": "1.0.4", "url": "https://.../ogoh-1.0.4.apk", "sha256": "...", "notes_uz": "..." }`
 APK fayli GitHub Release'dan serverga cron bilan ko'chiriladi yoki admin yuklaydi. Mijoz SHA-256 ni tekshiradi.

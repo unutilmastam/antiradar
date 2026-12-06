@@ -16,6 +16,7 @@ CREATE TABLE devices (
   head_unit     TINYINT(1) NOT NULL DEFAULT 0,
   app_version   VARCHAR(16),
   blocked       TINYINT(1) NOT NULL DEFAULT 0,
+  lab           TINYINT(1) NOT NULL DEFAULT 0,   -- laser imzolarini yig'uvchi sinov qurilmasi (9-bosqich)
   created_at    DATETIME NOT NULL,
   last_seen_at  DATETIME NOT NULL
 );
@@ -186,6 +187,22 @@ CREATE TABLE osm_imports (           -- 02 §3: bitta ishda bitta hudud
   imported_at DATETIME NULL,
   failed_at   DATETIME NULL,
   objects     INT NOT NULL DEFAULT 0
+);
+```
+
+### Laser o'rganish yozuvlari (9-bosqich)
+```sql
+CREATE TABLE laser_raw (             -- 08 §3.5: faqat devices.lab = 1 qurilmalardan
+  id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  client_id  CHAR(36) NOT NULL,      -- to'plam idempotentligi
+  device_id  CHAR(24) NOT NULL,
+  sensor     TINYINT NOT NULL,
+  captured_at DATETIME NOT NULL,
+  pulses     SMALLINT NOT NULL,
+  ipi_us     JSON NOT NULL,           -- [1002, 998, ...]
+  created_at DATETIME NOT NULL,
+  KEY idx_client (client_id),
+  KEY idx_device (device_id, captured_at)
 );
 ```
 

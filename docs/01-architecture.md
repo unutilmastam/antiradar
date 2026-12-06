@@ -84,6 +84,7 @@
 | Fon ishlari | WorkManager |
 | Xarita | MapLibre Native Android |
 | BLE | Nordic Android-BLE-Library |
+| Firmware BLE (ESP32-C3) | NimBLE-Arduino 1.4.x (h2zero, Apache-2.0) — Bluedroid'dan kichik, ikki OTA bo'limiga sig'adi (08 §4). Testlar: PlatformIO `native` + Unity |
 | Asinxronlik | Kotlin Coroutines (`Flow`, `StateFlow`) |
 | Log | Timber |
 | Crash | ACRA (o'z serverimizga yuboradi; Firebase yo'q, magnitolalarda GMS bo'lmasligi mumkin) |
