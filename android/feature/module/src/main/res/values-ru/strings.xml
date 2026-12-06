@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="module_title">Лазерный модуль</string>
+    <string name="module_back">Назад</string>
+    <string name="module_name">Лазерный модуль OGOH</string>
+    <string name="module_intro">Модуль замечает луч лазерного измерителя и сообщает телефону по Bluetooth. Включите модуль и начните поиск.</string>
+    <string name="module_search">Найти модуль</string>
+    <string name="module_searching">Идёт поиск</string>
+    <string name="module_searching_hint">Убедитесь, что модуль включён</string>
+    <string name="module_signal">Сигнал %1$d dBm</string>
+    <string name="module_no_permission">Нет разрешения Bluetooth</string>
+    <string name="module_grant">Разрешить</string>
+    <string name="module_bluetooth_off">Bluetooth выключен</string>
+    <string name="module_status">Состояние</string>
+    <string name="module_connected">Подключён</string>
+    <string name="module_connecting">Подключение</string>
+    <string name="module_disconnected">Не подключён</string>
+    <string name="module_sensitivity">Чувствительность</string>
+    <string name="module_sensitivity_low">Низкая</string>
+    <string name="module_sensitivity_medium">Средняя</string>
+    <string name="module_sensitivity_high">Высокая</string>
+    <string name="module_voltage">Напряжение</string>
+    <string name="module_firmware">Прошивка</string>
+    <string name="module_unknown">Неизвестно</string>
+    <string name="module_update">Обновить</string>
+    <string name="module_update_progress">Обновление: %1$d%%</string>
+    <string name="module_update_done">Обновлено, модуль перезапустится</string>
+    <string name="module_update_empty">Файл пуст</string>
+    <string name="module_update_too_large">Файл слишком большой</string>
+    <string name="module_update_not_firmware">Это не прошивка модуля</string>
+    <string name="module_update_not_connected">Модуль не подключён</string>
+    <string name="module_update_transfer">Передача прервалась, попробуйте ещё раз</string>
+    <string name="module_update_rejected">Модуль не принял файл</string>
+    <string name="module_test">Тестовый сигнал</string>
+    <string name="module_forget">Забыть модуль</string>
+    <string name="module_learning">Режим обучения</string>
+    <string name="module_learning_hint">Записи импульсов отправляются на сервер, только на тестовых устройствах</string>
+</resources>

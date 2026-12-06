@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="module_title">Laser modul</string>
+    <string name="module_back">Orqaga</string>
+    <string name="module_name">OGOH Laser moduli</string>
+    <string name="module_intro">Modul lazer o\'lchagich nurini sezadi va telefonga Bluetooth orqali xabar beradi. Modulni yoqing va qidirishni boshlang.</string>
+    <string name="module_search">Modulni qidirish</string>
+    <string name="module_searching">Qidirilmoqda</string>
+    <string name="module_searching_hint">Modul yoqilganiga ishonch hosil qiling</string>
+    <string name="module_signal">Signal %1$d dBm</string>
+    <string name="module_no_permission">Bluetooth ruxsati berilmagan</string>
+    <string name="module_grant">Ruxsat berish</string>
+    <string name="module_bluetooth_off">Bluetooth o\'chirilgan</string>
+    <string name="module_status">Holat</string>
+    <string name="module_connected">Ulangan</string>
+    <string name="module_connecting">Ulanmoqda</string>
+    <string name="module_disconnected">Ulanmagan</string>
+    <string name="module_sensitivity">Sezgirlik</string>
+    <string name="module_sensitivity_low">Past</string>
+    <string name="module_sensitivity_medium">O\'rta</string>
+    <string name="module_sensitivity_high">Yuqori</string>
+    <string name="module_voltage">Kuchlanish</string>
+    <string name="module_firmware">Firmware</string>
+    <string name="module_unknown">Noma\'lum</string>
+    <string name="module_update">Yangilash</string>
+    <string name="module_update_progress">Yangilanmoqda: %1$d%%</string>
+    <string name="module_update_done">Yangilandi, modul qayta ishga tushadi</string>
+    <string name="module_update_empty">Fayl bo\'sh</string>
+    <string name="module_update_too_large">Fayl juda katta</string>
+    <string name="module_update_not_firmware">Bu fayl modul dasturi emas</string>
+    <string name="module_update_not_connected">Modul ulanmagan</string>
+    <string name="module_update_transfer">Uzatish uzildi, qayta urinib ko\'ring</string>
+    <string name="module_update_rejected">Modul faylni qabul qilmadi</string>
+    <string name="module_test">Sinov signali</string>
+    <string name="module_forget">Modulni unutish</string>
+    <string name="module_learning">O\'rganish rejimi</string>
+    <string name="module_learning_hint">Impulslar yozuvi serverga yuboriladi, faqat sinov qurilmalarida</string>
+</resources>
