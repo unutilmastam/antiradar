@@ -42,6 +42,7 @@ import uz.itcode.ogoh.feature.onboarding.OnboardingScreen
 import uz.itcode.ogoh.hw.laser.LaserClient
 import uz.itcode.ogoh.service.drive.DriveService
 import uz.itcode.ogoh.service.drive.DriveSession
+import uz.itcode.ogoh.service.drive.FieldLog
 import uz.itcode.ogoh.service.drive.overlay.AppVisibility
 
 @AndroidEntryPoint
@@ -59,6 +60,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var laserClient: LaserClient
 
     @Inject lateinit var updater: AppUpdater
+
+    @Inject lateinit var fieldLog: FieldLog
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -143,6 +146,7 @@ class MainActivity : ComponentActivity() {
                     position = state.location.fix?.point,
                     moduleConnected = DriveUi.from(state).moduleConnected,
                     updater = updater,
+                    fieldLog = fieldLog,
                 )
             }
         }

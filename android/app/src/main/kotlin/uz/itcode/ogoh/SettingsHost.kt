@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import kotlin.math.roundToInt
@@ -23,6 +24,7 @@ import uz.itcode.ogoh.feature.settings.PacksUi
 import uz.itcode.ogoh.feature.settings.SettingsActions
 import uz.itcode.ogoh.feature.settings.SettingsScreen
 import uz.itcode.ogoh.feature.settings.SettingsUi
+import uz.itcode.ogoh.service.drive.FieldLog
 
 @Composable
 internal fun SettingsHost(
@@ -35,6 +37,7 @@ internal fun SettingsHost(
     position: GeoPoint?,
     moduleConnected: Boolean?,
     updater: AppUpdater,
+    fieldLog: FieldLog,
 ) {
     val installed by cameras.packs.collectAsState()
     val update by updater.state.collectAsState()
@@ -43,6 +46,8 @@ internal fun SettingsHost(
     when (screen) {
         Screen.SETTINGS -> {
             BackHandler { navigate(Screen.DRIVE) }
+            // Re-read on each visit and when logging is switched: a drive may have added a file.
+            val logFiles = remember(settings.fieldLog) { fieldLog.files().size }
             SettingsScreen(
                 SettingsUi(
                     packs = installed.map { it.code },
@@ -50,6 +55,8 @@ internal fun SettingsHost(
                     verifyPrompts = settings.verifyPrompts,
                     moduleConnected = moduleConnected,
                     app = AppVersionRow(BuildConfig.VERSION_NAME, update.toUi()),
+                    fieldLog = settings.fieldLog,
+                    fieldLogFiles = logFiles,
                 ),
                 SettingsActions(
                     onBack = { navigate(Screen.DRIVE) },
@@ -70,6 +77,8 @@ internal fun SettingsHost(
                         val uri = Uri.parse(BuildConfig.API_BASE_URL + "privacy")
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
                     },
+                    onFieldLog = { scope.launch { store.setFieldLog(it) } },
+                    onShareFieldLog = { shareFieldLogs(context, fieldLog.files()) },
                 ),
             )
         }
