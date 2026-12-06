@@ -7,6 +7,7 @@ import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothStatusCodes
 import android.content.Context
 import android.os.Build
 import java.util.UUID
@@ -82,9 +83,8 @@ internal class GattSession(
 
     private suspend fun enableNotify(uuid: UUID): Boolean {
         val c = characteristic(uuid)
-        val descriptor = c?.getDescriptor(LaserUuids.CCCD)
-        val local = descriptor != null && gatt?.setCharacteristicNotification(c, true) == true
-        return local && descriptor != null && run { startDescriptorWrite(descriptor) } != null
+        val descriptor = c?.getDescriptor(LaserUuids.CCCD) ?: return false
+        return gatt?.setCharacteristicNotification(c, true) == true && run { startDescriptorWrite(descriptor) } != null
     }
 
     private fun characteristic(uuid: UUID): BluetoothGattCharacteristic? =
@@ -108,7 +108,7 @@ internal class GattSession(
     private fun startWrite(c: BluetoothGattCharacteristic, value: ByteArray, type: Int): Boolean {
         val g = gatt ?: return false
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            g.writeCharacteristic(c, value, type) == SUCCESS
+            g.writeCharacteristic(c, value, type) == BluetoothStatusCodes.SUCCESS
         } else {
             c.writeType = type
             c.value = value
@@ -121,7 +121,7 @@ internal class GattSession(
         val g = gatt ?: return false
         val value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            g.writeDescriptor(d, value) == SUCCESS
+            g.writeDescriptor(d, value) == BluetoothStatusCodes.SUCCESS
         } else {
             d.value = value
             g.writeDescriptor(d)
@@ -177,7 +177,6 @@ internal class GattSession(
     companion object {
         const val DEFAULT_MTU = 23
         private const val WANTED_MTU = 247
-        private const val SUCCESS = 0 // BluetoothStatusCodes.SUCCESS
         private const val OP_TIMEOUT_MS = 5_000L
         private const val CONNECT_TIMEOUT_MS = 15_000L
         private const val DISCOVER_TIMEOUT_MS = 10_000L
