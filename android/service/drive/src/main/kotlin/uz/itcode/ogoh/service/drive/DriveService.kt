@@ -20,11 +20,14 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import uz.itcode.ogoh.core.location.LocationRepository
+import uz.itcode.ogoh.hw.laser.LaserClient
+import uz.itcode.ogoh.hw.laser.LaserLink
+import uz.itcode.ogoh.hw.laser.LaserPermissions
 import uz.itcode.ogoh.service.drive.overlay.OverlayController
 
 /**
  * Drive mode foreground service (01 §2.5). Owns the GPS and the alert pipeline ([DriveSession]);
- * screens observe [DriveSession.state]. Type `location` only until BLE (Phase 9).
+ * screens observe [DriveSession.state]. Type `location`, plus `connectedDevice` with a laser module.
  */
 @AndroidEntryPoint
 class DriveService : Service() {
@@ -33,6 +36,8 @@ class DriveService : Service() {
     @Inject lateinit var session: DriveSession
 
     @Inject lateinit var overlay: OverlayController
+
+    @Inject lateinit var laserClient: LaserClient
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var notification: DriveNotification
@@ -63,7 +68,7 @@ class DriveService : Service() {
             return false
         }
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION or bleType()
         } else {
             0
         }
@@ -83,6 +88,18 @@ class DriveService : Service() {
             // Android 12+: ForegroundServiceStartNotAllowedException.
             Timber.w(e, "Drive service: startForeground not allowed")
             false
+        }
+    }
+
+    /** `connectedDevice` only with a paired module and BLE permission; Android 14 checks both. */
+    private fun bleType(): Int {
+        val paired = laserClient.link.value != LaserLink.Unpaired
+        return if (paired &&
+            LaserPermissions.canConnect(this)
+        ) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+        } else {
+            0
         }
     }
 

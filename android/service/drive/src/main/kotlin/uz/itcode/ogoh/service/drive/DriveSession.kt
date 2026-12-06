@@ -27,12 +27,14 @@ import uz.itcode.ogoh.data.reports.TelemetryRepository
 import uz.itcode.ogoh.data.reports.VoteTarget
 import uz.itcode.ogoh.engine.alert.AlertEngine
 import uz.itcode.ogoh.engine.alert.CameraIndex
+import uz.itcode.ogoh.hw.laser.LaserClient
 import uz.itcode.ogoh.service.drive.simulation.Scenario
 
 /**
  * The drive pipeline (01 §2.5): every location state goes through the [AlertEngine] with the
  * current camera index; the result is published as [state] and played by [AlertAudio].
- * Runs inside `DriveService`; screens and the notification only read [state].
+ * The laser module joins through [LaserDriver]. Runs inside `DriveService`; screens and the
+ * notification only read [state].
  */
 @Singleton
 // Hilt constructor: one parameter per collaborator of the pipeline, none of them optional.
@@ -45,8 +47,27 @@ class DriveSession @Inject constructor(
     private val telemetry: TelemetryRepository,
     private val settings: SettingsRepository,
     private val audio: AlertAudio,
+    laserClient: LaserClient,
 ) {
     private val engine = AlertEngine()
+    private val laser = LaserDriver(
+        laserClient,
+        engine.laser,
+        audio,
+        reports,
+        telemetry,
+        object : LaserDriver.Host {
+            override fun now() = location.now()
+
+            override fun fix() = _state.value.location.fix
+
+            override fun simulating() = location.simulating.value
+
+            override fun onLaserChanged() {
+                _state.value = _state.value.copy(laser = laser.alert(), module = laser.module)
+            }
+        },
+    )
     private val gps = GpsAnnouncer()
     private val _state = MutableStateFlow(DriveState())
     private var pipeline: Job? = null
@@ -91,6 +112,8 @@ class DriveSession @Inject constructor(
                     dataVersion = index.version,
                     simulation = simulating,
                     verify = prompt,
+                    laser = laser.alert(),
+                    module = laser.module,
                 )
             }
         }
@@ -99,6 +122,7 @@ class DriveSession @Inject constructor(
             combine(location.state, location.simulating) { state, simulating -> state.fix.takeUnless { simulating } }
                 .collect { fix -> fix?.let { live.onPosition(it.point, location.now()) } }
         }
+        laser.start(scope)
         settingsJob = scope.launch {
             settings.settings.collect {
                 verifyEnabled = it.verifyPrompts
@@ -118,6 +142,7 @@ class DriveSession @Inject constructor(
         live.reset()
         verify.reset()
         passive.endTrip(send = telemetryEnabled)
+        laser.stop()
         engine.reset()
         _state.value = DriveState(muted = audio.muted)
     }
