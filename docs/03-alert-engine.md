@@ -121,6 +121,10 @@ IDLE ─► APPROACH ─► NEAR ─► (OVER) ─► PASSED ─► IDLE
 - `LaserEvent(sensor, prfHz, strength, ts)` → `AlertEngine` darhol `LASER` ogohlantirishini beradi, **hech qanday filtr kutmasdan** (eng yuqori ustuvorlik), 6 s davom etadi, har yangi impuls paketida uzayadi.
 - Ekran: butun yuqori chiziq `danger`, "Lazer" kartochkasi. Ovoz: maxsus uzluksiz ton (09-hujjat).
 - Hodisa joyi serverga `MOBILE_RADAR` sifatida avtomatik xabar qilinadi (`source='laser'`, og'irlik §6.2 02-hujjat).
+  - Shartlar: GPS aniqligi ≤ 30 m; oldingi avtomatik xabardan kamida 300 m yoki 5 daqiqa o'tgan; `TEST` hodisasi hech qachon yuborilmaydi; simulyatsiyada yuborilmaydi.
+- `NOISE` (doimiy lidar) ogohlantirish bermaydi va xabar qilinmaydi.
+- Modul ulanishi uzilsa `module_lost` bir safar har sayohatda aytiladi; qayta ulanganda `module_back`.
+- O'rganish rejimidagi `RAW` paketlar outbox orqali `/v1/telemetry/laser-raw` ga 50 tadan to'plab yuboriladi (sayohat oxirida qoldig'i ham); server faqat lab qurilmalardan qabul qiladi, 403 bo'lsa paket tashlab yuboriladi.
 
 ## 7. Xatolardan himoya — nazorat ro'yxati
 
