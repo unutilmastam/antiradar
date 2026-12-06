@@ -42,8 +42,14 @@ jobs:
       - name: Install PlatformIO
         run: pip install --upgrade platformio
 
+      - name: Host tests (classifier bench simulation, protocol, OTA)
+        run: pio test -e native
+
       - name: Build
-        run: pio run
+        run: pio run -e esp32c3
+
+      - name: Size
+        run: pio run -e esp32c3 -t size | tail -5
 
       - name: Collect binaries
         run: |
