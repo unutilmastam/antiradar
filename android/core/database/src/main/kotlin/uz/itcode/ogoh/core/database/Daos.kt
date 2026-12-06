@@ -52,15 +52,18 @@ interface OutboxDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(entry: OutboxEntity)
 
-    @Query("SELECT * FROM outbox ORDER BY createdAt LIMIT :limit")
-    suspend fun oldest(limit: Int): List<OutboxEntity>
+    @Query("SELECT * FROM outbox WHERE kind IN (:kinds) ORDER BY createdAt LIMIT :limit")
+    suspend fun oldest(kinds: List<String>, limit: Int): List<OutboxEntity>
 
     /** @return 1 if the entry was still waiting (an undo that came in time), 0 if already sent. */
     @Query("DELETE FROM outbox WHERE clientId = :clientId")
     suspend fun delete(clientId: String): Int
 
-    @Query("UPDATE outbox SET attempts = attempts + 1 WHERE clientId = :clientId")
-    suspend fun countAttempt(clientId: String)
+    @Query("DELETE FROM outbox WHERE clientId IN (:clientIds)")
+    suspend fun deleteAll(clientIds: List<String>): Int
+
+    @Query("UPDATE outbox SET attempts = attempts + 1 WHERE clientId IN (:clientIds)")
+    suspend fun countAttempt(clientIds: List<String>)
 
     @Query("DELETE FROM outbox WHERE createdAt < :before")
     suspend fun deleteOlderThan(before: Long): Int

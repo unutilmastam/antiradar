@@ -3,6 +3,7 @@ package uz.itcode.ogoh.data.reports
 import java.io.IOException
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -106,19 +107,50 @@ class OutboxTest {
         assertEquals(emptyList<OutboxEntity>(), store.entries)
     }
 
+    @Test
+    fun `braking events go out as one batch with a stable id`() = runTest {
+        val sample = BrakeSample(39.654, 66.959, 90, 80, 60, 72, 5)
+        val event = OutboxPayloads.brake(sample, tsSeconds = 1_733_403_599)
+        val store = MemoryOutbox(
+            OutboxEntity("e1", OutboxPayloads.KIND_BRAKE, event, now - 3),
+            OutboxEntity("e2", OutboxPayloads.KIND_BRAKE, event, now - 2),
+            entry("r1", now - 1),
+        )
+        val sent = mutableListOf<Pair<String, String>>()
+        val sender = OutboxSender(store, { path, json ->
+            sent += path to json
+            SendResult("accepted", null)
+        }) { now }
+
+        assertEquals(OutboxSender.Outcome.DONE, sender.run())
+        assertEquals(listOf("v1/reports", "v1/telemetry/brake"), sent.map { it.first })
+        val batch = Json.parseToJsonElement(sent[1].second).jsonObject
+        assertEquals(2, batch.getValue("events").jsonArray.size)
+        assertEquals(
+            "1733400000",
+            batch.getValue("events").jsonArray[0].jsonObject.getValue("hour").jsonPrimitive.content,
+        )
+        assertEquals(OutboxPayloads.brakeBatch(listOf("e1" to event, "e2" to event)), sent[1].second)
+        assertEquals(emptyList<OutboxEntity>(), store.entries)
+    }
+
     private fun entry(id: String, createdAt: Long, kind: String = OutboxPayloads.KIND_REPORT) =
         OutboxEntity(id, kind, "{$id}", createdAt)
 
     private class MemoryOutbox(vararg initial: OutboxEntity) : OutboxStore {
         val entries = initial.toMutableList()
 
-        override suspend fun oldest(limit: Int) = entries.sortedBy { it.createdAt }.take(limit)
+        override suspend fun oldest(kinds: List<String>, limit: Int) =
+            entries.filter { it.kind in kinds }.sortedBy { it.createdAt }.take(limit)
 
-        override suspend fun delete(clientId: String): Int = if (entries.removeAll { it.clientId == clientId }) 1 else 0
+        override suspend fun delete(clientIds: List<String>): Int {
+            val size = entries.size
+            entries.removeAll { it.clientId in clientIds }
+            return size - entries.size
+        }
 
-        override suspend fun countAttempt(clientId: String) {
-            val i = entries.indexOfFirst { it.clientId == clientId }
-            if (i >= 0) entries[i] = entries[i].copy(attempts = entries[i].attempts + 1)
+        override suspend fun countAttempt(clientIds: List<String>) {
+            entries.replaceAll { if (it.clientId in clientIds) it.copy(attempts = it.attempts + 1) else it }
         }
 
         override suspend fun deleteOlderThan(before: Long): Int {

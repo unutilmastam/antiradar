@@ -62,7 +62,8 @@ class OgohApi(
         signed("POST", relative, json.toByteArray(Charsets.UTF_8)).use { response ->
             val body = response.jsonBody()
             SendResult(
-                status = body.requireString("status"),
+                // Telemetry answers `{"accepted": n}` without a status.
+                status = body["status"]?.jsonPrimitive?.content ?: "accepted",
                 objectId = body["object_id"]?.jsonPrimitive?.intOrNull,
             )
         }

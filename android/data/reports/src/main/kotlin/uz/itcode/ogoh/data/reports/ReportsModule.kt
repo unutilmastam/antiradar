@@ -20,11 +20,11 @@ object ReportsModule {
     @Provides
     fun sender(dao: OutboxDao, api: OgohApi): OutboxSender = OutboxSender(
         store = object : OutboxStore {
-            override suspend fun oldest(limit: Int): List<OutboxEntity> = dao.oldest(limit)
+            override suspend fun oldest(kinds: List<String>, limit: Int): List<OutboxEntity> = dao.oldest(kinds, limit)
 
-            override suspend fun delete(clientId: String): Int = dao.delete(clientId)
+            override suspend fun delete(clientIds: List<String>): Int = dao.deleteAll(clientIds)
 
-            override suspend fun countAttempt(clientId: String) = dao.countAttempt(clientId)
+            override suspend fun countAttempt(clientIds: List<String>) = dao.countAttempt(clientIds)
 
             override suspend fun deleteOlderThan(before: Long): Int = dao.deleteOlderThan(before)
         },

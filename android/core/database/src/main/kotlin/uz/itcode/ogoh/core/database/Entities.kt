@@ -38,7 +38,7 @@ data class AvgSectionEntity(
  * A report or vote not yet accepted by the server (05 §2). [payloadJson] is the exact request
  * body, so a retry is byte-for-byte the same request and the server's `client_id` dedup holds.
  *
- * @property kind `report` | `vote`
+ * @property kind `report` | `vote` | `brake` (one event, sent in batches) | `passes`
  * @property createdAt wall clock, epoch ms (used to drop entries older than 7 days)
  */
 @Entity(tableName = "outbox", indices = [Index("createdAt")])

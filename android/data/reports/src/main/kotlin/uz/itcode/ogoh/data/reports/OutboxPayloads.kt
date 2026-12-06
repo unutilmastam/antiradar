@@ -1,6 +1,9 @@
 package uz.itcode.ogoh.data.reports
 
+import java.util.UUID
 import kotlin.math.roundToInt
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import uz.itcode.ogoh.core.model.CameraType
@@ -10,6 +13,17 @@ import uz.itcode.ogoh.core.model.GeoPoint
 /** Where a report came from (04 §3.5). */
 enum class ReportSource(val wire: String) { BUTTON("button"), LASER("laser") }
 
+/** A braking event as queued (the fields of 04 §3.7), independent of the detector's types. */
+data class BrakeSample(
+    val lat: Double,
+    val lng: Double,
+    val headingDeg: Int,
+    val v0: Int,
+    val vmin: Int,
+    val v1: Int,
+    val accuracyM: Int,
+)
+
 /** What a vote is about: a camera (incl. candidates) or a live event; their ids are separate. */
 enum class VoteTarget(val wire: String) { CAMERA("camera"), LIVE("live") }
 
@@ -17,8 +31,16 @@ enum class VoteTarget(val wire: String) { CAMERA("camera"), LIVE("live") }
 object OutboxPayloads {
     const val KIND_REPORT = "report"
     const val KIND_VOTE = "vote"
+    const val KIND_BRAKE = "brake"
+    const val KIND_PASSES = "passes"
     const val REPORTS_PATH = "v1/reports"
     const val VOTES_PATH = "v1/votes"
+    const val BRAKE_PATH = "v1/telemetry/brake"
+    const val PASSES_PATH = "v1/telemetry/passes"
+
+    /** Events per `/telemetry/brake` request (04 §3.7). */
+    const val MAX_BRAKES = 200
+    private const val HOUR_S = 3600L
 
     /** Types a driver may report (backend ReportRequest::TYPES). */
     val ReportableTypes: Set<CameraType> = setOf(
@@ -59,9 +81,43 @@ object OutboxPayloads {
             put("lng", at.lng)
         }.toString()
 
+    /**
+     * One braking event, queued alone and sent in a batch. The time is rounded down to the hour
+     * (02 §5.1): the server never learns when exactly a car passed.
+     */
+    fun brake(event: BrakeSample, tsSeconds: Long) = buildJsonObject {
+        put("lat", event.lat)
+        put("lng", event.lng)
+        put("heading", event.headingDeg)
+        put("v0", event.v0)
+        put("vmin", event.vmin)
+        put("v1", event.v1)
+        put("acc", event.accuracyM)
+        put("hour", tsSeconds - tsSeconds % HOUR_S)
+    }.toString()
+
+    /**
+     * Queued events → one request body. The batch id is derived from the entries, so a retry
+     * of the same batch carries the same `client_id` and is not stored twice.
+     */
+    fun brakeBatch(entries: List<Pair<String, String>>): String = buildJsonObject {
+        val ids = entries.joinToString(",") { it.first }
+        put("client_id", UUID.nameUUIDFromBytes(ids.toByteArray(Charsets.UTF_8)).toString())
+        put("events", JsonArray(entries.map { Json.parseToJsonElement(it.second) }))
+    }.toString()
+
+    /** Pass counts of one UTC day, `geohash7:bucket` → passes (04 §3.7). */
+    fun passes(clientId: String, day: String, cells: Map<String, Int>) = buildJsonObject {
+        put("client_id", clientId)
+        put("day", day)
+        put("cells", buildJsonObject { cells.forEach { (cell, count) -> put(cell, count) } })
+    }.toString()
+
     fun path(kind: String): String? = when (kind) {
         KIND_REPORT -> REPORTS_PATH
         KIND_VOTE -> VOTES_PATH
+        KIND_BRAKE -> BRAKE_PATH
+        KIND_PASSES -> PASSES_PATH
         else -> null
     }
 }
