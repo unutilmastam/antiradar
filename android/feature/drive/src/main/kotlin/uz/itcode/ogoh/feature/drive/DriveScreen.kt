@@ -113,6 +113,7 @@ private fun Strip(ui: DriveUi) {
         gpsTone = ui.gpsTone,
         modifier = Modifier.padding(horizontal = OgohTheme.dimens.screenEdge),
         gpsSatellites = ui.satellites,
+        moduleConnected = ui.moduleConnected,
         muted = ui.muted,
     )
 }

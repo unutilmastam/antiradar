@@ -10,6 +10,9 @@ import uz.itcode.ogoh.core.designsystem.theme.OgohTone
 import uz.itcode.ogoh.core.model.ActiveAlert
 import uz.itcode.ogoh.core.model.AlertStage
 import uz.itcode.ogoh.core.model.CameraType
+import uz.itcode.ogoh.core.model.LaserAlert
+import uz.itcode.ogoh.core.model.LaserSensor
+import uz.itcode.ogoh.core.model.ModuleLink
 
 class DriveUiTest {
     @Test
@@ -77,5 +80,21 @@ class DriveUiTest {
         assertEquals("4 812", groupThousands(4_812))
         assertEquals("12 345 678", groupThousands(12_345_678))
         assertEquals("999", groupThousands(999))
+    }
+
+    @Test
+    fun `a laser alert covers every camera card and turns the bar red`() {
+        val state = DriveSamples.approach.copy(laser = LaserAlert(LaserSensor.REAR, 0, 6_000, test = false))
+        val ui = DriveUi.from(state)
+        assertEquals(DriveContent.Laser(rear = true), ui.content)
+        assertEquals(AlertLevel.Laser, ui.barLevel)
+        assertFalse(ui.speedOver)
+    }
+
+    @Test
+    fun `module item appears only with a paired module`() {
+        assertNull(DriveUi.from(DriveSamples.idle).moduleConnected)
+        assertEquals(true, DriveUi.from(DriveSamples.idle.copy(module = ModuleLink.CONNECTED)).moduleConnected)
+        assertEquals(false, DriveUi.from(DriveSamples.idle.copy(module = ModuleLink.CONNECTING)).moduleConnected)
     }
 }

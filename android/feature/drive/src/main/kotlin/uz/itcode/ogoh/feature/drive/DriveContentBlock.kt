@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import uz.itcode.ogoh.core.designsystem.component.AlertCard
 import uz.itcode.ogoh.core.designsystem.component.AverageSpeedPanel
+import uz.itcode.ogoh.core.designsystem.component.LaserAlertCard
 import uz.itcode.ogoh.core.designsystem.component.OgohButton
 import uz.itcode.ogoh.core.designsystem.component.OgohButtonVariant
 import uz.itcode.ogoh.core.designsystem.theme.OgohSpace
@@ -24,6 +25,7 @@ internal fun DriveContentBlock(content: DriveContent, actions: DriveActions, mod
     val arrangement = if (content.centered) Arrangement.Center else Arrangement.Top
     Column(modifier.fillMaxWidth(), verticalArrangement = arrangement) {
         when (content) {
+            is DriveContent.Laser -> LaserAlertCard(rearSensor = content.rear)
             is DriveContent.Alert -> AlertCard(
                 type = content.type,
                 distanceMeters = content.distanceMeters,

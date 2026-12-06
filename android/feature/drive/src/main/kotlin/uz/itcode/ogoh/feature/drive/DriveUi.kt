@@ -10,6 +10,8 @@ import uz.itcode.ogoh.core.model.AverageSpeedState
 import uz.itcode.ogoh.core.model.CameraType
 import uz.itcode.ogoh.core.model.DriveState
 import uz.itcode.ogoh.core.model.GpsStatus
+import uz.itcode.ogoh.core.model.LaserSensor
+import uz.itcode.ogoh.core.model.ModuleLink
 import uz.itcode.ogoh.core.model.VerifyRequest
 
 /** What the drive screen shows; built from [DriveState] by [DriveUi.from] (pure, tested). */
@@ -27,6 +29,8 @@ data class DriveUi(
     val canReport: Boolean = false,
     /** Open verification prompt (07 §6). */
     val verify: VerifyRequest? = null,
+    /** Status strip item; null hides it (no module paired). */
+    val moduleConnected: Boolean? = null,
 ) {
     companion object {
         private const val UPCOMING = 2
@@ -38,7 +42,9 @@ data class DriveUi(
             val noGps = location.status in NO_GPS
             val primary = state.alerts.firstOrNull()
             val average = state.average?.takeIf { primary == null || primary.type in AVERAGE_TYPES }
+            val laser = state.laser
             val content = when {
+                laser != null -> DriveContent.Laser(rear = laser.sensor == LaserSensor.REAR)
                 average != null -> average.toContent()
                 primary != null -> primary.toContent()
                 noGps -> DriveContent.NoGps
@@ -59,6 +65,11 @@ data class DriveUi(
                 simulation = state.simulation,
                 canReport = location.fix != null && !noGps,
                 verify = state.verify,
+                moduleConnected = when (state.module) {
+                    ModuleLink.NONE -> null
+                    ModuleLink.CONNECTED -> true
+                    ModuleLink.CONNECTING, ModuleLink.DISCONNECTED -> false
+                },
             )
         }
 
@@ -118,6 +129,11 @@ sealed interface DriveContent {
     ) : DriveContent {
         override val barLevel: AlertLevel get() = if (over) AlertLevel.Over else AlertLevel.Approach
         override val isOver: Boolean get() = over
+    }
+
+    /** Laser alert (07 §3): above every camera card while it lasts. */
+    data class Laser(val rear: Boolean) : DriveContent {
+        override val barLevel: AlertLevel get() = AlertLevel.Laser
     }
 
     data class Idle(val cameraCount: Int) : DriveContent
