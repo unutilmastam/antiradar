@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_title">Nima ko\'rdingiz?</string>
+    <string name="report_other_title">Qanday kamera?</string>
+    <string name="report_fixed">Statsionar kamera</string>
+    <string name="report_other">Boshqa kamera</string>
+    <string name="report_sent">Yuborildi</string>
+    <string name="report_undo">Bekor qilish</string>
+</resources>
