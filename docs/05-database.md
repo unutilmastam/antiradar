@@ -167,6 +167,18 @@ CREATE TABLE audit_log (id BIGINT AUTO_INCREMENT PRIMARY KEY, admin_id INT, acti
 ### Versiyalash
 `meta.global_version` bitta tranzaksiyada `SELECT ... FOR UPDATE` bilan oshiriladi. O'chirilgan obyektlar `cameras` da `status IN ('REMOVED','REJECTED')` bilan qoladi → delta'da `deletes` ga tushadi.
 
+### Admin sessiyalari va faollashuv vaqti (8-bosqich)
+```sql
+CREATE TABLE admin_sessions (
+  token_hash CHAR(64) NOT NULL PRIMARY KEY,   -- SHA-256(cookie token); tokenning o'zi saqlanmaydi
+  admin_id   INT NOT NULL,
+  csrf       CHAR(32) NOT NULL,
+  created_at DATETIME NOT NULL,
+  expires_at DATETIME NOT NULL
+);
+ALTER TABLE cameras ADD COLUMN activated_at DATETIME NULL;  -- CANDIDATE → ACTIVE vaqti (02 §9 median)
+```
+
 ### OSM import hududlari
 ```sql
 CREATE TABLE osm_imports (           -- 02 §3: bitta ishda bitta hudud

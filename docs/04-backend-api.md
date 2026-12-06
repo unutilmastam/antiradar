@@ -159,12 +159,15 @@ APK fayli GitHub Release'dan serverga cron bilan ko'chiriladi yoki admin yuklayd
 cPanel'da bitta yozuv: `* * * * * php /home/USER/ogoh/backend/bin/cron.php` — u ichida jadvalni o'zi tekshiradi.
 
 ## 5. Admin panel (`/admin`)
-- Kirish: login + parol (bcrypt) + TOTP (2FA).
+- Kirish: login + parol (bcrypt) + TOTP (2FA, RFC 6238, 30 s, ±1 qadam). Admin faqat cPanel Terminal'dan yaratiladi: `php bin/admin.php create <login>` (parol so'raladi, TOTP kaliti va `otpauth://` havolasi chiqadi). IP bo'yicha 15 daqiqada 10 ta urinish.
+- Sessiya: tasodifiy token cookie'da (`HttpOnly`, `Secure`, `SameSite=Strict`), bazada faqat SHA-256 xeshi (`admin_sessions`), 12 soat. Har POST forma CSRF tokeni bilan.
+- Har o'zgartiruvchi amal `audit_log` ga (kim, nima, oldingi/yangi qiymat) va kamera bo'lsa `confidence_log` ga (`reason='admin'`) yoziladi va `version` oshadi.
 - **Xarita:** Leaflet, OSM tayllar. Qatlamlar: ACTIVE, STALE, CANDIDATE (passiv/xabar), jonli. Nuqtani bosish → tafsilotlar: manbalar, signallar tarixi, ovozlar, `conf` grafik.
 - **Amallar:** tasdiqlash, rad etish, tur/chegara/yo'nalishni o'zgartirish (xaritada yo'nalish strelkasini aylantirib), birlashtirish (2 nuqta → 1), `lock`.
-- **Navbat:** "Ko'rib chiqish kerak" — ziddiyatli obyektlar (ko'p "Ha" va ko'p "Yo'q").
+- **Navbat:** "Ko'rib chiqish kerak" — ziddiyatli obyektlar (30 kunda ≥ 3 "Ha" va ≥ 3 "Yo'q"), passiv nomzodlar (bayroq 8), 14 kundan beri nomzod bo'lib turganlar.
 - **Qurilmalar:** trust, xabarlar soni, bloklash.
-- **Statistika:** 02-hujjat §9 ko'rsatkichlari.
+- **Statistika:** 02-hujjat §9 ko'rsatkichlari (viloyat o'rniga hozircha mamlakat bo'yicha), cron ishlarining oxirgi ishga tushishi (`job_state`).
+- **Audit:** oxirgi amallar ro'yxati.
 - iPad'da qulay: minimal kenglik 768 px, tugmalar ≥ 44 px.
 - Dizayn: ilova bilan bir xil tokenlar (06-hujjat), yorug' mavzu.
 

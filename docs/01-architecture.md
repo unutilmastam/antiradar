@@ -133,7 +133,7 @@ Xavf: OpenFreeMap kafolatsiz (SLA yo'q). Shuning uchun:
 | DB | MySQL 8 / MariaDB 10.6+ (hostingdagi) |
 | Fon ishlari | cPanel cron (eng kichik interval 1 daqiqa) |
 | Domen | `api.ogoh.uz` yoki `ogoh.itcode.uz` (subdomen) |
-| Admin | `/admin` — server-rendered (Twig) + Leaflet xarita |
+| Admin | `/admin` — server-rendered (oddiy PHP shablonlar `templates/admin/`, har chiqish `e()` bilan ekranlanadi; Twig olinmadi — bitta kutubxona kam, shablonlar oddiy) + Leaflet 1.9.4 (BSD-2, `public/assets/admin/` ga joylangan, CDN'siz) |
 | Kesh | Fayl kesh: tayyor snapshot `.json.gz` fayllar `storage/snapshots/` da |
 
 Batafsil: [04-backend-api.md](04-backend-api.md), [05-database.md](05-database.md).
