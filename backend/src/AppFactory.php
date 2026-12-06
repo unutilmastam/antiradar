@@ -12,6 +12,8 @@ use Ogoh\Action\LiveAction;
 use Ogoh\Action\RegisterDeviceAction;
 use Ogoh\Action\ReportAction;
 use Ogoh\Action\SnapshotAction;
+use Ogoh\Action\TelemetryBrakeAction;
+use Ogoh\Action\TelemetryPassesAction;
 use Ogoh\Action\VoteAction;
 use Ogoh\Camera\SnapshotStore;
 use Ogoh\Http\DateHeaderMiddleware;
@@ -62,6 +64,8 @@ final class AppFactory
                 $signed->get('/live', LiveAction::class);
                 $signed->post('/reports', ReportAction::class);
                 $signed->post('/votes', VoteAction::class);
+                $signed->post('/telemetry/brake', TelemetryBrakeAction::class);
+                $signed->post('/telemetry/passes', TelemetryPassesAction::class);
             })->add(HmacAuthMiddleware::class);
         });
 
