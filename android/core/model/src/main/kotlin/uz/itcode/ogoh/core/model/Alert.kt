@@ -103,6 +103,9 @@ data class DriveState(
     val simulation: Boolean = false,
     /** Open "Bu yerda kamera bormidi?" prompt, if any (02 §7). */
     val verify: VerifyRequest? = null,
+    /** Laser alert from the module (03 §6): above every other card while set. */
+    val laser: LaserAlert? = null,
+    val module: ModuleLink = ModuleLink.NONE,
 )
 
 /** A verification prompt shown since [startedAtMs] (monotonic); closes unanswered after 8 s. */

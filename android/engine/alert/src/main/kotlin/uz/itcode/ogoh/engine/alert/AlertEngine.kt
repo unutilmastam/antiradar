@@ -28,7 +28,11 @@ class AlertEngine(private val config: AlertConfig = AlertConfig()) {
     private var lastBeepMs = Long.MIN_VALUE
     private var lastFrame = AlertFrame.Idle
 
+    /** Laser module packets (03 §6): handled at once, independent of location updates. */
+    val laser = LaserTracker()
+
     fun reset() {
+        laser.reset()
         tracks.clear()
         starter.clear()
         suppressed.clear()
