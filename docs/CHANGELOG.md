@@ -1,5 +1,12 @@
 # Changelog
 
+## Bosqich 7b — Mamlakat bazalari (2026-12-06)
+- Server: har kameraning `country` maydoni; snapshot/delta `?country=`, `GET /v1/regions` (kameralar soni, hajm, bbox). Standart paketlar: UZ, RU, KZ, KG, TJ (`COUNTRIES`).
+- OSM importi tunda har 10 daqiqada bitta hudud: mamlakat yoki Rossiyaning 10 ta subyekt guruhi (butun Rossiya so'rovi 45 s ga sig'madi). CI'da: UZ 537 ta, Moskva 1041 ta obyekt, 16 s.
+- Ilova: Room v3 (eski baza UZ paketi bo'lib qoladi), har paket alohida sync; "Sozlamalar" ochiladi: "Kamera bazalari" (yuklash, yangilash, o'chirish, "Siz shu yerdasiz"), telemetriya va tasdiqlash so'rovlari.
+- Yuklangan paketlar telefonda saqlanadi, internetsiz ogohlantiradi; internet yo'qda tanlangan paket navbatda turadi va keyin o'zi yuklanadi.
+- Cheklovlar: svetoforlar (`osm-signals`) hozircha faqat UZ; chegaradagi yangi nomzodning mamlakati yaqin kamera yoki taxminiy bbox bo'yicha.
+
 ## Bosqich 7 — Passiv ma'lumot (2026-12-06)
 - Android: `BrakeDetector` (02 §5.1: ≥45 km/soat dan ≥15 % va ≥10 km/soat sekinlash, ≤400 m, ≥20 km/soat, 600 m da tiklanish, burilishsiz, aniq GPS, ma'lum kamera yonida emas) va `PassCounter` (har 50 m, geohash7 + yo'nalish).
 - Telemetriya outbox orqali: tormozlar 200 tadan paket, soat yaxlitlanadi; sozlamada o'chirilsa hech narsa yozilmaydi.
