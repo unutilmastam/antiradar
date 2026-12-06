@@ -15,6 +15,8 @@ $locked = ((int) $camera['flags'] & 4) === 4;
 /** @var list<array<string, mixed>> $log */
 $log = $camera['log'];
 $series = ConfidenceChart::series((float) $camera['confidence'], $log);
+$done = ['confirm' => 'tasdiqlandi', 'reject' => 'rad etildi', 'edit' => 'saqlandi', 'lock' => 'qulflandi',
+    'unlock' => 'qulf ochildi', 'merge' => 'birlashtirildi'];
 $csrf = '<input type="hidden" name="_csrf" value="' . View::e($admin['csrf']) . '">';
 $flags = array_filter([1 => 'hotspot', 2 => 'OSM', 4 => 'qulflangan', 8 => 'passiv'],
     static fn (int $bit): bool => ((int) $camera['flags'] & $bit) === $bit, ARRAY_FILTER_USE_KEY);
@@ -35,7 +37,7 @@ $tables = [
 ?>
 <main class="page">
   <h1>Kamera <?= $id ?> <span class="muted"><?= View::e($camera['type']) ?></span></h1>
-  <?php if ($notice !== null) : ?><p class="ok" role="status">Bajarildi: <?= View::e($notice) ?></p><?php endif; ?>
+  <?php if ($notice !== null) : ?><p class="ok" role="status">Kamera <?= View::e($done[$notice] ?? $notice) ?></p><?php endif; ?>
   <div class="split">
     <dl class="facts">
       <?php foreach ($facts as $label => $value) : ?>
