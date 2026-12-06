@@ -14,10 +14,10 @@ using Pulses = std::vector<uint32_t>;
 // Regular train: `prfHz` with relative jitter, starting at `startUs`, lasting `durationUs`.
 inline Pulses train(double prfHz, uint32_t startUs, uint32_t durationUs, double jitter, uint32_t seed = 1) {
   std::mt19937 rng(seed);
-  std::normal_distribution<double> noise(0.0, jitter);
+  std::normal_distribution<double> noise(0.0, jitter > 0 ? jitter : 1.0);
   Pulses out;
   const double ipi = 1e6 / prfHz;
-  for (double t = 0; t < durationUs; t += ipi * (1.0 + noise(rng))) {
+  for (double t = 0; t < durationUs; t += ipi * (1.0 + (jitter > 0 ? noise(rng) : 0.0))) {
     out.push_back(startUs + static_cast<uint32_t>(t));
   }
   return out;
