@@ -85,3 +85,12 @@ $check($status === 200 && str_contains($body, 'name="code"'), "admin login form 
 $form = ['Content-Type' => 'application/x-www-form-urlencoded'];
 [$status] = $call('POST', $base . '/admin/camera?id=1', $form, 'action=confirm');
 $check($status === 403, "admin action without session → {$status}");
+
+[$status, $body] = $call('GET', $base . '/privacy');
+$check($status === 200 && str_contains($body, 'Maxfiylik'), "privacy page → {$status}");
+
+[$status] = $call('GET', $base . '/v1/app/latest');
+$check(in_array($status, [200, 204], true), "app latest → {$status}");
+
+[$status] = $call('POST', $base . '/v1/crash', ['Content-Type' => 'application/json'], '{"STACK_TRACE":"smoke"}');
+$check($status === 204, "crash report → {$status}");

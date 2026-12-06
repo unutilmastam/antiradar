@@ -74,3 +74,8 @@ td form { margin: 0; }
   border-radius: var(--radius); }
 .chart polyline { fill: none; stroke: var(--fill-primary); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .chart .threshold { stroke: var(--state-ok); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+
+/* Crash list */
+details.crash { border-bottom: 1px solid #d8dde3; padding: 6px 0; }
+details.crash summary { cursor: pointer; }
+details.crash pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 480px; overflow: auto; }

@@ -8,7 +8,7 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use PDO;
 
-/** Admin accounts; created only from the server terminal (bin/admin.php). */
+/** Admin accounts: bin/admin.php, or the one-time /admin/setup page (SetupAction). */
 final class AdminUsers
 {
     public const MIN_PASSWORD = 12;

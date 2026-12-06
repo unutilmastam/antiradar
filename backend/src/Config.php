@@ -41,6 +41,12 @@ final class Config
         return $this->values[$key] ?? $default;
     }
 
+    /** Writable files outside public/ (crash reports, release info, one-time codes). */
+    public function storageDir(): string
+    {
+        return $this->get('STORAGE_DIR', $this->rootDir . '/storage');
+    }
+
     public function bool(string $key): bool
     {
         return filter_var($this->get($key, 'false'), FILTER_VALIDATE_BOOLEAN);

@@ -10,6 +10,7 @@ use Ogoh\Admin\AdminQueries;
 use Ogoh\Admin\CameraAdmin;
 use Ogoh\Admin\View;
 use Ogoh\Clock;
+use Ogoh\Crash\CrashStore;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Slim\Exception\HttpBadRequestException;
@@ -19,11 +20,13 @@ use Slim\Exception\HttpNotFoundException;
 final class Pages
 {
     private const MAX_BOX_DEG = 3.0;
+    private const CRASHES = 100;
 
     public function __construct(
         private readonly AdminQueries $queries,
         private readonly Clock $clock,
         private readonly View $view,
+        private readonly CrashStore $crashes,
     ) {
     }
 
@@ -85,6 +88,13 @@ final class Pages
         return $this->page($request, $response, 'stats', 'Statistika', [
             'stats' => $this->queries->stats($this->clock->now()),
         ]);
+    }
+
+    public function crashes(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
+    {
+        $rows = $this->crashes->latest(self::CRASHES);
+
+        return $this->page($request, $response, 'crashes', 'Xatolar', ['rows' => $rows]);
     }
 
     public function audit(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface

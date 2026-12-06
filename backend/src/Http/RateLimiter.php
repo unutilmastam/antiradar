@@ -21,6 +21,8 @@ final class RateLimiter
         'telemetry' => [['tel_hour', 3600, 10]],
         // Keyed by a hash of the IP (LoginAction::ipKey), not a device.
         'admin-login' => [['adm_login', 900, 10]],
+        // Keyed by a hash of the IP (CrashAction::ipKey).
+        'crash' => [['crash_hour', 3600, 30]],
     ];
 
     public function __construct(private readonly PDO $pdo)

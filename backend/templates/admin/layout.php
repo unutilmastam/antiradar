@@ -10,7 +10,7 @@ use Ogoh\Admin\View;
 
 $nav = ['map' => ['/admin', 'Xarita'], 'queue' => ['/admin/queue', "Ko'rib chiqish"],
     'devices' => ['/admin/devices', 'Qurilmalar'], 'stats' => ['/admin/stats', 'Statistika'],
-    'audit' => ['/admin/audit', 'Audit']];
+    'crashes' => ['/admin/crashes', 'Xatolar'], 'audit' => ['/admin/audit', 'Audit']];
 ?>
 <!doctype html>
 <html lang="uz">

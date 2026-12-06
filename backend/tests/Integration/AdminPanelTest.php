@@ -81,6 +81,7 @@ final class AdminPanelTest extends DatabaseTestCase
             '/admin/queue' => 'Passiv nomzodlar',
             '/admin/devices' => 'Qurilmalar',
             '/admin/stats' => 'Cron ishlari',
+            '/admin/crashes' => 'Hisobot yo',
             '/admin/audit' => 'Amal',
         ];
         foreach ($pages as $path => $text) {

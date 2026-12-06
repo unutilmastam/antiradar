@@ -24,6 +24,7 @@ abstract class DatabaseTestCase extends TestCase
     protected FixedClock $clock;
     protected Config $config;
     protected string $snapshotDir;
+    protected string $storageDir;
 
     protected function setUp(): void
     {
@@ -31,6 +32,7 @@ abstract class DatabaseTestCase extends TestCase
             self::markTestSkipped('DB_HOST not set: integration tests need MySQL');
         }
         $this->snapshotDir = sys_get_temp_dir() . '/ogoh-snapshots-' . bin2hex(random_bytes(4));
+        $this->storageDir = sys_get_temp_dir() . '/ogoh-storage-' . bin2hex(random_bytes(4));
         $this->config = new Config(dirname(__DIR__, 2), [
             'DB_HOST' => (string) getenv('DB_HOST'),
             'DB_PORT' => getenv('DB_PORT') ?: '3306',
@@ -39,6 +41,7 @@ abstract class DatabaseTestCase extends TestCase
             'DB_PASS' => (string) getenv('DB_PASS'),
             'APP_KEY' => base64_encode(str_repeat("\x07", 32)),
             'SNAPSHOT_DIR' => $this->snapshotDir,
+            'STORAGE_DIR' => $this->storageDir,
         ]);
         $this->pdo = Database::connect($this->config);
         $this->pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
@@ -54,6 +57,9 @@ abstract class DatabaseTestCase extends TestCase
     {
         if (isset($this->snapshotDir)) {
             self::removeTree($this->snapshotDir);
+        }
+        if (isset($this->storageDir)) {
+            self::removeTree($this->storageDir);
         }
     }
 

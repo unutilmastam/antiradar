@@ -8,6 +8,7 @@ use Closure;
 use Ogoh\Camera\SnapshotStore;
 use Ogoh\Clock;
 use Ogoh\Config;
+use Ogoh\Crash\CrashStore;
 use Ogoh\Database;
 use Ogoh\Osm\OverpassClient;
 use Ogoh\Osm\SignalsImporter;
@@ -65,7 +66,15 @@ final class JobRegistry
 
                 return $version === null ? 'unchanged' : "built v{$version}";
             }],
+            'cleanup' => ['schedule' => '30 4 * * *', 'run' => function (): string {
+                return (new CleanupJob($this->pdo(), $this->crashStore()))->run($this->clock->now());
+            }],
         ];
+    }
+
+    public function crashStore(): CrashStore
+    {
+        return new CrashStore($this->config->storageDir() . '/crash');
     }
 
     /** @return non-empty-list<string> country packs served, the default first (04 §3.2a) */
