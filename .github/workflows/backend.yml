@@ -194,3 +194,10 @@ jobs:
           echo "::error::$API_URL/v1/health did not answer {\"ok\":true}"
           exit 1
 
+      # Server-side view after the deploy: cron heartbeat, migrations, PHP errors (docs/SETUP.md §3).
+      - name: Server logs
+        if: always() && steps.secrets.outputs.ok == 'true'
+        run: |
+          sleep 90
+          backend/tools/server-logs.sh
+
