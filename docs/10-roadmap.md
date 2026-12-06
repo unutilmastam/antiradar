@@ -64,7 +64,7 @@ Bosqich raqamlari o'zgarmaydi, lekin **10 (Xarita) 4-bosqichdan keyin** bajarila
 
 ## Bosqich 7b — Mamlakat bazalari
 **O'qish:** 02 §3, 04 §3.2a, 05, 07 §8.
-**Natija:** Har kameraning `country` maydoni, OSM importi hududlar bo'yicha (UZ, RU bo'laklari, KZ, KG, TJ), mamlakat snapshot/delta, `GET /v1/regions`; ilovada "Kamera bazalari" ekrani: yuklash, yangilash, o'chirish.
+**Natija:** Har kameraning `country` maydoni, OSM importi hududlar bo'yicha (UZ, RU subyekt guruhlari, KZ, KG, TJ), mamlakat snapshot/delta, `GET /v1/regions`; ilovada "Kamera bazalari" ekrani: yuklash, yangilash, o'chirish.
 **Qabul:** Ilova bir nechta paketni saqlaydi va internetsiz hammasidan ogohlantiradi; paket o'chirilsa faqat uning kameralari o'chadi; eski (v2) ilova bazasi UZ paketi sifatida saqlanib qoladi; CI'da Overpass'dan UZ importi o'tadi.
 
 ## Bosqich 8 — Admin panel

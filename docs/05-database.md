@@ -35,6 +35,7 @@ CREATE TABLE cameras (
   osm_id        BIGINT NULL UNIQUE,
   region        VARCHAR(32) NULL,               -- viloyat kodi (statistika)
   country       CHAR(2) NULL,                   -- paket (04 §3.2a); NULL = hech bir paketda emas
+  osm_area      VARCHAR(8) NULL,                -- qaysi OSM import hududidan kelgan (02 §3)
   version       INT UNSIGNED NOT NULL,          -- oxirgi o'zgargan global versiya
   last_positive_at DATETIME NULL,
   created_at    DATETIME NOT NULL,

@@ -40,14 +40,14 @@ Har bir doimiy obyekt maydonlari: `lat`, `lng`, `heading` (kamera nazorat qiladi
 
 ## 3. Manba A — OpenStreetMap importi
 
-- Cron `osm-import`, tunda har 10 daqiqada (02:00–04:50), har safar **bitta hudud**: eng uzoq vaqt yangilanmagan (`osm_imports`). Hudud = mamlakat (`COUNTRIES` sozlamasi, standart `UZ,RU,KZ,KG,TJ`) yoki katta mamlakatning bo'lagi: Rossiya uzunlik bo'yicha 10 bo'lakka bo'linadi, aks holda Overpass javobi va birlashtirish 50 s (04 §1) va shared hosting xotirasiga sig'maydi. Hudud kuniga ko'pi bilan 1 marta yangilanadi; xato bo'lsa 30 daqiqadan keyin qayta.
-- Overpass so'rovi (mamlakat chegarasi `area["ISO3166-1"="<cc>"]`, bo'lak uchun qo'shimcha bbox):
+- Cron `osm-import`, tunda har 10 daqiqada (02:00–04:50), har safar **bitta hudud**: eng uzoq vaqt yangilanmagan (`osm_imports`). Hudud = mamlakat (`COUNTRIES` sozlamasi, standart `UZ,RU,KZ,KG,TJ`) yoki katta mamlakatning bo'lagi: Rossiya federatsiya subyektlari guruhlariga (`ISO3166-2`, 10 guruh: Moskva, Moskva viloyati, ... Uzoq Sharq) bo'linadi: butun Rossiya chegarasi bo'yicha Overpass so'rovi 45 s ga sig'maydi (CI'da tekshirildi), birlashtirish ham 50 s (04 §1) va shared hosting xotirasiga sig'maydi. Hudud kuniga ko'pi bilan 1 marta yangilanadi; xato bo'lsa 30 daqiqadan keyin qayta.
+- Overpass so'rovi (mamlakat chegarasi `area["ISO3166-1"="<cc>"]`, guruh uchun `area["ISO3166-2"~"^(RU-MOW|...)$"]`):
   - `node["highway"="speed_camera"]`
   - `relation["type"="enforcement"]["enforcement"~"maxspeed|average_speed|traffic_signals"]` (+ `device`, `from`, `to` a'zolari)
 - Xaritalash: `maxspeed` → `speed_limit`, `direction` → `heading`, `enforcement=average_speed` → `AVG_START`/`AVG_END` juftligi + `avg_sections` yozuvi.
 - Birlashtirish: mavjud nuqtadan **25 m** ichida va yo'nalishi ±45° bo'lsa — yangilash, aks holda yangi nomzod.
 - Boshlang'ich ishonch: `0.70` → keyingi `score` ishida ACTIVE. OSM'dagi kameralarni xaritachilar qo'lda kiritgan va ular odatda to'g'ri; `0.60` bilan boshlansa, yangi serverda baza kamida 5 kun bo'sh turardi (kunlik `+0.02`). Xato nuqtalar "Yo'q" ovozlari (§6.2) va OSM'dan yo'qolish jarimasi bilan tushadi.
-- OSM'dan yo'qolgan nuqta darhol o'chirilmaydi: `-0.10` jarima, keyin odatdagi tasdiqlash jarayoni. "Yo'qolgan" faqat shu hudud ichida tekshiriladi (mamlakat + bo'lak bbox).
+- OSM'dan yo'qolgan nuqta darhol o'chirilmaydi: `-0.10` jarima, keyin odatdagi tasdiqlash jarayoni. "Yo'qolgan" faqat shu hududdan kelgan obyektlar orasida tekshiriladi (`cameras.osm_area`).
 - Har obyektning `country` maydoni bor: OSM'dan kelganda hudud mamlakati; haydovchi xabari yoki passiv nomzodda — ~50 km ichidagi eng yaqin kameraning mamlakati, u ham bo'lmasa taxminiy bbox. Mijozga baza mamlakat bo'yicha paketlarda beriladi (04 §3.2a).
 
 ## 4. Manba B — Haydovchilar yuborgan nuqtalar
