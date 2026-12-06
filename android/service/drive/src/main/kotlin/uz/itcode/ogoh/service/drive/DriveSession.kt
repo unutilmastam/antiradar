@@ -23,6 +23,7 @@ import uz.itcode.ogoh.data.cameras.CameraRepository
 import uz.itcode.ogoh.data.cameras.LiveLayer
 import uz.itcode.ogoh.data.reports.ReportRepository
 import uz.itcode.ogoh.data.reports.ReportSource
+import uz.itcode.ogoh.data.reports.TelemetryRepository
 import uz.itcode.ogoh.data.reports.VoteTarget
 import uz.itcode.ogoh.engine.alert.AlertEngine
 import uz.itcode.ogoh.engine.alert.CameraIndex
@@ -34,11 +35,14 @@ import uz.itcode.ogoh.service.drive.simulation.Scenario
  * Runs inside `DriveService`; screens and the notification only read [state].
  */
 @Singleton
+// Hilt constructor: one parameter per collaborator of the pipeline, none of them optional.
+@Suppress("LongParameterList")
 class DriveSession @Inject constructor(
     private val location: LocationRepository,
     private val cameras: CameraRepository,
     private val live: LiveLayer,
     private val reports: ReportRepository,
+    private val telemetry: TelemetryRepository,
     private val settings: SettingsRepository,
     private val audio: AlertAudio,
 ) {
@@ -50,6 +54,8 @@ class DriveSession @Inject constructor(
     private var settingsJob: Job? = null
     private val verify = VerifyDriver()
     private var verifyEnabled = true
+    private val passive = PassiveRecorder(telemetry) { point -> cameras.index.value.hasActiveCameraNear(point) }
+    private var telemetryEnabled = true
     private var scope: CoroutineScope? = null
     private var scenarioIndex: CameraIndex? = null
     private var wasSimulating = false
@@ -71,6 +77,8 @@ class DriveSession @Inject constructor(
                 val nowMs = location.now()
                 val frame = engine.update(state, nowMs, index)
                 val prompt = verify.onFix(state.fix, nowMs, index, live.snapshot.value, verifyEnabled)
+                // Simulated drives must never reach the server as braking data.
+                if (telemetryEnabled && !simulating) state.fix?.let(passive::onFix)
                 audio.onEvents(frame.events)
                 gps.onStatus(state.status)?.let(audio::play)
                 _state.value = DriveState(
@@ -91,7 +99,12 @@ class DriveSession @Inject constructor(
             combine(location.state, location.simulating) { state, simulating -> state.fix.takeUnless { simulating } }
                 .collect { fix -> fix?.let { live.onPosition(it.point, location.now()) } }
         }
-        settingsJob = scope.launch { settings.settings.collect { verifyEnabled = it.verifyPrompts } }
+        settingsJob = scope.launch {
+            settings.settings.collect {
+                verifyEnabled = it.verifyPrompts
+                telemetryEnabled = it.telemetry
+            }
+        }
     }
 
     fun stop() {
@@ -104,6 +117,7 @@ class DriveSession @Inject constructor(
         settingsJob = null
         live.reset()
         verify.reset()
+        passive.endTrip(send = telemetryEnabled)
         engine.reset()
         _state.value = DriveState(muted = audio.muted)
     }
