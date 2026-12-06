@@ -23,10 +23,13 @@ internal class Relative(
     companion object {
         private const val RAD = Math.PI / 180.0
 
-        fun of(car: GeoPoint, headingDeg: Double, camera: Camera): Relative {
-            val distance = GeoMath.distanceM(car, camera.point)
-            val delta = GeoMath.angleDiff(headingDeg, GeoMath.bearingDeg(car, camera.point))
-            val cameraDiff = camera.headingDeg?.let { abs(GeoMath.angleDiff(it.toDouble(), headingDeg)) }
+        fun of(car: GeoPoint, headingDeg: Double, camera: Camera): Relative =
+            of(car, headingDeg, camera.point, camera.headingDeg)
+
+        fun of(car: GeoPoint, headingDeg: Double, point: GeoPoint, watchesDeg: Int?): Relative {
+            val distance = GeoMath.distanceM(car, point)
+            val delta = GeoMath.angleDiff(headingDeg, GeoMath.bearingDeg(car, point))
+            val cameraDiff = watchesDeg?.let { abs(GeoMath.angleDiff(it.toDouble(), headingDeg)) }
             return Relative(
                 distance = distance,
                 along = distance * cos(delta * RAD),
