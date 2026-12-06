@@ -24,6 +24,8 @@ style:
   UnusedPrivateMember:
     ignoreAnnotated: ['Preview']
   MagicNumber:
+    # Enum entries carry protocol codes (BLE commands, OTA ops).
+    ignoreEnums: true
     # Token tables in the design system are numbers by nature.
     excludes: ['**/test/**', '**/*.kts', '**/core/designsystem/**']
 
