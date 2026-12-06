@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Sozlamalar</string>
+    <string name="settings_back">Orqaga</string>
+    <string name="settings_section_cameras">Kameralar</string>
+    <string name="settings_section_data">Ma\'lumotlar</string>
+    <string name="settings_packs">Kamera bazalari</string>
+    <string name="settings_telemetry">Bazani yaxshilashga yordam berish</string>
+    <string name="settings_telemetry_hint">Sekinlashish joylari nomsiz yuboriladi</string>
+    <string name="settings_verify">Tasdiqlash so\'rovlari</string>
+    <string name="settings_verify_hint">Kamera bor-yo\'qligini so\'rash</string>
+
+    <string name="packs_title">Kamera bazalari</string>
+    <string name="packs_hint">Yuklangan bazalar telefonda saqlanadi va internetsiz ishlaydi.</string>
+    <string name="packs_download">Yuklash</string>
+    <string name="packs_remove">O\'chirish</string>
+    <string name="packs_update_all">Hammasini yangilash</string>
+    <string name="packs_downloading">Yuklanmoqda</string>
+    <string name="packs_installed">Yuklangan · %1$s</string>
+    <string name="packs_installed_now">Yuklangan</string>
+    <string name="packs_waiting">Internet kutilmoqda</string>
+    <string name="packs_not_installed">Yuklanmagan</string>
+    <string name="packs_here">Siz shu yerdasiz</string>
+    <string name="packs_size">Kameralar: %1$s · %2$s</string>
+    <string name="packs_offline">Internet yo\'q. Saqlangan bazalar ishlashda davom etadi.</string>
+    <string name="packs_last_one">Kamida bitta baza qoladi</string>
+    <string name="packs_empty">Ro\'yxat internet bilan olinadi</string>
+    <string name="size_kb">%1$s KB</string>
+    <string name="size_mb">%1$s MB</string>
+
+    <string name="region_uz">O\'zbekiston</string>
+    <string name="region_ru">Rossiya</string>
+    <string name="region_kz">Qozog\'iston</string>
+    <string name="region_kg">Qirg\'iziston</string>
+    <string name="region_tj">Tojikiston</string>
+    <string name="region_tm">Turkmaniston</string>
+</resources>

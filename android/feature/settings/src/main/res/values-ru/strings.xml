@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_back">Назад</string>
+    <string name="settings_section_cameras">Камеры</string>
+    <string name="settings_section_data">Данные</string>
+    <string name="settings_packs">Базы камер</string>
+    <string name="settings_telemetry">Помогать улучшать базу</string>
+    <string name="settings_telemetry_hint">Места торможения отправляются анонимно</string>
+    <string name="settings_verify">Запросы подтверждения</string>
+    <string name="settings_verify_hint">Спрашивать, есть ли камера</string>
+
+    <string name="packs_title">Базы камер</string>
+    <string name="packs_hint">Загруженные базы хранятся на телефоне и работают без интернета.</string>
+    <string name="packs_download">Загрузить</string>
+    <string name="packs_remove">Удалить</string>
+    <string name="packs_update_all">Обновить все</string>
+    <string name="packs_downloading">Загрузка</string>
+    <string name="packs_installed">Загружена · %1$s</string>
+    <string name="packs_installed_now">Загружена</string>
+    <string name="packs_waiting">Ожидание интернета</string>
+    <string name="packs_not_installed">Не загружена</string>
+    <string name="packs_here">Вы здесь</string>
+    <string name="packs_size">Камер: %1$s · %2$s</string>
+    <string name="packs_offline">Нет интернета. Сохранённые базы продолжают работать.</string>
+    <string name="packs_last_one">Остаётся хотя бы одна база</string>
+    <string name="packs_empty">Список загружается через интернет</string>
+    <string name="size_kb">%1$s КБ</string>
+    <string name="size_mb">%1$s МБ</string>
+
+    <string name="region_uz">Узбекистан</string>
+    <string name="region_ru">Россия</string>
+    <string name="region_kz">Казахстан</string>
+    <string name="region_kg">Кыргызстан</string>
+    <string name="region_tj">Таджикистан</string>
+    <string name="region_tm">Туркменистан</string>
+</resources>

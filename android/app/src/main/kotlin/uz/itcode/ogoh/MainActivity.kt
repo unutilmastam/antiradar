@@ -97,25 +97,40 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(Unit) { startDriveService() }
         KeepScreenOn()
         val state by session.state.collectAsState()
-        var showMap by rememberSaveable { mutableStateOf(false) }
+        var screen by rememberSaveable { mutableStateOf(Screen.DRIVE) }
         val report = remember { ReportState() }
+        val scope = rememberCoroutineScope()
+        val packs = remember { PacksController(applicationContext, cameras, scope) }
         val actions = remember {
             DriveActions(
                 onToggleMute = session::toggleMute,
                 onRetrySync = { CameraSyncWorker.schedule(applicationContext) },
-                onOpenMap = { showMap = true },
+                onOpenMap = { screen = Screen.MAP },
+                onOpenSettings = { screen = Screen.SETTINGS },
                 // Position, heading and speed are taken at the tap, not when a tile is chosen.
                 onReport = { session.state.value.location.fix?.let(report::open) },
                 onVerify = session::answerVerify,
             )
         }
         Box(Modifier.fillMaxSize().background(OgohTheme.colors.bgBase).safeDrawingPadding()) {
-            if (showMap) {
-                BackHandler { showMap = false }
-                DriveMap(state, settings) { showMap = false }
-            } else {
-                DriveScreen(DriveUi.from(state), actions)
-                ReportHost(report, session)
+            when (screen) {
+                Screen.DRIVE -> {
+                    DriveScreen(DriveUi.from(state), actions)
+                    ReportHost(report, session)
+                }
+                Screen.MAP -> {
+                    BackHandler { screen = Screen.DRIVE }
+                    DriveMap(state, settings) { screen = Screen.DRIVE }
+                }
+                else -> SettingsHost(
+                    screen = screen,
+                    navigate = { screen = it },
+                    settings = settings,
+                    store = this@MainActivity.settings,
+                    cameras = cameras,
+                    packs = packs,
+                    position = state.location.fix?.point,
+                )
             }
         }
     }
