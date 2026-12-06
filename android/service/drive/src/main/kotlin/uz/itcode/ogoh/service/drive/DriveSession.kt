@@ -50,7 +50,7 @@ class DriveSession @Inject constructor(
     laserClient: LaserClient,
 ) {
     private val engine = AlertEngine()
-    private val laser = LaserDriver(
+    private val laser: LaserDriver = LaserDriver(
         laserClient,
         engine.laser,
         audio,
