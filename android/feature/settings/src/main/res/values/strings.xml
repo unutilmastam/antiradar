@@ -39,4 +39,15 @@
     <string name="settings_module_none">Modul qo\'shilmagan</string>
     <string name="settings_module_connected">Ulangan</string>
     <string name="settings_module_disconnected">Ulanmagan</string>
+    <string name="settings_section_app">Ilova</string>
+    <string name="settings_version">Versiya %1$s</string>
+    <string name="settings_update_unknown">Yangilanish tekshirilmagan</string>
+    <string name="settings_update_current">Oxirgi versiya</string>
+    <string name="settings_update_available">Yangi versiya: %1$s</string>
+    <string name="settings_update_downloading">Yuklanmoqda: %1$d%%</string>
+    <string name="settings_update_installing">O\'rnatishni tasdiqlang</string>
+    <string name="settings_update_failed">Yangilab bo\'lmadi, qayta urinib ko\'ring</string>
+    <string name="settings_update_check">Tekshirish</string>
+    <string name="settings_update_install">O\'rnatish</string>
+    <string name="settings_privacy">Maxfiylik siyosati</string>
 </resources>

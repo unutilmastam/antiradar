@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
+import uz.itcode.ogoh.core.designsystem.component.OgohButton
+import uz.itcode.ogoh.core.designsystem.component.OgohButtonSize
+import uz.itcode.ogoh.core.designsystem.component.OgohButtonVariant
 import uz.itcode.ogoh.core.designsystem.component.OgohListChevron
 import uz.itcode.ogoh.core.designsystem.component.OgohListItem
 import uz.itcode.ogoh.core.designsystem.component.OgohSectionHeader
@@ -21,7 +24,25 @@ data class SettingsUi(
     val verifyPrompts: Boolean,
     /** Laser module: null when none is paired, else whether it is connected now. */
     val moduleConnected: Boolean? = null,
+    val app: AppVersionRow = AppVersionRow("", AppUpdateUi.Unknown),
 )
+
+/** "Ilova" section: installed version and the self-update (01 §2.6). */
+data class AppVersionRow(val installed: String, val update: AppUpdateUi)
+
+sealed interface AppUpdateUi {
+    data object Unknown : AppUpdateUi
+
+    data object Current : AppUpdateUi
+
+    data class Available(val version: String) : AppUpdateUi
+
+    data class Downloading(val percent: Int) : AppUpdateUi
+
+    data object Installing : AppUpdateUi
+
+    data object Failed : AppUpdateUi
+}
 
 data class SettingsActions(
     val onBack: () -> Unit,
@@ -29,6 +50,9 @@ data class SettingsActions(
     val onOpenModule: () -> Unit,
     val onTelemetry: (Boolean) -> Unit,
     val onVerifyPrompts: (Boolean) -> Unit,
+    val onCheckUpdate: () -> Unit,
+    val onInstallUpdate: () -> Unit,
+    val onOpenPrivacy: () -> Unit,
 )
 
 @Composable
@@ -75,7 +99,44 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions) {
             ui.verifyPrompts,
             actions.onVerifyPrompts,
         )
+        OgohSectionHeader(stringResource(R.string.settings_section_app))
+        AppVersionItem(ui.app, actions)
+        OgohListItem(
+            title = stringResource(R.string.settings_privacy),
+            onClick = actions.onOpenPrivacy,
+            trailing = { OgohListChevron() },
+        )
     }
+}
+
+@Composable
+private fun AppVersionItem(row: AppVersionRow, actions: SettingsActions) {
+    val update = row.update
+    val status = when (update) {
+        AppUpdateUi.Unknown -> stringResource(R.string.settings_update_unknown)
+        AppUpdateUi.Current -> stringResource(R.string.settings_update_current)
+        is AppUpdateUi.Available -> stringResource(R.string.settings_update_available, update.version)
+        is AppUpdateUi.Downloading -> stringResource(R.string.settings_update_downloading, update.percent)
+        AppUpdateUi.Installing -> stringResource(R.string.settings_update_installing)
+        AppUpdateUi.Failed -> stringResource(R.string.settings_update_failed)
+    }
+    val install = update is AppUpdateUi.Available || update == AppUpdateUi.Failed
+    val busy = update is AppUpdateUi.Downloading || update == AppUpdateUi.Installing
+    OgohListItem(
+        title = stringResource(R.string.settings_version, row.installed),
+        subtitle = status,
+        trailing = {
+            OgohButton(
+                text = stringResource(
+                    if (install) R.string.settings_update_install else R.string.settings_update_check,
+                ),
+                onClick = if (install) actions.onInstallUpdate else actions.onCheckUpdate,
+                variant = if (install) OgohButtonVariant.Primary else OgohButtonVariant.Ghost,
+                size = OgohButtonSize.Small,
+                enabled = !busy,
+            )
+        },
+    )
 }
 
 @Composable
