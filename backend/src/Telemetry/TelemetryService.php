@@ -13,7 +13,7 @@ use PDO;
 use PDOException;
 
 /**
- * POST /v1/telemetry/brake and /passes (docs/04-backend-api.md §3.7). A bad body is a 400; a
+ * POST /v1/telemetry/brake, /passes and /laser-raw (docs/04-backend-api.md §3.7). A bad body is a 400; a
  * single out-of-range record inside a good body is dropped. Batches are idempotent by client_id.
  */
 final class TelemetryService
@@ -24,6 +24,9 @@ final class TelemetryService
     private const UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/';
     private const KEY = '/^([0-9b-hjkmnp-z]{7}):([0-7])$/';
     private const MAX_PASSES_PER_CELL = 1000;
+    public const MAX_LASER_PACKETS = 200;
+    private const LASER_IPI_MIN = 4;
+    private const LASER_IPI_MAX = 120;
 
     public function __construct(private readonly PDO $pdo)
     {
@@ -99,6 +102,66 @@ final class TelemetryService
 
             return count($valid);
         });
+    }
+
+    /**
+     * Learning-mode packets of a lab device (08 §3.5); the caller checks devices.lab.
+     *
+     * @param mixed $body parsed JSON
+     * @return array{accepted: int}
+     */
+    public function laserRaw(string $deviceId, mixed $body, DateTimeImmutable $now): array
+    {
+        $clientId = self::clientId($body);
+        $packets = is_array($body) ? ($body['packets'] ?? null) : null;
+        if (!is_array($packets) || !array_is_list($packets) || $packets === []) {
+            throw new InvalidArgumentException('packets must be a list of 1..' . self::MAX_LASER_PACKETS);
+        }
+        if (count($packets) > self::MAX_LASER_PACKETS) {
+            throw new InvalidArgumentException('packets must be a list of 1..' . self::MAX_LASER_PACKETS);
+        }
+        $rows = array_values(array_filter(array_map(fn (mixed $p): ?array => self::laserPacket($p, $now), $packets)));
+
+        $store = function () use ($rows, $clientId, $deviceId, $now): int {
+            $insert = $this->pdo->prepare(
+                'INSERT INTO laser_raw (client_id, device_id, sensor, captured_at, pulses, ipi_us, created_at)'
+                . ' VALUES (?, ?, ?, ?, ?, ?, ?)',
+            );
+            foreach ($rows as $r) {
+                $insert->execute([
+                    $clientId, $deviceId, $r['sensor'], gmdate('Y-m-d H:i:s', $r['t']), count($r['ipi']) + 1,
+                    json_encode($r['ipi'], JSON_THROW_ON_ERROR), $now->format('Y-m-d H:i:s'),
+                ]);
+            }
+
+            return count($rows);
+        };
+
+        return $this->once($clientId, $deviceId, 'laser', $now, $store);
+    }
+
+    /** @return array{t: int, sensor: int, ipi: list<int>}|null */
+    private static function laserPacket(mixed $p, DateTimeImmutable $now): ?array
+    {
+        if (!is_array($p) || !is_int($p['t'] ?? null) || !in_array($p['sensor'] ?? null, [0, 1], true)) {
+            return null;
+        }
+        $ipi = $p['ipi_us'] ?? null;
+        if (!is_array($ipi) || !array_is_list($ipi)) {
+            return null;
+        }
+        $n = count($ipi);
+        $valid = $n >= self::LASER_IPI_MIN && $n <= self::LASER_IPI_MAX
+            && $p['t'] <= $now->getTimestamp() + 3600 && $p['t'] >= $now->getTimestamp() - self::MAX_AGE_S;
+        $values = [];
+        foreach ($ipi as $value) {
+            if (!is_int($value) || $value < 1 || $value > 65535) {
+                return null;
+            }
+            $values[] = $value;
+        }
+
+        return $valid ? ['t' => $p['t'], 'sensor' => (int) $p['sensor'], 'ipi' => $values] : null;
     }
 
     /**

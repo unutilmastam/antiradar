@@ -33,6 +33,11 @@ final class ApiException extends HttpSpecializedException
         return new self($request, 429, 'rate_limited', 'Too many requests', $retryAfter);
     }
 
+    public static function forbidden(ServerRequestInterface $request, string $code, string $message): self
+    {
+        return new self($request, 403, $code, $message);
+    }
+
     public static function unauthorized(ServerRequestInterface $request, string $message): self
     {
         return new self($request, 401, 'unauthorized', $message);

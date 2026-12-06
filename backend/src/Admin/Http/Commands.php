@@ -70,18 +70,19 @@ final class Commands
         }
     }
 
-    /** POST /admin/devices with id and blocked=0|1 */
+    /** POST /admin/devices with id and blocked=0|1 or lab=0|1 (laser learning device, 08 §3.5) */
     public function device(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
         $form = self::form($request);
         $id = $form['id'] ?? '';
-        $blocked = ($form['blocked'] ?? '') === '1' ? 1 : 0;
-        $update = $this->pdo->prepare('UPDATE devices SET blocked = ? WHERE id = ?');
-        $update->execute([$blocked, $id]);
+        [$column, $names] = isset($form['lab']) ? ['lab', ['lab_off', 'lab_on']] : ['blocked', ['unblock', 'block']];
+        $value = ($form[$column] ?? '') === '1' ? 1 : 0;
+        $update = $this->pdo->prepare("UPDATE devices SET {$column} = ? WHERE id = ?");
+        $update->execute([$value, $id]);
         if ($update->rowCount() > 0) {
             (new Audit($this->pdo))->log(
                 AdminAuthMiddleware::admin($request)['id'],
-                $blocked === 1 ? 'block' : 'unblock',
+                $names[$value],
                 'device:' . $id,
                 [],
                 $this->clock->now(),

@@ -14,6 +14,7 @@ use Ogoh\Action\RegisterDeviceAction;
 use Ogoh\Action\ReportAction;
 use Ogoh\Action\SnapshotAction;
 use Ogoh\Action\TelemetryBrakeAction;
+use Ogoh\Action\TelemetryLaserRawAction;
 use Ogoh\Action\TelemetryPassesAction;
 use Ogoh\Action\VoteAction;
 use Ogoh\Admin\AdminAuthMiddleware;
@@ -74,6 +75,7 @@ final class AppFactory
                 $signed->post('/votes', VoteAction::class);
                 $signed->post('/telemetry/brake', TelemetryBrakeAction::class);
                 $signed->post('/telemetry/passes', TelemetryPassesAction::class);
+                $signed->post('/telemetry/laser-raw', TelemetryLaserRawAction::class);
             })->add(HmacAuthMiddleware::class);
         });
 

@@ -235,6 +235,29 @@ final class AdminPanelTest extends DatabaseTestCase
         );
     }
 
+    public function testLabFlagForLaserRecordings(): void
+    {
+        $this->pdo->exec(
+            'INSERT INTO devices (id, install_id, secret_enc, platform, created_at, last_seen_at)'
+            . " VALUES ('dev000000000000000000003', 'i-3', 'x', 'android', NOW(), NOW())",
+        );
+        [$token, $csrf] = $this->sessionWithCsrf();
+
+        $form = ['id' => 'dev000000000000000000003', 'lab' => '1', '_csrf' => $csrf];
+        $this->request('POST', '/admin/devices', $form, $token);
+
+        self::assertSame(
+            [1, 0, 'lab_on'],
+            [
+                (int) Sql::query($this->pdo, 'SELECT lab FROM devices')->fetchColumn(),
+                (int) Sql::query($this->pdo, 'SELECT blocked FROM devices')->fetchColumn(),
+                Sql::query($this->pdo, 'SELECT action FROM audit_log')->fetchColumn(),
+            ],
+        );
+        $page = (string) $this->request('GET', '/admin/devices', null, $token)->getBody();
+        self::assertStringContainsString('Sinov qurilmasi', $page);
+    }
+
     public function testLogoutEndsTheSession(): void
     {
         [$token, $csrf] = $this->sessionWithCsrf();

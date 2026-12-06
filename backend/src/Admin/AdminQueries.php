@@ -124,7 +124,7 @@ final class AdminQueries
     public function devices(bool $blockedOnly): array
     {
         return $this->all(
-            'SELECT d.id, d.trust, d.platform, d.model, d.app_version, d.blocked, d.last_seen_at,'
+            'SELECT d.id, d.trust, d.platform, d.model, d.app_version, d.blocked, d.lab, d.last_seen_at,'
             . ' (SELECT COUNT(*) FROM reports r WHERE r.device_id = d.id) AS reports,'
             . ' (SELECT COUNT(*) FROM votes v WHERE v.device_id = d.id) AS votes FROM devices d'
             . ($blockedOnly ? ' WHERE d.blocked = 1' : '')
