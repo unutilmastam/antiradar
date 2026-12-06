@@ -63,6 +63,8 @@ data class OgohDimens(
     val actionBarHeight: Dp,
     /** Square map controls (07 §7): locate, and +/− on head units. */
     val mapControl: Dp,
+    /** Report sheet tile height (07 §5); tiles are spaced by [itemGap]. */
+    val reportTile: Dp,
 ) {
     companion object {
         private val MinCompactTouch = 56.dp
@@ -91,6 +93,7 @@ data class OgohDimens(
             sheetSideWidth = 440.dp,
             actionBarHeight = 88.dp,
             mapControl = 56.dp,
+            reportTile = 112.dp,
         )
 
         val HeadUnit = OgohDimens(
@@ -117,6 +120,7 @@ data class OgohDimens(
             sheetSideWidth = 440.dp,
             actionBarHeight = 96.dp,
             mapControl = 72.dp,
+            reportTile = 136.dp,
         )
 
         fun forProfile(profile: DeviceProfile): OgohDimens = when {
@@ -145,6 +149,7 @@ data class OgohDimens(
                 sheetSideWidth = sheetSideWidth * s,
                 actionBarHeight = actionBarHeight * s,
                 mapControl = max(mapControl * s, MinCompactTouch),
+                reportTile = max(reportTile * s, MinCompactTouch),
             )
         }
     }

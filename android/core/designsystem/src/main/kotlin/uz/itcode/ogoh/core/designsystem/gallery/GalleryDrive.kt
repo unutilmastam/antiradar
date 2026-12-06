@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -17,9 +16,12 @@ import uz.itcode.ogoh.core.designsystem.component.AlertLevel
 import uz.itcode.ogoh.core.designsystem.component.AverageSpeedPanel
 import uz.itcode.ogoh.core.designsystem.component.LaserAlertCard
 import uz.itcode.ogoh.core.designsystem.component.OgohSheet
+import uz.itcode.ogoh.core.designsystem.component.ReportOption
+import uz.itcode.ogoh.core.designsystem.component.ReportPanel
 import uz.itcode.ogoh.core.designsystem.component.UpcomingItem
 import uz.itcode.ogoh.core.designsystem.component.UpcomingList
 import uz.itcode.ogoh.core.designsystem.component.VerifyPrompt
+import uz.itcode.ogoh.core.designsystem.icon.labelRes
 import uz.itcode.ogoh.core.designsystem.theme.OgohTheme
 import uz.itcode.ogoh.core.model.CameraType
 
@@ -69,7 +71,7 @@ internal fun VerifySection() {
     VerifyPrompt(CameraType.MOBILE_RADAR, remaining = 0.6f, onYes = {}, onNo = {})
 }
 
-private val SheetDemoHeight = 360.dp
+private val SheetDemoHeight = 440.dp
 
 @Composable
 internal fun SheetSection() {
@@ -80,10 +82,14 @@ internal fun SheetSection() {
             .background(OgohTheme.colors.bgBase),
     ) {
         OgohSheet(visible = true, onDismissRequest = {}) {
-            BasicText(
-                stringResource(R.string.gallery_sample_sheet_title),
-                style = OgohTheme.type.title.copy(color = OgohTheme.colors.textPrimary),
+            val options = listOf(
+                CameraType.MOBILE_RADAR,
+                CameraType.SPEED_FIXED,
+                CameraType.POLICE_POST,
+                CameraType.LANE,
             )
+                .map { ReportOption(it, stringResource(it.labelRes)) }
+            ReportPanel(stringResource(R.string.gallery_sample_sheet_title), remaining = 0.7f, options, onPick = {})
         }
     }
 }
