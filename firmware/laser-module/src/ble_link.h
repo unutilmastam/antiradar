@@ -15,7 +15,7 @@ struct LinkHandlers {
   void (*onDisconnect)() = nullptr;
 };
 
-namespace link {
+namespace ble {
 
 void begin(const char* name, const ogoh::Config& config, const LinkHandlers& handlers);
 bool connected();
@@ -25,4 +25,4 @@ void sendStatus(const uint8_t* data, size_t len);
 void sendRaw(const uint8_t* data, size_t len);
 void setConfig(const ogoh::Config& config);
 
-}  // namespace link
+}  // namespace ble

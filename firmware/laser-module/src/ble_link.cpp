@@ -2,7 +2,7 @@
 
 #include <NimBLEDevice.h>
 
-namespace link {
+namespace ble {
 
 namespace {
 
@@ -138,4 +138,4 @@ void setConfig(const ogoh::Config& value) {
   config->setValue(out, sizeof(out));
 }
 
-}  // namespace link
+}  // namespace ble

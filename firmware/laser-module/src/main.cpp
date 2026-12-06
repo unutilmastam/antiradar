@@ -119,8 +119,8 @@ void onDisconnect() {
 void sendEvent(ogoh::EventType type, uint8_t sensor, uint16_t prfHz, uint16_t pulses) {
   uint8_t out[ogoh::kEventSize];
   ogoh::encodeEvent(out, type, sensor, threshold.level(), prfHz, pulses, millis());
-  if (link::connected()) {
-    link::sendEvent(out, sizeof(out));
+  if (ble::connected()) {
+    ble::sendEvent(out, sizeof(out));
   }
   if (type == ogoh::EventType::kLaser || type == ogoh::EventType::kTest) {
     alertUntilMs = millis() + kAlertLightMs;
@@ -138,7 +138,7 @@ void sendStatus() {
   const int8_t temp = static_cast<int8_t>(temperatureRead());
   uint8_t out[ogoh::kStatusSize];
   ogoh::encodeStatus(out, flags, vinMv, temp, threshold.level(), kBuild);
-  link::sendStatus(out, sizeof(out));
+  ble::sendStatus(out, sizeof(out));
 }
 
 void analyse(uint32_t nowUs) {
@@ -156,12 +156,12 @@ void analyse(uint32_t nowUs) {
     if (d.event) {
       sendEvent(d.type, s.id, d.prfHz, d.pulses);
     }
-    if (d.raw && link::connected()) {
+    if (d.raw && ble::connected()) {
       uint8_t raw[256];
-      const size_t len = ogoh::encodeRaw(raw, std::min(sizeof(raw), link::maxPayload()), s.id, millis(), window,
+      const size_t len = ogoh::encodeRaw(raw, std::min(sizeof(raw), ble::maxPayload()), s.id, millis(), window,
                                          d.rawPacket.first, d.rawPacket.pulses);
       if (len > 0) {
-        link::sendRaw(raw, len);
+        ble::sendRaw(raw, len);
       }
     }
   }
@@ -173,13 +173,13 @@ void indicate(uint32_t nowMs) {
   const bool alert = static_cast<int32_t>(alertUntilMs - nowMs) > 0;
   if (alert) {
     setLed((nowMs / 100) % 2 == 0);
-  } else if (link::connected()) {
+  } else if (ble::connected()) {
     setLed(true);
   } else {
     setLed((nowMs / 1000) % 2 == 0);
   }
   // Buzzer only without a phone: the app has its own sound (§2.2 "Indikator").
-  setBuzzer(alert && config.buzzer == 1 && !link::connected() && (nowMs / 150) % 2 == 0);
+  setBuzzer(alert && config.buzzer == 1 && !ble::connected() && (nowMs / 150) % 2 == 0);
 }
 
 }  // namespace
@@ -218,7 +218,7 @@ void setup() {
   handlers.onOtaControl = onOtaControl;
   handlers.onOtaData = onOtaData;
   handlers.onDisconnect = onDisconnect;
-  link::begin(name, config, handlers);
+  ble::begin(name, config, handlers);
 }
 
 void loop() {
@@ -231,7 +231,7 @@ void loop() {
     testRequested = false;
     sendEvent(ogoh::EventType::kTest, 0, 0, 0);
   }
-  if (link::connected() && nowMs - lastStatusMs >= kStatusMs) {
+  if (ble::connected() && nowMs - lastStatusMs >= kStatusMs) {
     lastStatusMs = nowMs;
     sendStatus();
   }
