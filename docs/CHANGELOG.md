@@ -1,5 +1,13 @@
 # Changelog
 
+## Bosqich 9 — Laser modul (2026-12-06)
+- Firmware (ESP32-C3, `ogoh-laser.bin` CI artifakti): impuls yig'ish, klassifikator (8+ impuls, PRF 100 Hz–5 kHz, CV ≤ 0.15, lampa miltillashi va IR pult rad etiladi), avto-porog, NimBLE GATT, BLE orqali OTA (SHA-256 tekshiruvi). Sintetik simulyatsiya: 1 soat shovqin → 0 soxta LASER, birinchi hodisa ≤ 200 ms.
+- Android `hw:laser`: protokol kodeki, GATT navbati, avtomatik qayta ulanish, OTA. Lazer ogohlantirishi darhol: qizil chiziq, "Lazer" kartochkasi, uzluksiz ton, 6 s va har paketda uzayadi.
+- Haqiqiy lazer hodisasi `MOBILE_RADAR` (`source=laser`) sifatida xabar qilinadi: GPS ≤ 30 m, 300 m / 5 daqiqada bir marta, TEST va simulyatsiyadan emas. "Lazer modul uzildi/ulandi" ovozi.
+- "Laser modul" ekrani: qidirish, juftlash, sezgirlik, kuchlanish, "Sinov signali", fayldan firmware yangilash, "Modulni unutish"; versiyaga 7 marta bosilsa o'rganish rejimi.
+- Backend: `POST /v1/telemetry/laser-raw` faqat lab qurilmalardan (admin panelda belgilanadi), yozuvlar outbox orqali 50 tadan.
+- Cheklovlar: stend, real shovqin va yo'l sinovlari apparat bilan hali o'tkazilmagan; overlay'da lazer alohida ko'rsatilmaydi.
+
 ## Bosqich 8 — Admin panel (2026-12-06)
 - `/admin`: login + parol + 2FA (TOTP, RFC 6238 vektorlari bilan tekshirilgan), IP bo'yicha 15 daqiqada 10 urinish, sessiya 12 soat (cookie `HttpOnly`/`Secure`/`SameSite=Strict`, bazada faqat xesh), har formada CSRF, qat'iy CSP.
 - Xarita (Leaflet, OSM): Faol/Eskirgan/Nomzod/Jonli qatlamlari; kamera sahifasi: ma'lumotlar, ishonch grafigi, ovozlar, xabarlar, signallar tarixi.
