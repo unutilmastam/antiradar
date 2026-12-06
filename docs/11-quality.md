@@ -51,8 +51,8 @@ Avto-start uchun tinglanadigan intentlar (vendor'ga qarab, hammasi `BootReceiver
 
 ## 5. Dala sinovi tartibi
 1. Marshrut tanlanadi (shahar + magistral, ≥ 50 km), unda ma'lum kameralar oldindan admin panelda belgilanadi.
-2. Debug build "Jurnal" rejimi: har ogohlantirish + GPS treki (faqat qurilmada, `files/fieldlog/`) yoziladi.
-3. Haydashdan keyin jurnal `fieldlog-export` orqali Telegram'ga ulashiladi va `docs/field-tests/YYYY-MM-DD-marshrut.md` hisobotiga aylantiriladi (Claude Code tahlil qiladi).
+2. **Sozlamalar → Sinov jurnali** yoqiladi (barcha buildlarda bor, standart o'chiq: magnitolalarda imzolangan release turadi). Har haydash uchun `files/fieldlog/YYYYMMDD-HHMMSS.csv` yoziladi: GPS treki (sekundiga 1 nuqta), har ogohlantirish hodisasi va "Ha"/"Yo'q" javoblari. Fayllar faqat qurilmada, serverga yuborilmaydi; oxirgi 30 tasi saqlanadi. Simulyatsiya yozilmaydi.
+3. Haydashdan keyin **"Jurnalni ulashish"** (Android ulashish oynasi) orqali Telegram'ga yuboriladi va `docs/field-tests/YYYY-MM-DD-marshrut.md` hisobotiga aylantiriladi (Claude Code tahlil qiladi; format `docs/field-tests/README.md` da).
 4. Har topilgan xato → simulyatsiya stsenariysi (S13, S14, …) sifatida qo'shiladi, shunda qaytmaydi.
 
 ### 5.1 Fon xizmati tekshiruvi (Bosqich 2 dan)
