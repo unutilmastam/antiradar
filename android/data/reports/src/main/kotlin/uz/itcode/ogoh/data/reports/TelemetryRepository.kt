@@ -1,7 +1,9 @@
 package uz.itcode.ogoh.data.reports
 
-import java.time.Instant
-import java.time.ZoneOffset
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -36,7 +38,10 @@ class TelemetryRepository @Inject constructor(
     /** Queues [cells] for today (UTC) and starts a send round: called when a trip ends. */
     fun recordPasses(cells: Map<String, Int>) {
         if (cells.isEmpty()) return
-        val day = Instant.ofEpochSecond(clock.nowSeconds()).atOffset(ZoneOffset.UTC).toLocalDate().toString()
+        // java.time needs API 26; head units start at 23.
+        val day = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT)
+            .apply { timeZone = TimeZone.getTimeZone("UTC") }
+            .format(Date(clock.nowSeconds() * MILLIS))
         val clientId = UUID.randomUUID().toString()
         val json = OutboxPayloads.passes(clientId, day, cells)
         scope.launch {
@@ -46,4 +51,8 @@ class TelemetryRepository @Inject constructor(
     }
 
     private fun now() = System.currentTimeMillis()
+
+    private companion object {
+        const val MILLIS = 1000L
+    }
 }
