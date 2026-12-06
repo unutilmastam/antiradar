@@ -7,9 +7,6 @@ plugins {
 android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
-        // Compose draws through RenderNode on recent SDKs: without the hardware PixelCopy mode
-        // Robolectric captures only the window background and every screenshot comes out empty.
-        unitTests.all { it.systemProperty("robolectric.pixelCopyRenderMode", "hardware") }
     }
 }
 

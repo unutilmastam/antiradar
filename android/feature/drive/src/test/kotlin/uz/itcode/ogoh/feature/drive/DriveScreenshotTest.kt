@@ -1,8 +1,12 @@
 package uz.itcode.ogoh.feature.drive
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onNodeWithTag
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
 import org.junit.Test
@@ -57,8 +61,13 @@ private fun ComposeContentTestRule.capture(device: String, state: String, dark: 
     val ui = DriveUi.from(DriveSamples.all.getValue(state))
     setContent {
         OgohTheme(darkTheme = dark, profile = profile, reduceMotion = true) {
-            DriveScreen(ui, DriveActions())
+            // Captured by tag like the gallery: onRoot() came out as the bare window background.
+            Box(Modifier.fillMaxSize().testTag(TAG)) {
+                DriveScreen(ui, DriveActions())
+            }
         }
     }
-    onRoot().captureRoboImage("src/test/screenshots/$device/${state}_${if (dark) "dark" else "light"}.png")
+    onNodeWithTag(TAG).captureRoboImage("src/test/screenshots/$device/${state}_${if (dark) "dark" else "light"}.png")
 }
+
+private const val TAG = "drive"
