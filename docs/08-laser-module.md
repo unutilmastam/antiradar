@@ -65,6 +65,8 @@ Rad etiladigan manbalar:
 | IR pult, avtomatik eshik | ~38 kHz modulyatsiya, paketlar | IPI < 0.1 ms → rad |
 | Boshqa mashinalarning ADAS lidarlari (905 nm) | Juda yuqori yoki tasodifiy PRF, doimiy | Ma'lum "rad etish imzolari" ro'yxati + uzluksiz > 20 s signal → rad, ilovaga `NOISE` sifatida |
 | Avtomobil tunda yo'l sensorlari | Davriy, past amplituda | Porog + paket qoidalari |
+| Lampalar (tarmoq 50/60 Hz) | PRF 100 yoki 120 Hz va karralilari | Kenglik kanali bo'lmasa ham: PRF 100/120 Hz karralilariga (≤ 480 Hz) ±2% yaqin bo'lsa rad. Shu chastotalardagi haqiqiy o'lchagich bo'lsa, imzo orqali ruxsat beriladi |
+| Eskirgan paket | Paket tugagan, lekin 500 ms oynada hali bor | Oxirgi impuls 70 ms dan eski bo'lsa yangi EVENT yo'q |
 
 ### 3.4 Imzolar jadvali
 `signatures.json` (firmware ichida, OTA bilan yangilanadi; 9-bosqichda u `lib/core/signatures.h` jadvali sifatida kompilyatsiya qilinadi — JSON parser firmware'ga qo'shilmaydi, imzo qo'shilsa yangi firmware chiqadi):
