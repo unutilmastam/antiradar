@@ -1,5 +1,12 @@
 # Changelog
 
+## Bosqich 8 — Admin panel (2026-12-06)
+- `/admin`: login + parol + 2FA (TOTP, RFC 6238 vektorlari bilan tekshirilgan), IP bo'yicha 15 daqiqada 10 urinish, sessiya 12 soat (cookie `HttpOnly`/`Secure`/`SameSite=Strict`, bazada faqat xesh), har formada CSRF, qat'iy CSP.
+- Xarita (Leaflet, OSM): Faol/Eskirgan/Nomzod/Jonli qatlamlari; kamera sahifasi: ma'lumotlar, ishonch grafigi, ovozlar, xabarlar, signallar tarixi.
+- Amallar: tasdiqlash, rad etish, tur/chegara/yo'nalish (xaritani bosib), qulflash, yaqin nuqtani birlashtirish; har biri `audit_log` ga yoziladi va `version` oshadi, ilovalarga delta bilan boradi.
+- Qulflangan obyektni `score`, `cluster` va OSM importi o'zgartirmaydi (testlar bilan). "Ko'rib chiqish" navbati, qurilmalarni bloklash, statistika (mamlakat bo'yicha, cron holati), audit.
+- Admin faqat serverda yaratiladi: `php bin/admin.php create <login>` (SETUP §3). Cheklov: panel hozircha faqat o'zbekcha.
+
 ## Bosqich 7b — Mamlakat bazalari (2026-12-06)
 - Server: har kameraning `country` maydoni; snapshot/delta `?country=`, `GET /v1/regions` (kameralar soni, hajm, bbox). Standart paketlar: UZ, RU, KZ, KG, TJ (`COUNTRIES`).
 - OSM importi tunda har 10 daqiqada bitta hudud: mamlakat yoki Rossiyaning 10 ta subyekt guruhi (butun Rossiya so'rovi 45 s ga sig'madi). CI'da: UZ 537 ta, Moskva 1041 ta obyekt, 16 s.
