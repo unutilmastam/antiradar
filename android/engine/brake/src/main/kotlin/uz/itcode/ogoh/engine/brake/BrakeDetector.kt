@@ -36,21 +36,22 @@ class BrakeDetector(
         if (fix.isPredicted || previous != null && fix.timeMs <= previous.timeMs) return null
         last = fix
         val moved = previous?.let { GeoMath.distanceM(it.point, fix.point) } ?: 0.0
-        val result = event?.let { advance(it, fix, moved) } ?: run {
-            maybeStart(fix)
-            null
-        }
+        val current = event
+        val result = if (current != null) advance(current, fix, moved) else maybeStart(fix)
         remember(fix)
         return result
     }
 
-    private fun maybeStart(fix: Fix) {
-        val heading = fix.headingDeg ?: return
-        val v0 = entrySpeed(fix.timeMs) ?: return
-        if (v0 >= rules.minEntryKmh && fix.speedKmh <= v0 - rules.startDropKmh && fix.accuracyM <= rules.maxAccuracyM) {
-            event = Slowdown(v0, heading, fix)
-        }
+    /** Opens a slowdown when the speed falls below the entry speed; never completes an event. */
+    private fun maybeStart(fix: Fix): BrakeEvent? {
+        val heading = fix.headingDeg
+        val v0 = entrySpeed(fix.timeMs)
+        if (heading != null && v0 != null && opens(v0, fix)) event = Slowdown(v0, heading, fix)
+        return null
     }
+
+    private fun opens(v0: Double, fix: Fix): Boolean =
+        v0 >= rules.minEntryKmh && fix.speedKmh <= v0 - rules.startDropKmh && fix.accuracyM <= rules.maxAccuracyM
 
     /** Median speed of the last 10 s, if there are enough fixes. */
     private fun entrySpeed(nowMs: Long): Double? {
