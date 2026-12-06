@@ -12,6 +12,7 @@ use Ogoh\Database;
 use Ogoh\Osm\OsmImporter;
 use Ogoh\Osm\OsmParser;
 use Ogoh\Osm\OverpassClient;
+use Ogoh\Osm\SignalsImporter;
 use PDO;
 
 /**
@@ -40,6 +41,17 @@ final class JobRegistry
 
                 return sprintf('%d objects; %s', count($parsed['cameras']), json_encode($stats));
             }],
+            'osm-signals' => ['schedule' => '45 3 * * 0', 'run' => function (): string {
+                $client = OverpassClient::fromConfig($this->config->get('OVERPASS_URLS', OverpassClient::DEFAULT_URLS));
+                $count = (new SignalsImporter($this->pdo()))->import($client->fetch(OverpassClient::SIGNALS_QUERY));
+
+                return "{$count} traffic signals";
+            }],
+            'cluster' => ['schedule' => '*/10 * * * *', 'run' => function (): string {
+                $stats = (new ClusterJob($this->pdo(), $this->passiveGeoJsonPath()))->run($this->clock->now());
+
+                return (string) json_encode($stats);
+            }],
             'score' => ['schedule' => '*/5 * * * *', 'run' => function (): string {
                 return (new ScoreJob($this->pdo()))->run($this->clock->now()) . ' status changes';
             }],
@@ -52,6 +64,12 @@ final class JobRegistry
                 return $version === null ? 'unchanged' : "built v{$version}";
             }],
         ];
+    }
+
+    /** Passive candidates for the admin (04 §4), outside public/. */
+    public function passiveGeoJsonPath(): string
+    {
+        return $this->config->rootDir . '/storage/passive/candidates.geojson';
     }
 
     public function snapshotStore(): SnapshotStore

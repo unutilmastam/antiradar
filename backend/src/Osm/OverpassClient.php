@@ -27,6 +27,14 @@ final class OverpassClient
         out body qt;
         OVERPASS;
 
+    /** Traffic signals for the cluster filter (02 §5.3 p.4); nodes only, without tags. */
+    public const SIGNALS_QUERY = <<<'OVERPASS'
+        [out:json][timeout:35];
+        area["ISO3166-1"="UZ"][admin_level=2]->.uz;
+        node["highway"="traffic_signals"](area.uz);
+        out skel qt;
+        OVERPASS;
+
     private const BUDGET_SECONDS = 45;
 
     /** @param list<string> $urls */
@@ -44,7 +52,7 @@ final class OverpassClient
     /**
      * @return array<mixed>
      */
-    public function fetch(): array
+    public function fetch(string $query = self::QUERY): array
     {
         $started = microtime(true);
         $errors = [];
@@ -54,7 +62,7 @@ final class OverpassClient
                 break;
             }
             try {
-                return $this->request($url, $left);
+                return $this->request($url, $left, $query);
             } catch (RuntimeException $e) {
                 $errors[] = $url . ': ' . $e->getMessage();
             }
@@ -66,12 +74,12 @@ final class OverpassClient
     /**
      * @return array<mixed>
      */
-    private function request(string $url, int $timeout): array
+    private function request(string $url, int $timeout, string $query): array
     {
         $context = stream_context_create(['http' => [
             'method' => 'POST',
             'header' => "Content-Type: application/x-www-form-urlencoded\r\nUser-Agent: ogoh-backend/1.0\r\n",
-            'content' => http_build_query(['data' => self::QUERY]),
+            'content' => http_build_query(['data' => $query]),
             'timeout' => $timeout,
             'ignore_errors' => true,
         ]]);
