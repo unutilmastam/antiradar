@@ -1,16 +1,22 @@
 package uz.itcode.ogoh
 
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import uz.itcode.ogoh.core.datastore.AppSettings
 import uz.itcode.ogoh.core.datastore.SettingsRepository
 import uz.itcode.ogoh.core.model.GeoPoint
 import uz.itcode.ogoh.data.cameras.CameraRepository
+import uz.itcode.ogoh.feature.settings.AppUpdateUi
+import uz.itcode.ogoh.feature.settings.AppVersionRow
 import uz.itcode.ogoh.feature.settings.PacksActions
 import uz.itcode.ogoh.feature.settings.PacksScreen
 import uz.itcode.ogoh.feature.settings.PacksUi
@@ -28,20 +34,42 @@ internal fun SettingsHost(
     packs: PacksController,
     position: GeoPoint?,
     moduleConnected: Boolean?,
+    updater: AppUpdater,
 ) {
     val installed by cameras.packs.collectAsState()
+    val update by updater.state.collectAsState()
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     when (screen) {
         Screen.SETTINGS -> {
             BackHandler { navigate(Screen.DRIVE) }
             SettingsScreen(
-                SettingsUi(installed.map { it.code }, settings.telemetry, settings.verifyPrompts, moduleConnected),
+                SettingsUi(
+                    packs = installed.map { it.code },
+                    telemetry = settings.telemetry,
+                    verifyPrompts = settings.verifyPrompts,
+                    moduleConnected = moduleConnected,
+                    app = AppVersionRow(BuildConfig.VERSION_NAME, update.toUi()),
+                ),
                 SettingsActions(
                     onBack = { navigate(Screen.DRIVE) },
                     onOpenPacks = { navigate(Screen.PACKS) },
                     onOpenModule = { navigate(Screen.MODULE) },
                     onTelemetry = { scope.launch { store.setTelemetry(it) } },
                     onVerifyPrompts = { scope.launch { store.setVerifyPrompts(it) } },
+                    onCheckUpdate = { scope.launch { updater.check() } },
+                    onInstallUpdate = {
+                        val release = when (val state = update) {
+                            is UpdateState.Available -> state.release
+                            is UpdateState.Failed -> state.release
+                            else -> null
+                        }
+                        release?.let { scope.launch { updater.install(it) } }
+                    },
+                    onOpenPrivacy = {
+                        val uri = Uri.parse(BuildConfig.API_BASE_URL + "privacy")
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                    },
                 ),
             )
         }
@@ -62,3 +90,14 @@ internal fun SettingsHost(
         Screen.DRIVE, Screen.MAP, Screen.MODULE -> Unit
     }
 }
+
+private fun UpdateState.toUi(): AppUpdateUi = when (this) {
+    UpdateState.Unknown -> AppUpdateUi.Unknown
+    UpdateState.Current -> AppUpdateUi.Current
+    is UpdateState.Available -> AppUpdateUi.Available(release.versionName)
+    is UpdateState.Downloading -> AppUpdateUi.Downloading((progress * PERCENT).roundToInt())
+    UpdateState.Installing -> AppUpdateUi.Installing
+    is UpdateState.Failed -> AppUpdateUi.Failed
+}
+
+private const val PERCENT = 100

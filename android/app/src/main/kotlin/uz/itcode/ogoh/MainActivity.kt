@@ -58,6 +58,8 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var laserClient: LaserClient
 
+    @Inject lateinit var updater: AppUpdater
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -97,7 +99,11 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun Drive(settings: AppSettings) {
-        LaunchedEffect(Unit) { startDriveService() }
+        LaunchedEffect(Unit) {
+            startDriveService()
+            // Head units without Play learn about updates here; the driver installs from Settings.
+            updater.check()
+        }
         KeepScreenOn()
         val state by session.state.collectAsState()
         var screen by rememberSaveable { mutableStateOf(Screen.DRIVE) }
@@ -136,6 +142,7 @@ class MainActivity : ComponentActivity() {
                     packs = packs,
                     position = state.location.fix?.point,
                     moduleConnected = DriveUi.from(state).moduleConnected,
+                    updater = updater,
                 )
             }
         }
