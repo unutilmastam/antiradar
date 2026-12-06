@@ -110,11 +110,11 @@ jobs:
           php bin/job.php snapshot-build
           php tests/osm-count.php
 
-      - name: OSM import of a Russian band (informational)
+      - name: OSM import of a Russian subject group (informational)
         continue-on-error: true
         run: |
           start=$(date +%s)
-          OSM_AREA=RU-4 php bin/job.php osm-import
+          OSM_AREA=RU-1 php bin/job.php osm-import
           echo "took $(( $(date +%s) - start )) s"
 
       - name: Health endpoint over HTTP

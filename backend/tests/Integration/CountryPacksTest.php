@@ -62,10 +62,10 @@ final class CountryPacksTest extends DatabaseTestCase
     {
         $uzbek = $this->insertCamera('ACTIVE', 0.9, 1, 41.3, 69.2, flags: 2);
         $this->pdo->exec("UPDATE cameras SET osm_id = 1 WHERE id = {$uzbek}");
-        $band = OsmArea::all(['RU'])[3];
+        $moscow = OsmArea::all(['RU'])[0];
         $import = ['cameras' => [new OsmCamera(2, 'SPEED_FIXED', 55.75, 37.6, null, 60)], 'sections' => []];
 
-        $stats = (new OsmImporter($this->pdo, $band))->import($import, $this->clock->now());
+        $stats = (new OsmImporter($this->pdo, $moscow))->import($import, $this->clock->now());
 
         self::assertSame([1, 0], [$stats['created'], $stats['missing']]);
         self::assertSame('0.900', $this->camera($uzbek)['confidence']);

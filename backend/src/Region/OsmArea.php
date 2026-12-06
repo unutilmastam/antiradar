@@ -5,23 +5,38 @@ declare(strict_types=1);
 namespace Ogoh\Region;
 
 /**
- * One OSM import unit (docs/02-data-pipeline.md §3): a whole country, or a longitude band of a
- * country too large for one 50-second Overpass request and merge.
+ * One OSM import unit (docs/02-data-pipeline.md §3): a whole country, or a group of federal
+ * subjects of a country whose whole-country area query is too slow for one 50-second run.
  */
 final class OsmArea
 {
-    /** Longitude band edges of the split countries; most Russian cameras are west of the Urals. */
-    private const BANDS = [
-        'RU' => [19.6, 30.0, 34.0, 37.0, 38.5, 42.0, 48.0, 56.0, 66.0, 100.0, 180.0],
+    /** ISO 3166-2 subject groups of the split countries, densest first. */
+    private const GROUPS = [
+        'RU' => [
+            ['RU-MOW'],
+            ['RU-MOS'],
+            ['RU-BEL', 'RU-BRY', 'RU-VLA', 'RU-VOR', 'RU-IVA', 'RU-KLU', 'RU-KOS', 'RU-KRS'],
+            ['RU-LIP', 'RU-ORL', 'RU-RYA', 'RU-SMO', 'RU-TAM', 'RU-TVE', 'RU-TUL', 'RU-YAR'],
+            ['RU-SPE', 'RU-LEN', 'RU-ARK', 'RU-VLG', 'RU-KGD', 'RU-KR', 'RU-KO', 'RU-MUR', 'RU-NEN', 'RU-NGR',
+                'RU-PSK'],
+            ['RU-KDA', 'RU-ROS', 'RU-VGG', 'RU-AST', 'RU-AD', 'RU-KL', 'RU-STA', 'RU-DA', 'RU-IN', 'RU-KB', 'RU-KC',
+                'RU-SE', 'RU-CE'],
+            ['RU-TA', 'RU-BA', 'RU-SAM', 'RU-NIZ', 'RU-PER', 'RU-SAR', 'RU-ORE', 'RU-PNZ', 'RU-ULY', 'RU-UD', 'RU-CU',
+                'RU-KIR', 'RU-ME', 'RU-MO'],
+            ['RU-SVE', 'RU-CHE', 'RU-TYU', 'RU-KHM', 'RU-YAN', 'RU-KGN'],
+            ['RU-NVS', 'RU-KYA', 'RU-IRK', 'RU-KEM', 'RU-ALT', 'RU-OMS', 'RU-TOM', 'RU-AL', 'RU-TY', 'RU-KK'],
+            ['RU-PRI', 'RU-KHA', 'RU-ZAB', 'RU-BU', 'RU-AMU', 'RU-SA', 'RU-SAK', 'RU-KAM', 'RU-MAG', 'RU-YEV',
+                'RU-CHU'],
+        ],
     ];
 
     /**
-     * @param array{0: float, 1: float, 2: float, 3: float}|null $bbox [south, west, north, east]
+     * @param list<string>|null $subjects ISO 3166-2 codes; null = the whole country
      */
     public function __construct(
         public readonly string $id,
         public readonly string $country,
-        public readonly ?array $bbox = null,
+        public readonly ?array $subjects = null,
     ) {
     }
 
@@ -35,14 +50,13 @@ final class OsmArea
     {
         $areas = [];
         foreach ($countries as $country) {
-            $bands = self::BANDS[$country] ?? null;
-            if ($bands === null) {
+            $groups = self::GROUPS[$country] ?? null;
+            if ($groups === null) {
                 $areas[] = new self($country, $country);
                 continue;
             }
-            [$south, , $north] = Countries::bbox($country);
-            for ($i = 1; $i < count($bands); $i++) {
-                $areas[] = new self("{$country}-{$i}", $country, [$south, $bands[$i - 1], $north, $bands[$i]]);
+            foreach ($groups as $i => $subjects) {
+                $areas[] = new self($country . '-' . ($i + 1), $country, $subjects);
             }
         }
 
@@ -52,37 +66,20 @@ final class OsmArea
     /** Enforcement objects of this area (02 §3). */
     public function query(): string
     {
-        $box = $this->bbox === null ? '' : '(' . implode(',', $this->bbox) . ')';
+        $area = $this->subjects === null
+            ? "area[\"ISO3166-1\"=\"{$this->country}\"][admin_level=2]->.a;"
+            : 'area["ISO3166-2"~"^(' . implode('|', $this->subjects) . ')$"]->.a;';
 
         return <<<OVERPASS
             [out:json][timeout:35];
-            area["ISO3166-1"="{$this->country}"][admin_level=2]->.a;
+            {$area}
             (
-              node["highway"="speed_camera"](area.a){$box};
-              relation["type"="enforcement"]["enforcement"~"^(maxspeed|average_speed|traffic_signals)$"](area.a){$box};
+              node["highway"="speed_camera"](area.a);
+              relation["type"="enforcement"]["enforcement"~"^(maxspeed|average_speed|traffic_signals)$"](area.a);
             );
             out body;
             >;
             out body qt;
             OVERPASS;
-    }
-
-    /**
-     * SQL condition selecting this area's cameras (alias-free), with its parameters.
-     *
-     * @return array{0: string, 1: list<string|float>}
-     */
-    public function scope(): array
-    {
-        if ($this->bbox === null) {
-            return ['country = ?', [$this->country]];
-        }
-        [$south, $west, $north, $east] = $this->bbox;
-
-        // Half-open in longitude, so a camera on a band edge belongs to exactly one band.
-        return [
-            'country = ? AND lat BETWEEN ? AND ? AND lng >= ? AND lng < ?',
-            [$this->country, $south, $north, $west, $east],
-        ];
     }
 }

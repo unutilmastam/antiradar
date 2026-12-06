@@ -18,8 +18,8 @@ use Throwable;
  * - Same osm_id, or an object within 25 m and ±45° → update; otherwise a new CANDIDATE at 0.70
  *   (ACTIVE after the next score run).
  * - Present in OSM: +0.02 at most once a day.
- * - Gone from OSM: −0.10 once, and the osm flag is cleared. Only cameras of the imported area
- *   (country, and band for split countries) can go missing.
+ * - Gone from OSM: −0.10 once, and the osm flag is cleared. Only cameras last seen in the
+ *   imported area (cameras.osm_area) can go missing.
  */
 final class OsmImporter
 {
@@ -52,9 +52,8 @@ final class OsmImporter
      */
     public function import(array $import, DateTimeImmutable $now): array
     {
-        [$scope, $params] = $this->area->scope();
-        $count = $this->pdo->prepare("SELECT COUNT(*) FROM cameras WHERE flags & 2 = 2 AND {$scope}");
-        $count->execute($params);
+        $count = $this->pdo->prepare('SELECT COUNT(*) FROM cameras WHERE flags & 2 = 2 AND osm_area = ?');
+        $count->execute([$this->area->id]);
         $known = (int) $count->fetchColumn();
         if (count($import['cameras']) < $known * self::MIN_KEEP_RATIO) {
             throw new RuntimeException(sprintf(
@@ -101,6 +100,9 @@ final class OsmImporter
         $changed = ($flags & self::FLAG_OSM) !== 0 ? [] : ['flags' => $flags | self::FLAG_OSM];
         if ($existing['country'] === null) {
             $changed['country'] = $this->area->country;
+        }
+        if ($existing['osm_area'] !== $this->area->id) {
+            $changed['osm_area'] = $this->area->id;
         }
         if ($existing['osm_id'] === null) {
             $changed['osm_id'] = $camera->osmId;
@@ -157,7 +159,8 @@ final class OsmImporter
     {
         $this->pdo->prepare(
             'INSERT INTO cameras (type, lat, lng, cell, heading, speed_limit, confidence, status, flags, osm_id,'
-            . " country, version, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'CANDIDATE', ?, ?, ?, ?, ?, ?)",
+            . " osm_area, country, version, created_at, updated_at)"
+            . " VALUES (?, ?, ?, ?, ?, ?, ?, 'CANDIDATE', ?, ?, ?, ?, ?, ?, ?)",
         )->execute([
             $camera->type,
             $camera->lat,
@@ -168,6 +171,7 @@ final class OsmImporter
             self::INITIAL_CONFIDENCE,
             self::FLAG_OSM,
             $camera->osmId,
+            $this->area->id,
             $this->area->country,
             $this->version,
             $this->time,
@@ -185,9 +189,8 @@ final class OsmImporter
      */
     private function markMissing(array $presentOsmIds): void
     {
-        [$scope, $params] = $this->area->scope();
-        $find = $this->pdo->prepare("SELECT id, osm_id FROM cameras WHERE flags & 2 = 2 AND {$scope}");
-        $find->execute($params);
+        $find = $this->pdo->prepare('SELECT id, osm_id FROM cameras WHERE flags & 2 = 2 AND osm_area = ?');
+        $find->execute([$this->area->id]);
         $rows = $find->fetchAll();
         $present = array_flip($presentOsmIds);
         $update = $this->pdo->prepare(
