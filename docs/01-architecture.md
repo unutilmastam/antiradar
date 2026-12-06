@@ -113,7 +113,7 @@ Xavf: OpenFreeMap kafolatsiz (SLA yo'q). Shuning uchun:
 2. `LocationEngine` 1 Hz GPS fiksatsiyalarini filtrlaydi → `Flow<Fix>`.
 3. `AlertEngine` har fiksatsiyada `CameraIndex` dan nomzodlarni oladi → `StateFlow<DriveState>`.
 4. `DriveState` UI, Overlay va VoiceOutput tomonidan kuzatiladi. **Yagona haqiqat manbai** — `DriveState`.
-5. `BrakeDetector` parallel ravishda tormozlash voqealarini topadi → `TelemetryQueue` (Room) → WorkManager har 15 daqiqada (Wi-Fi/mobil, zaryadga qaramay) yuboradi.
+5. `BrakeDetector` parallel ravishda tormozlash voqealarini topadi → `outbox` (Room, `kind = brake | passes`) → WorkManager yuboradi: safar oxirida va har qanday xabar/ovoz bilan birga, voqealar bitta to'plamga (≤ 200) birlashtiriladi. Soatiga 10 so'rov chegarasi (04 §2.4) shu tufayli oshmaydi.
 6. `CameraRepository` ilova ochilganda va har 6 soatda delta sync qiladi; harakat paytida har 60 soniyada atrofdagi jonli voqealarni (`live`) yangilaydi.
 7. `LaserClient` modul ulangan bo'lsa, BLE voqealarini `AlertEngine` ga `ExternalSignal` sifatida beradi.
 

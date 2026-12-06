@@ -99,9 +99,9 @@ Sekinlashish ko'pmi yoki kammi — bilish uchun "qancha mashina sekinlashmasdan 
    - `ratio = n_brake_passes / n_total_passes ≥ 0.35` (o'tish hisoblari §5.2 dan);
    - kamida 3 xil kunda kuzatilgan;
    - klaster radiusi (nuqtalarning 80%i) ≤ 45 m.
-4. Svetofor filtri: OSM'da `highway=traffic_signals` 60 m ichida bo'lsa → `ratio ≥ 0.55` talab qilinadi va tur `RED_LIGHT` taxmin qilinadi.
+4. Svetofor filtri: OSM'da `highway=traffic_signals` 60 m ichida bo'lsa (svetoforlar haftalik `osm-signals` jobi bilan alohida jadvalga yuklanadi — kamera importi kichik va tez qolishi uchun) → `ratio ≥ 0.55` talab qilinadi va tur `RED_LIGHT` taxmin qilinadi.
 5. Tezlik chegarasi taxmini: `v_min` qiymatlari 40/50/60/70/80/90/100 ga yaqin to'plansa (mod ±5), eng ko'p uchragan qiymat `speed_limit_guess`.
-6. Passiv nomzod ishonchi: `conf = min(0.45, 0.15 + 0.03 × n_dev)` — **passiv signal yolg'iz ACTIVE qila olmaydi**, odam tasdig'i kerak.
+6. Passiv nomzod ishonchi: `conf = min(0.45, 0.15 + 0.03 × n_dev)` — **passiv signal yolg'iz ACTIVE qila olmaydi**, odam tasdig'i kerak. Nomzod `cameras` jadvaliga `CANDIDATE` (flag `8 passive`) sifatida yoziladi, shu sababli `/v1/live` orqali haydovchilardan tasdiq so'raladi. 40 m ichida mos obyekt bo'lsa, yangisi ochilmaydi: unga kuniga bir marta `+0.03` (0.45 gacha).
 
 ## 6. Ishonch modeli
 

@@ -113,14 +113,15 @@ Tartib: `[id, type, lat, lng, heading|null, confirmations, expires_at]`.
 ### 3.7 Telemetriya
 `POST /v1/telemetry/brake` — to'plam, maks. 200 ta:
 ```json
-{ "events": [ { "lat": 38.27, "lng": 67.89, "heading": 210, "v0": 78, "vmin": 62, "v1": 75,
+{ "client_id": "uuid", "events": [ { "lat": 38.27, "lng": 67.89, "heading": 210, "v0": 78, "vmin": 62, "v1": 75,
                 "acc": 5, "hour": 1733400000 } ] }
 ```
 `POST /v1/telemetry/passes` — kunlik hisob:
 ```json
-{ "day": "2026-12-05", "cells": { "tq2x8kd:4": 3, "tq2x8kf:4": 1 } }
+{ "client_id": "uuid", "day": "2026-12-05", "cells": { "tq2x8kd:4": 3, "tq2x8kf:4": 1 } }
 ```
 Kalit: `geohash7:heading_bucket(0–7)`.
+`client_id` bo'yicha idempotent (javob yo'qolib, navbat qayta yuborsa, ikki marta sanalmaydi). Javob: `{ "accepted": 12 }` — chegaradan tashqaridagi alohida yozuvlar tashlab yuboriladi, butun to'plam emas.
 
 ### 3.8 Ilova yangilanishi (Play'siz magnitolalar uchun)
 `GET /v1/app/latest` → `{ "version_code": 104, "version_name": "1.0.4", "url": "https://.../ogoh-1.0.4.apk", "sha256": "...", "notes_uz": "..." }`
@@ -134,7 +135,8 @@ APK fayli GitHub Release'dan serverga cron bilan ko'chiriladi yoki admin yuklayd
 | Vazifa | Jadval | Ish |
 |---|---|---|
 | `osm-import` | `15 3 * * *` | Overpass → nomzodlar/yangilash (02, §3) |
-| `cluster` | `*/10 * * * *` | Passiv klasterlash (02, §5.3) |
+| `cluster` | `*/10 * * * *` | Passiv klasterlash (02, §5.3); natija `storage/passive/candidates.geojson` (admin panel kelguncha) |
+| `osm-signals` | `45 3 * * 0` | OSM svetoforlari (`traffic_signals` jadvali) — klaster svetofor filtri uchun (02, §5.3 p.4) |
 | `score` | `*/5 * * * *` | Kutilayotgan signallarni `conf` ga qo'llash, holat o'tishlari, `version` oshirish |
 | `live-expire` | `* * * * *` | Muddati o'tgan jonli voqealarni o'chirish |
 | `decay` | `0 * * * *` | Eskirish (02, §6.3) |

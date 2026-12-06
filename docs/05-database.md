@@ -31,7 +31,7 @@ CREATE TABLE cameras (
   limit_guess   SMALLINT NULL,                  -- passiv taxmin
   confidence    DECIMAL(4,3) NOT NULL,
   status        ENUM('CANDIDATE','ACTIVE','STALE','REMOVED','REJECTED') NOT NULL,
-  flags         SMALLINT UNSIGNED NOT NULL DEFAULT 0,  -- 1 hotspot, 2 osm, 4 locked
+  flags         SMALLINT UNSIGNED NOT NULL DEFAULT 0,  -- 1 hotspot, 2 osm, 4 locked, 8 passive
   osm_id        BIGINT NULL UNIQUE,
   region        VARCHAR(32) NULL,               -- viloyat kodi (statistika)
   version       INT UNSIGNED NOT NULL,          -- oxirgi o'zgargan global versiya
