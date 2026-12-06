@@ -44,6 +44,7 @@ class LaserClient @Inject constructor(@ApplicationContext private val context: C
     private val _events = MutableSharedFlow<ExternalSignal>(extraBufferCapacity = BUFFER)
     private val _raw = MutableSharedFlow<RawPacket>(extraBufferCapacity = RAW_BUFFER)
     private var keeper: Job? = null
+    private val holders = HashSet<String>()
 
     @Volatile private var session: GattSession? = null
 
@@ -52,8 +53,12 @@ class LaserClient @Inject constructor(@ApplicationContext private val context: C
     val raw: SharedFlow<RawPacket> = _raw
     val scanner = LaserScanner(context)
 
-    /** Drive mode: reconnects to the paired module whenever it is in range (08 §4.7). */
-    fun keepConnected() {
+    /**
+     * Reconnects to the paired module whenever it is in range (08 §4.7) while at least one
+     * [holder] (the drive service, the module screen) wants it. Main thread only.
+     */
+    fun keepConnected(holder: String) {
+        holders += holder
         if (keeper?.isActive == true) return
         keeper = scope.launch {
             while (isActive) {
@@ -64,7 +69,9 @@ class LaserClient @Inject constructor(@ApplicationContext private val context: C
         }
     }
 
-    fun stopKeeping() {
+    fun stopKeeping(holder: String) {
+        holders -= holder
+        if (holders.isNotEmpty()) return
         keeper?.cancel()
         keeper = null
         session?.close()
