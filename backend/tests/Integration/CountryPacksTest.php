@@ -76,14 +76,22 @@ final class CountryPacksTest extends DatabaseTestCase
     {
         $areas = OsmArea::all(['UZ', 'KZ']);
         $job = new OsmImportJob($this->pdo, new OverpassClient([]), $areas);
+        $forced = new OsmImportJob($this->pdo, new OverpassClient([]), $areas, 'UZ');
         $now = $this->clock->now();
-        self::assertSame('UZ', $job->next($now)?->id);
-
+        $picks = [self::areaId($job->next($now))];
         $this->pdo->exec("INSERT INTO osm_imports (area, imported_at) VALUES ('UZ', '2026-12-05 03:00:00')");
-        self::assertSame('KZ', $job->next($now)?->id);
+        $picks[] = self::areaId($job->next($now));
         $this->pdo->exec("INSERT INTO osm_imports (area, failed_at) VALUES ('KZ', '2026-12-05 11:50:00')");
-        self::assertNull($job->next($now), 'UZ is fresh, KZ failed 10 minutes ago');
-        self::assertSame('KZ', $job->next($now->modify('+30 minutes'))?->id);
-        self::assertSame('UZ', (new OsmImportJob($this->pdo, new OverpassClient([]), $areas, 'UZ'))->next($now)?->id);
+        // UZ is fresh and KZ failed 10 minutes ago; half an hour later KZ is tried again.
+        $picks[] = self::areaId($job->next($now));
+        $picks[] = self::areaId($job->next($now->modify('+30 minutes')));
+        $picks[] = self::areaId($forced->next($now));
+
+        self::assertSame(['UZ', 'KZ', null, 'KZ', 'UZ'], $picks);
+    }
+
+    private static function areaId(?OsmArea $area): ?string
+    {
+        return $area?->id;
     }
 }
