@@ -13,7 +13,8 @@ on:
 
 concurrency:
   group: backend-${{ github.ref }}
-  cancel-in-progress: true
+  # A deploy from main is never cut off halfway by the next push.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -125,3 +126,71 @@ jobs:
           echo "$body"
           test "$body" = '{"ok":true}'
           php tests/http-smoke.php http://127.0.0.1:8080
+
+  # docs/SETUP.md §3: production deploy over FTPS. Runs on main and on "Run workflow".
+  deploy:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      DB_NAME: ${{ secrets.DB_NAME }}
+      DB_USER: ${{ secrets.DB_USER }}
+      DB_PASS: ${{ secrets.DB_PASS }}
+      # Directory of the backend inside the FTP account's home (SETUP §3: account rooted at ~/ogoh).
+      FTP_DIR: ${{ vars.FTP_DIR || 'backend' }}
+      API_URL: ${{ vars.API_URL || 'https://ogoh.itcode.uz' }}
+      # cPanel FTP certificates often name the server, not the domain: set the variable to "no" only if
+      # FTP_HOST cannot be the server's own name.
+      FTP_VERIFY_CERT: ${{ vars.FTP_VERIFY_CERT || 'yes' }}
+    steps:
+      - name: Deploy secrets present?
+        id: secrets
+        run: |
+          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USER" ] || [ -z "$LFTP_PASSWORD" ]; then
+            echo "::notice::FTP_HOST / FTP_USER / FTP_PASSWORD not set: deploy skipped (docs/SETUP.md §3)"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ok == 'true'
+
+      - uses: shivammathur/setup-php@v2
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          php-version: "8.2"
+          tools: composer:v2
+          coverage: none
+
+      - name: Production dependencies
+        if: steps.secrets.outputs.ok == 'true'
+        working-directory: backend
+        run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress --prefer-dist
+
+      - name: Install lftp
+        if: steps.secrets.outputs.ok == 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Upload code
+        if: steps.secrets.outputs.ok == 'true'
+        run: bash backend/tools/deploy.sh
+
+      - name: Health check
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            body=$(curl -fsS "$API_URL/v1/health" || true)
+            [ "$body" = '{"ok":true}' ] && { echo "$body"; exit 0; }
+            sleep 10
+          done
+          echo "::error::$API_URL/v1/health did not answer {\"ok\":true}"
+          exit 1
+

@@ -8,12 +8,27 @@ declare(strict_types=1);
 use Ogoh\Config;
 use Ogoh\Cron\Scheduler;
 use Ogoh\Job\JobRegistry;
+use Ogoh\Migration\Migrator;
 
 require __DIR__ . '/../vendor/autoload.php';
 
 $root = dirname(__DIR__);
 $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 $registry = new JobRegistry(Config::load($root));
+
+// FTP deploys (docs/SETUP.md §3) upload this flag; migrations run here, not over HTTP.
+$flag = $root . '/storage/deploy/migrate.flag';
+if (is_file($flag)) {
+    try {
+        $applied = (new Migrator($registry->pdo(), $root . '/migrations'))->migrate();
+        unlink($flag);
+        $status = $applied === [] ? 'nothing to migrate' : 'applied ' . implode(', ', $applied);
+    } catch (Throwable $e) {
+        // The flag stays: the next minute tries again, and the log shows why.
+        $status = 'failed: ' . $e->getMessage();
+    }
+    file_put_contents($root . '/storage/logs/cron.log', $now->format(DATE_ATOM) . " migrate: {$status}\n", FILE_APPEND);
+}
 
 $scheduler = new Scheduler($root . '/storage/locks');
 $scheduler->add('heartbeat', '* * * * *', static function () use ($root, $now): void {
