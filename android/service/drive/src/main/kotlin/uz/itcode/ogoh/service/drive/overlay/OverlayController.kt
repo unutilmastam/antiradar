@@ -79,6 +79,8 @@ class OverlayController @Inject constructor(
             Toast.makeText(context, R.string.drive_overlay_hidden, Toast.LENGTH_SHORT).show()
         }
 
+        override fun onVerify(yes: Boolean) = session.answerVerify(yes)
+
         override suspend fun load(landscape: Boolean): OverlayPosition = settings.overlayPosition(landscape)
 
         override suspend fun save(landscape: Boolean, position: OverlayPosition) {

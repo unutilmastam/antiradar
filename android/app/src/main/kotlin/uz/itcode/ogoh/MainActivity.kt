@@ -98,11 +98,15 @@ class MainActivity : ComponentActivity() {
         KeepScreenOn()
         val state by session.state.collectAsState()
         var showMap by rememberSaveable { mutableStateOf(false) }
+        val report = remember { ReportState() }
         val actions = remember {
             DriveActions(
                 onToggleMute = session::toggleMute,
                 onRetrySync = { CameraSyncWorker.schedule(applicationContext) },
                 onOpenMap = { showMap = true },
+                // Position, heading and speed are taken at the tap, not when a tile is chosen.
+                onReport = { session.state.value.location.fix?.let(report::open) },
+                onVerify = session::answerVerify,
             )
         }
         Box(Modifier.fillMaxSize().background(OgohTheme.colors.bgBase).safeDrawingPadding()) {
@@ -111,6 +115,7 @@ class MainActivity : ComponentActivity() {
                 DriveMap(state, settings) { showMap = false }
             } else {
                 DriveScreen(DriveUi.from(state), actions)
+                ReportHost(report, session)
             }
         }
     }
@@ -136,7 +141,7 @@ class MainActivity : ComponentActivity() {
             headingDeg = fix?.headingDeg,
             speedKmh = fix?.speedKmh ?: 0.0,
         )
-        MapScreen(ui, threeD, onBack)
+        MapScreen(ui, threeD, onBack, onVote = session::voteOnObject)
     }
 
     /** The drive screen keeps the display on (07 §1.2); a setting for it comes in Phase 7. */

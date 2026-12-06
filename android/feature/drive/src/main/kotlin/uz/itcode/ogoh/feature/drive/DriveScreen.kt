@@ -24,9 +24,12 @@ import uz.itcode.ogoh.core.designsystem.component.OgohDivider
 import uz.itcode.ogoh.core.designsystem.component.SpeedReadout
 import uz.itcode.ogoh.core.designsystem.component.StatusStrip
 import uz.itcode.ogoh.core.designsystem.component.UpcomingList
+import uz.itcode.ogoh.core.designsystem.component.VerifyPrompt
+import uz.itcode.ogoh.core.designsystem.component.rememberCountdown
 import uz.itcode.ogoh.core.designsystem.theme.OgohDriveLayout
 import uz.itcode.ogoh.core.designsystem.theme.OgohSpace
 import uz.itcode.ogoh.core.designsystem.theme.OgohTheme
+import uz.itcode.ogoh.core.model.VerifyRequest
 
 /**
  * Main screen (docs/07-screens.md §1). Head units and phones in landscape use two columns
@@ -62,7 +65,8 @@ private fun WideLayout(ui: DriveUi, actions: DriveActions, width: Dp) {
                 if (ui.upcoming.isNotEmpty()) UpcomingList(ui.upcoming)
             }
         }
-        DriveActionBar(ui.muted, actions, wide = true)
+        Verify(ui, actions)
+        DriveActionBar(ui.muted, ui.canReport, actions, wide = true)
     }
 }
 
@@ -85,8 +89,22 @@ private fun PortraitLayout(ui: DriveUi, actions: DriveActions) {
                 Spacer(Modifier.weight(1f))
             }
         }
-        DriveActionBar(ui.muted, actions, wide = false)
+        Verify(ui, actions)
+        DriveActionBar(ui.muted, ui.canReport, actions, wide = false)
     }
+}
+
+/** "Bu yerda kamera bormidi?" above the action bar (07 §6); the session closes it after 8 s. */
+@Composable
+private fun Verify(ui: DriveUi, actions: DriveActions) {
+    val remaining = rememberCountdown(ui.verify?.startedAtMs, VerifyRequest.TIMEOUT_MS)
+    val request = ui.verify ?: return
+    VerifyPrompt(
+        type = request.target.type,
+        remaining = remaining,
+        onYes = { actions.onVerify(true) },
+        onNo = { actions.onVerify(false) },
+    )
 }
 
 @Composable

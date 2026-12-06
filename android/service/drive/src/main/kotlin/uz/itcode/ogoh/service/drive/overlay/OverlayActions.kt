@@ -8,6 +8,9 @@ internal interface OverlayActions {
 
     fun onHide()
 
+    /** "Ha" ([yes]) or "Yo'q" on the verification variant. */
+    fun onVerify(yes: Boolean)
+
     suspend fun load(landscape: Boolean): OverlayPosition
 
     suspend fun save(landscape: Boolean, position: OverlayPosition)

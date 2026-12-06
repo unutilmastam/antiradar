@@ -101,4 +101,13 @@ data class DriveState(
     val cameraCount: Int = 0,
     val dataVersion: Long = 0,
     val simulation: Boolean = false,
+    /** Open "Bu yerda kamera bormidi?" prompt, if any (02 §7). */
+    val verify: VerifyRequest? = null,
 )
+
+/** A verification prompt shown since [startedAtMs] (monotonic); closes unanswered after 8 s. */
+data class VerifyRequest(val target: CandidateObject, val startedAtMs: Long) {
+    companion object {
+        const val TIMEOUT_MS = 8_000L
+    }
+}

@@ -21,10 +21,10 @@ import uz.itcode.ogoh.core.designsystem.theme.OgohTheme
 
 /**
  * Marker sheet body (07 §7): type, limit sign, confidence, source. "Bor" / "Yo'q" appear when the
- * car stands; sending the vote is phase 6, so they are disabled until then.
+ * car stands; [onVote] gets true for "Bor".
  */
 @Composable
-fun MarkerSheetContent(details: CameraDetails, canVerify: Boolean, onClose: () -> Unit) {
+fun MarkerSheetContent(details: CameraDetails, canVerify: Boolean, onVote: (Boolean) -> Unit, onClose: () -> Unit) {
     val colors = OgohTheme.colors
     val dimens = OgohTheme.dimens
     val type = OgohTheme.type
@@ -65,16 +65,16 @@ fun MarkerSheetContent(details: CameraDetails, canVerify: Boolean, onClose: () -
         }
         if (canVerify) {
             Row(horizontalArrangement = Arrangement.spacedBy(dimens.touchGap)) {
-                Vote(stringResource(R.string.map_verify_no), Modifier.weight(1f))
-                Vote(stringResource(R.string.map_verify_yes), Modifier.weight(1f))
+                Vote(stringResource(R.string.map_verify_no), { onVote(false) }, Modifier.weight(1f))
+                Vote(stringResource(R.string.map_verify_yes), { onVote(true) }, Modifier.weight(1f))
             }
         }
     }
 }
 
 @Composable
-private fun Vote(text: String, modifier: Modifier) {
-    OgohButton(text, {}, modifier, OgohButtonVariant.Secondary, OgohButtonSize.Driver, enabled = false)
+private fun Vote(text: String, onClick: () -> Unit, modifier: Modifier) {
+    OgohButton(text, onClick, modifier, OgohButtonVariant.Secondary, OgohButtonSize.Driver)
 }
 
 private val Confidence.labelRes: Int

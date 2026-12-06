@@ -10,10 +10,20 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import uz.itcode.ogoh.core.audio.AlertAudio
+import uz.itcode.ogoh.core.audio.AudioCue
+import uz.itcode.ogoh.core.audio.CuePriority
+import uz.itcode.ogoh.core.audio.Phrase
+import uz.itcode.ogoh.core.datastore.SettingsRepository
 import uz.itcode.ogoh.core.location.LocationRepository
+import uz.itcode.ogoh.core.model.Camera
+import uz.itcode.ogoh.core.model.CameraType
 import uz.itcode.ogoh.core.model.DriveState
+import uz.itcode.ogoh.core.model.Fix
 import uz.itcode.ogoh.data.cameras.CameraRepository
 import uz.itcode.ogoh.data.cameras.LiveLayer
+import uz.itcode.ogoh.data.reports.ReportRepository
+import uz.itcode.ogoh.data.reports.ReportSource
+import uz.itcode.ogoh.data.reports.VoteTarget
 import uz.itcode.ogoh.engine.alert.AlertEngine
 import uz.itcode.ogoh.engine.alert.CameraIndex
 import uz.itcode.ogoh.service.drive.simulation.Scenario
@@ -28,6 +38,8 @@ class DriveSession @Inject constructor(
     private val location: LocationRepository,
     private val cameras: CameraRepository,
     private val live: LiveLayer,
+    private val reports: ReportRepository,
+    private val settings: SettingsRepository,
     private val audio: AlertAudio,
 ) {
     private val engine = AlertEngine()
@@ -35,6 +47,9 @@ class DriveSession @Inject constructor(
     private val _state = MutableStateFlow(DriveState())
     private var pipeline: Job? = null
     private var livePolling: Job? = null
+    private var settingsJob: Job? = null
+    private val verify = VerifyDriver()
+    private var verifyEnabled = true
     private var scope: CoroutineScope? = null
     private var scenarioIndex: CameraIndex? = null
     private var wasSimulating = false
@@ -53,7 +68,9 @@ class DriveSession @Inject constructor(
                     wasSimulating = simulating
                 }
                 val index = if (simulating) scenarioIndex ?: realIndex else realIndex
-                val frame = engine.update(state, location.now(), index)
+                val nowMs = location.now()
+                val frame = engine.update(state, nowMs, index)
+                val prompt = verify.onFix(state.fix, nowMs, index, live.snapshot.value, verifyEnabled)
                 audio.onEvents(frame.events)
                 gps.onStatus(state.status)?.let(audio::play)
                 _state.value = DriveState(
@@ -65,6 +82,7 @@ class DriveSession @Inject constructor(
                     cameraCount = index.fixedCount,
                     dataVersion = index.version,
                     simulation = simulating,
+                    verify = prompt,
                 )
             }
         }
@@ -73,6 +91,7 @@ class DriveSession @Inject constructor(
             combine(location.state, location.simulating) { state, simulating -> state.fix.takeUnless { simulating } }
                 .collect { fix -> fix?.let { live.onPosition(it.point, location.now()) } }
         }
+        settingsJob = scope.launch { settings.settings.collect { verifyEnabled = it.verifyPrompts } }
     }
 
     fun stop() {
@@ -81,10 +100,48 @@ class DriveSession @Inject constructor(
         pipeline = null
         livePolling?.cancel()
         livePolling = null
+        settingsJob?.cancel()
+        settingsJob = null
         live.reset()
+        verify.reset()
         engine.reset()
         _state.value = DriveState(muted = audio.muted)
     }
+
+    /**
+     * "Ha" / "Yo'q" on the verification prompt (07 §6). The vote is queued with the position of
+     * the answer; the server checks it is within 300 m of the object.
+     */
+    fun answerVerify(yes: Boolean) {
+        val request = verify.close() ?: return
+        _state.value = _state.value.copy(verify = null)
+        val at = _state.value.location.fix?.point ?: request.target.point
+        val scope = scope ?: return
+        scope.launch { reports.vote(VoteTarget.CAMERA, request.target.id, yes, at) }
+        audio.play(AudioCue.Speak(listOf(Phrase.THANKS), CuePriority.SERVICE))
+    }
+
+    /** "Bor" / "Yo'q" on a map marker: a camera or a live event the driver sees right now. */
+    fun voteOnObject(camera: Camera, yes: Boolean) {
+        val at = _state.value.location.fix?.point ?: return
+        val target = if (camera.isLive) VoteTarget.LIVE else VoteTarget.CAMERA
+        val id = camera.liveEventId ?: camera.id
+        val scope = scope ?: return
+        scope.launch { reports.vote(target, id, yes, at) }
+        audio.play(AudioCue.Speak(listOf(Phrase.THANKS), CuePriority.SERVICE))
+    }
+
+    /**
+     * Queues a report taken at [fix] (the moment "Xabar berish" was pressed, 07 §5).
+     * @return client id for [undoReport]
+     */
+    suspend fun report(type: CameraType, fix: Fix): String {
+        val id = reports.report(type, fix, ReportSource.BUTTON)
+        audio.play(AudioCue.Speak(listOf(Phrase.REPORT_SENT), CuePriority.SERVICE))
+        return id
+    }
+
+    suspend fun undoReport(clientId: String): Boolean = reports.undo(clientId)
 
     fun toggleMute() {
         audio.muted = !audio.muted

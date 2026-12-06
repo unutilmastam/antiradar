@@ -10,6 +10,7 @@ import uz.itcode.ogoh.core.model.AverageSpeedState
 import uz.itcode.ogoh.core.model.CameraType
 import uz.itcode.ogoh.core.model.DriveState
 import uz.itcode.ogoh.core.model.GpsStatus
+import uz.itcode.ogoh.core.model.VerifyRequest
 
 /** What the drive screen shows; built from [DriveState] by [DriveUi.from] (pure, tested). */
 data class DriveUi(
@@ -22,6 +23,10 @@ data class DriveUi(
     val content: DriveContent,
     val upcoming: List<UpcomingItem>,
     val simulation: Boolean,
+    /** "Xabar berish" needs a position to report (07 §5). */
+    val canReport: Boolean = false,
+    /** Open verification prompt (07 §6). */
+    val verify: VerifyRequest? = null,
 ) {
     companion object {
         private const val UPCOMING = 2
@@ -52,6 +57,8 @@ data class DriveUi(
                     UpcomingItem(it.cameraId.toLong(), it.type, it.distanceM.roundToInt(), it.speedLimit, it.isLive)
                 },
                 simulation = state.simulation,
+                canReport = location.fix != null && !noGps,
+                verify = state.verify,
             )
         }
 

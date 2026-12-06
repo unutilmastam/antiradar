@@ -26,16 +26,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import uz.itcode.ogoh.core.datastore.OverlayPosition
 import uz.itcode.ogoh.core.designsystem.component.OgohOverlay
+import uz.itcode.ogoh.core.designsystem.component.OverlayContent
 import uz.itcode.ogoh.core.designsystem.component.OverlayPanel
+import uz.itcode.ogoh.core.designsystem.component.rememberCountdown
 import uz.itcode.ogoh.core.designsystem.theme.OgohTheme
 import uz.itcode.ogoh.core.model.DriveState
+import uz.itcode.ogoh.core.model.VerifyRequest
 
 /** Panel + gestures: drag, snap to the nearest vertical edge, tap opens the app, 600 ms hides. */
 @Composable
 internal fun OverlayHost(window: OverlayWindow, state: StateFlow<DriveState>, actions: OverlayActions) {
     OgohTheme {
         val drive by state.collectAsState()
-        val content = OverlayModel.content(drive)
+        val remaining = rememberCountdown(drive.verify?.startedAtMs, VerifyRequest.TIMEOUT_MS)
+        val content = OverlayModel.content(drive).let {
+            if (it is OverlayContent.Verify) it.copy(remaining = remaining) else it
+        }
         val margin = with(LocalDensity.current) { OgohOverlay.edgeMargin.roundToPx() }
         val motion = OgohTheme.motion
         val scope = rememberCoroutineScope()
@@ -85,7 +91,7 @@ internal fun OverlayHost(window: OverlayWindow, state: StateFlow<DriveState>, ac
                         )
                     },
             ) {
-                OverlayPanel(content)
+                OverlayPanel(content, onVerify = actions::onVerify)
             }
         }
     }

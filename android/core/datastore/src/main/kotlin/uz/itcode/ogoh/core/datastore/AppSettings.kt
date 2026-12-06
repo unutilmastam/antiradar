@@ -11,6 +11,8 @@ data class AppSettings(
     val map3d: Map3dSetting = Map3dSetting.AUTO,
     /** Panel over the navigator (07 §4, §8). */
     val overlay: Boolean = true,
+    /** "Bu yerda kamera bormidi?" prompts after passing an unconfirmed object (02 §7). */
+    val verifyPrompts: Boolean = true,
 )
 
 /**

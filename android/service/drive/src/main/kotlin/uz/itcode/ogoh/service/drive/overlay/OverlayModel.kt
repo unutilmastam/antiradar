@@ -15,10 +15,16 @@ import uz.itcode.ogoh.core.model.GpsStatus
 object OverlayModel {
     private val AVERAGE_TYPES = setOf(CameraType.AVG_START, CameraType.AVG_END)
 
+    /**
+     * Priority: a camera ahead, then the verification prompt, then the average-speed section.
+     * A Verify content carries `remaining = 1`; the host animates the countdown.
+     */
     fun content(state: DriveState): OverlayContent {
         val primary = state.alerts.firstOrNull { it.stage != AlertStage.PASSED }
         val average = state.average?.takeIf { primary == null || primary.type in AVERAGE_TYPES }
+        val verify = state.verify?.takeIf { primary == null }
         return when {
+            verify != null -> OverlayContent.Verify(verify.target.type, remaining = 1f)
             average != null -> OverlayContent.Average(
                 averageKmh = average.averageKmh?.roundToInt(),
                 allowedKmh = average.allowedKmh?.roundToInt(),

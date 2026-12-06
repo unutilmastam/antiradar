@@ -29,13 +29,20 @@ import uz.itcode.ogoh.core.designsystem.component.OgohSheet
 import uz.itcode.ogoh.core.designsystem.icon.OgohIcon
 import uz.itcode.ogoh.core.designsystem.map.MapImages
 import uz.itcode.ogoh.core.designsystem.theme.OgohTheme
+import uz.itcode.ogoh.core.model.Camera
 
 /**
  * Full-screen map (07 §7). Follows the car until the user drags the map; "Markazlash" returns to
  * following. [threeD] comes from [Map3dPolicy].
  */
 @Composable
-fun MapScreen(ui: MapUi, threeD: Boolean, onBack: () -> Unit, tilesUrl: String = MapStyle.DEFAULT_TILES_URL) {
+fun MapScreen(
+    ui: MapUi,
+    threeD: Boolean,
+    onBack: () -> Unit,
+    onVote: (Camera, Boolean) -> Unit = { _, _ -> },
+    tilesUrl: String = MapStyle.DEFAULT_TILES_URL,
+) {
     val context = LocalContext.current
     val colors = OgohTheme.colors
     val density = LocalDensity.current
@@ -106,7 +113,15 @@ fun MapScreen(ui: MapUi, threeD: Boolean, onBack: () -> Unit, tilesUrl: String =
         val camera = selectedId?.let { id -> ui.cameras.firstOrNull { it.id == id } }
         OgohSheet(visible = camera != null, onDismissRequest = { selectedId = null }) {
             if (camera != null) {
-                MarkerSheetContent(CameraDetails.of(camera), ui.canVerify) { selectedId = null }
+                MarkerSheetContent(
+                    details = CameraDetails.of(camera),
+                    canVerify = ui.canVerify,
+                    onVote = { yes ->
+                        onVote(camera, yes)
+                        selectedId = null
+                    },
+                    onClose = { selectedId = null },
+                )
             }
         }
     }

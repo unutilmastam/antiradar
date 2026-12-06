@@ -18,11 +18,11 @@ import uz.itcode.ogoh.core.designsystem.icon.OgohIcon
 import uz.itcode.ogoh.core.designsystem.theme.OgohTheme
 
 /**
- * Bottom bar (07 §1.1–1.2): map, report (primary, double width), sound, settings. Report and
- * settings belong to later phases (6, 7) and stay disabled until then.
+ * Bottom bar (07 §1.1–1.2): map, report (primary, double width), sound, settings. Settings
+ * belong to Phase 7 and stay disabled until then; report needs a position.
  */
 @Composable
-internal fun DriveActionBar(muted: Boolean, actions: DriveActions, wide: Boolean) {
+internal fun DriveActionBar(muted: Boolean, canReport: Boolean, actions: DriveActions, wide: Boolean) {
     val dimens = OgohTheme.dimens
     Row(
         modifier = Modifier
@@ -37,12 +37,12 @@ internal fun DriveActionBar(muted: Boolean, actions: DriveActions, wide: Boolean
         val square = OgohButtonSize.Driver.height
         if (wide) {
             Secondary(stringResource(R.string.drive_action_map), OgohIcon.Map, actions.onOpenMap, Modifier.weight(1f))
-            Report(stringResource(R.string.drive_action_report), Modifier.weight(2f))
+            Report(stringResource(R.string.drive_action_report), canReport, actions.onReport, Modifier.weight(2f))
             Secondary(stringResource(R.string.drive_action_sound), soundIcon, actions.onToggleMute, Modifier.weight(1f))
             Secondary(stringResource(R.string.drive_action_settings), OgohIcon.Settings2, null, Modifier.weight(1f))
         } else {
             Square(OgohIcon.Map, stringResource(R.string.drive_action_map), actions.onOpenMap, square)
-            Report(stringResource(R.string.drive_action_report_short), Modifier.weight(1f))
+            Report(stringResource(R.string.drive_action_report_short), canReport, actions.onReport, Modifier.weight(1f))
             Square(soundIcon, soundLabel, actions.onToggleMute, square)
             Square(OgohIcon.Settings2, stringResource(R.string.drive_action_settings), null, square)
         }
@@ -50,8 +50,16 @@ internal fun DriveActionBar(muted: Boolean, actions: DriveActions, wide: Boolean
 }
 
 @Composable
-private fun Report(text: String, modifier: Modifier) {
-    OgohButton(text, {}, modifier, OgohButtonVariant.Primary, OgohButtonSize.Driver, OgohIcon.Plus, enabled = false)
+private fun Report(text: String, enabled: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    OgohButton(
+        text,
+        onClick,
+        modifier,
+        OgohButtonVariant.Primary,
+        OgohButtonSize.Driver,
+        OgohIcon.Plus,
+        enabled = enabled,
+    )
 }
 
 /** `onClick == null`: the feature is not built yet, the button is disabled. */

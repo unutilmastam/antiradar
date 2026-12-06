@@ -33,6 +33,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
 
     suspend fun setOverlay(enabled: Boolean) = set(Keys.OVERLAY, enabled)
 
+    suspend fun setVerifyPrompts(enabled: Boolean) = set(Keys.VERIFY_PROMPTS, enabled)
+
     suspend fun overlayPosition(landscape: Boolean): OverlayPosition {
         val prefs = store.data.first()
         val side = if (landscape) Keys.OVERLAY_LAND_RIGHT else Keys.OVERLAY_PORT_RIGHT
@@ -55,27 +57,29 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
     private suspend fun set(key: Preferences.Key<Boolean>, value: Boolean) {
         store.edit { it[key] = value }
     }
+}
 
-    private object Keys {
-        val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
-        val AUTOSTART = booleanPreferencesKey("autostart")
-        val TELEMETRY = booleanPreferencesKey("telemetry")
-        val MAP_3D = stringPreferencesKey("map_3d")
-        val OVERLAY = booleanPreferencesKey("overlay")
-        val OVERLAY_LAND_RIGHT = booleanPreferencesKey("overlay_land_right")
-        val OVERLAY_LAND_TOP = floatPreferencesKey("overlay_land_top")
-        val OVERLAY_PORT_RIGHT = booleanPreferencesKey("overlay_port_right")
-        val OVERLAY_PORT_TOP = floatPreferencesKey("overlay_port_top")
-    }
+private object Keys {
+    val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
+    val AUTOSTART = booleanPreferencesKey("autostart")
+    val TELEMETRY = booleanPreferencesKey("telemetry")
+    val MAP_3D = stringPreferencesKey("map_3d")
+    val OVERLAY = booleanPreferencesKey("overlay")
+    val VERIFY_PROMPTS = booleanPreferencesKey("verify_prompts")
+    val OVERLAY_LAND_RIGHT = booleanPreferencesKey("overlay_land_right")
+    val OVERLAY_LAND_TOP = floatPreferencesKey("overlay_land_top")
+    val OVERLAY_PORT_RIGHT = booleanPreferencesKey("overlay_port_right")
+    val OVERLAY_PORT_TOP = floatPreferencesKey("overlay_port_top")
+}
 
-    private fun Preferences.toSettings(): AppSettings {
-        val defaults = AppSettings()
-        return AppSettings(
-            onboardingDone = this[Keys.ONBOARDING_DONE] ?: defaults.onboardingDone,
-            autostart = this[Keys.AUTOSTART] ?: defaults.autostart,
-            telemetry = this[Keys.TELEMETRY] ?: defaults.telemetry,
-            overlay = this[Keys.OVERLAY] ?: defaults.overlay,
-            map3d = Map3dSetting.entries.firstOrNull { it.name == this[Keys.MAP_3D] } ?: defaults.map3d,
-        )
-    }
+private fun Preferences.toSettings(): AppSettings {
+    val defaults = AppSettings()
+    return AppSettings(
+        onboardingDone = this[Keys.ONBOARDING_DONE] ?: defaults.onboardingDone,
+        autostart = this[Keys.AUTOSTART] ?: defaults.autostart,
+        telemetry = this[Keys.TELEMETRY] ?: defaults.telemetry,
+        overlay = this[Keys.OVERLAY] ?: defaults.overlay,
+        verifyPrompts = this[Keys.VERIFY_PROMPTS] ?: defaults.verifyPrompts,
+        map3d = Map3dSetting.entries.firstOrNull { it.name == this[Keys.MAP_3D] } ?: defaults.map3d,
+    )
 }
