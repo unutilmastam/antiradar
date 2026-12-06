@@ -1,5 +1,13 @@
 # Changelog
 
+## Bosqich 7 — Passiv ma'lumot (2026-12-06)
+- Android: `BrakeDetector` (02 §5.1: ≥45 km/soat dan ≥15 % va ≥10 km/soat sekinlash, ≤400 m, ≥20 km/soat, 600 m da tiklanish, burilishsiz, aniq GPS, ma'lum kamera yonida emas) va `PassCounter` (har 50 m, geohash7 + yo'nalish).
+- Telemetriya outbox orqali: tormozlar 200 tadan paket, soat yaxlitlanadi; sozlamada o'chirilsa hech narsa yozilmaydi.
+- Backend: `POST /v1/telemetry/brake|passes` (`client_id` bilan idempotent, soatiga 10 ta), haftalik `osm-signals`, har 10 daqiqada `cluster` (DBSCAN 35 m, ±30°).
+- Nomzod qoidalari: ≥8 qurilma, ≥3 kun, radius ≤45 m, ulush ≥0.35; svetofor yonida → RED_LIGHT; natija CANDIDATE (bayroq 8, ishonch ≤0.45) va `candidates.geojson`.
+- Sintetik test (`tools/synth-brakes.php`): 23 klaster ichidan aynan 1 nomzod — kamera, SPEED_FIXED, 60 km/soat, 12 qurilma.
+- Cheklovlar: sintetik o'tishlar tool bilan o'chirilmaydi; `cleanup` job hali yo'q.
+
 ## Bosqich 6 — Xabar berish, ovozlar, jonli qatlam (2026-12-06)
 - Backend: `POST /v1/reports`, `POST /v1/votes`, `GET /v1/live`, `live-expire` (har daqiqa), ishonch modeli ("Ha" +0.40×trust), qurilma bo'yicha rate limit (429 + `Retry-After`); integratsion test: 3 ta "Ha" → CANDIDATE ACTIVE.
 - Android: Room `outbox` + WorkManager (internet kelganda yuboradi, 7 kundan eskisi o'chadi), imzolangan POST va `/v1/live` klienti.
