@@ -167,6 +167,7 @@ Bitta ro'yxat, bo'limlar `overline` sarlavha bilan, qator 56 (T) / 72 (M). M da 
 | Ekran | Mavzu: segment `Avto / Qorong'i / Yorug'`; Tunda xiralashtirish: switch; Speedometrga moslash: `0…+10%` stepper; Qurilma turi: segment `Avto / Telefon / Magnitola`; Ekranni o'chirmaslik: switch |
 | Overlay | Yoqish: switch; O'lcham: segment `Kichik / Standart` |
 | Laser modul | → Modul ekrani (qatorda holat: "Ulangan" + `StatusDot`) |
+| Kamera bazalari | → Bazalar ekrani: mamlakatlar ro'yxati (nomi, kameralar soni, hajmi, "Siz shu yerdasiz" belgisi); har qatorda `Yuklash` / `Yangilash` / `O'chirish`. Yuklangan baza telefonda saqlanadi va internetsiz ishlaydi; kamida bitta baza qoladi |
 | Ma'lumotlar | Bazani yaxshilashga yordam berish (telemetriya): switch + 2 qator izoh; Tasdiqlash so'rovlari: switch; Bazani yangilash: tugma + "Oxirgi: bugun 09:14 · v18342" |
 | Ilova | Avto-start: switch; Yangilanishlar: qator; Ilova haqida: versiya, litsenziyalar, OSM atributsiyasi |
 

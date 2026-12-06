@@ -74,8 +74,21 @@ Kamera massivi tartibi: `[id, type, lat, lng, heading|null, limit|null, conf, st
 `flags` bitlari: `1=hotspot`, `2=osm`, `4=locked`.
 Ixcham massiv — 10 000 kamera ≈ 450 KB JSON → gzip ≈ 120 KB.
 
+`?country=UZ` — mamlakat paketi (§3.2a); berilmasa birinchi mamlakat (`UZ`). Ro'yxatda yo'q kod → 400.
+
+### 3.2a Mamlakat paketlari
+`GET /v1/regions`
+```json
+{ "version": 18342,
+  "regions": [ { "code": "UZ", "cameras": 4120, "bytes": 51234, "bbox": [37.17, 55.99, 45.59, 73.15] },
+               { "code": "RU", "cameras": 31870, "bytes": 402311, "bbox": [41.18, 19.6, 81.9, 180.0] } ] }
+```
+- Mamlakatlar `COUNTRIES` sozlamasidan (standart `UZ,RU,KZ,KG,TJ`). `bytes` — gzip snapshot hajmi, `bbox` — `[janub, g'arb, shimol, sharq]`, ilova "Siz shu yerdasiz" belgisini qo'yishi uchun.
+- Ilova faqat foydalanuvchi tanlagan paketlarni saqlaydi va har biri uchun alohida snapshot/delta oladi; birinchi ishga tushganda `UZ` o'rnatiladi. Paketlar telefonda Room'da turadi va internetsiz ishlaydi.
+- Javob `snapshot-build` yozgan `storage/snapshots/regions.json` dan beriladi.
+
 ### 3.3 Delta
-`GET /v1/cameras/delta?since=18200`
+`GET /v1/cameras/delta?since=18200&country=UZ` (`country` — §3.2 dagidek)
 ```json
 { "version": 18342, "upserts": [ [...] ], "deletes": [10011, 10099], "full_required": false,
   "avg_sections": [ [501, 10240, 10241, 4820, 70] ] }
@@ -134,13 +147,13 @@ APK fayli GitHub Release'dan serverga cron bilan ko'chiriladi yoki admin yuklayd
 
 | Vazifa | Jadval | Ish |
 |---|---|---|
-| `osm-import` | `15 3 * * *` | Overpass → nomzodlar/yangilash (02, §3) |
+| `osm-import` | `*/10 2-4 * * *` | Har ishda bitta hudud: Overpass → nomzodlar/yangilash (02, §3) |
 | `cluster` | `*/10 * * * *` | Passiv klasterlash (02, §5.3); natija `storage/passive/candidates.geojson` (admin panel kelguncha) |
 | `osm-signals` | `45 3 * * 0` | OSM svetoforlari (`traffic_signals` jadvali) — klaster svetofor filtri uchun (02, §5.3 p.4) |
 | `score` | `*/5 * * * *` | Kutilayotgan signallarni `conf` ga qo'llash, holat o'tishlari, `version` oshirish |
 | `live-expire` | `* * * * *` | Muddati o'tgan jonli voqealarni o'chirish |
 | `decay` | `0 * * * *` | Eskirish (02, §6.3) |
-| `snapshot-build` | `*/10 * * * *` | O'zgarish bo'lsa snapshot + delta fayllar |
+| `snapshot-build` | `*/10 * * * *` | O'zgarish bo'lsa har mamlakat uchun snapshot (`storage/snapshots/<cc>/`) + `regions.json` |
 | `cleanup` | `30 4 * * *` | 30 kundan eski `brake_events`, 90 kundan eski `rate_limits`, crash fayllar |
 
 cPanel'da bitta yozuv: `* * * * * php /home/USER/ogoh/backend/bin/cron.php` — u ichida jadvalni o'zi tekshiradi.

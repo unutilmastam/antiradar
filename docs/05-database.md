@@ -34,6 +34,7 @@ CREATE TABLE cameras (
   flags         SMALLINT UNSIGNED NOT NULL DEFAULT 0,  -- 1 hotspot, 2 osm, 4 locked, 8 passive
   osm_id        BIGINT NULL UNIQUE,
   region        VARCHAR(32) NULL,               -- viloyat kodi (statistika)
+  country       CHAR(2) NULL,                   -- paket (04 §3.2a); NULL = hech bir paketda emas
   version       INT UNSIGNED NOT NULL,          -- oxirgi o'zgargan global versiya
   last_positive_at DATETIME NULL,
   created_at    DATETIME NOT NULL,
@@ -165,6 +166,16 @@ CREATE TABLE audit_log (id BIGINT AUTO_INCREMENT PRIMARY KEY, admin_id INT, acti
 ### Versiyalash
 `meta.global_version` bitta tranzaksiyada `SELECT ... FOR UPDATE` bilan oshiriladi. O'chirilgan obyektlar `cameras` da `status IN ('REMOVED','REJECTED')` bilan qoladi → delta'da `deletes` ga tushadi.
 
+### OSM import hududlari
+```sql
+CREATE TABLE osm_imports (           -- 02 §3: bitta ishda bitta hudud
+  area        VARCHAR(8) NOT NULL PRIMARY KEY,   -- 'UZ', 'RU-3', ...
+  imported_at DATETIME NULL,
+  failed_at   DATETIME NULL,
+  objects     INT NOT NULL DEFAULT 0
+);
+```
+
 ## 2. Mijoz (Room)
 
 ```kotlin
@@ -180,11 +191,16 @@ data class CameraEntity(
   val confidence: Float,
   val status: Char,          // 'A' | 'S'
   val flags: Int,
+  val country: String,       // paket kodi
 )
+
+@Entity(tableName = "region_packs")       // o'rnatilgan mamlakat paketlari (04 §3.2a)
+data class RegionPackEntity(@PrimaryKey val code: String, val version: Long?, val etag: String?,
+                            val cameras: Int, val syncedAt: Long?)
 
 @Entity(tableName = "avg_sections")
 data class AvgSectionEntity(@PrimaryKey val id: Int, val startId: Int, val endId: Int,
-                            val lengthM: Int, val speedLimit: Int)
+                            val lengthM: Int, val speedLimit: Int, val country: String)
 
 @Entity(tableName = "live_events")
 data class LiveEventEntity(@PrimaryKey val id: Int, val type: String, val lat: Double, val lng: Double,
@@ -198,6 +214,7 @@ data class OutboxEntity(@PrimaryKey val clientId: String, val kind: String, // r
 data class SyncStateEntity(@PrimaryKey val key: String, val value: String)  // version, etag, last_sync
 ```
 
-- Snapshot qo'llash: bitta tranzaksiyada `DELETE` + bulk `INSERT` (10 000 qator ≈ 300 ms), keyin `CameraIndex` qayta quriladi.
+- Versiya va ETag har paket uchun `region_packs` da (v3 dan; v2 dagi `sync_state` qiymatlari `UZ` paketiga ko'chiriladi).
+- Snapshot qo'llash (paket bo'yicha): bitta tranzaksiyada shu mamlakatning `DELETE` + bulk `INSERT` (10 000 qator ≈ 300 ms), keyin `CameraIndex` qayta quriladi.
 - `outbox`: WorkManager `NetworkType.CONNECTED`, eksponensial qayta urinish (30 s → 6 soat), 7 kundan eski yozuvlar o'chiriladi.
 - Jonli voqealar Room'da faqat offline holat uchun keshlanadi (eskirganlari ilova ishga tushganda tozalanadi).

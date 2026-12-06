@@ -62,6 +62,11 @@ Bosqich raqamlari o'zgarmaydi, lekin **10 (Xarita) 4-bosqichdan keyin** bajarila
 **Natija:** `:engine:brake` (BrakeDetector + o'tish hisoblari), telemetriya endpointlari, `cluster` cron, admin uchun nomzodlar qatlami (oddiy JSON hozircha).
 **Qabul:** BrakeDetector unit testlari (svetofor, burilish, tirbandlik rad etiladi; kamera oldidagi sekinlashish qabul qilinadi); sintetik ma'lumot generatori (`backend/tools/synth-brakes.php`) bilan klaster kutilgan nomzodni topadi va soxta nomzod bermaydi.
 
+## Bosqich 7b — Mamlakat bazalari
+**O'qish:** 02 §3, 04 §3.2a, 05, 07 §8.
+**Natija:** Har kameraning `country` maydoni, OSM importi hududlar bo'yicha (UZ, RU bo'laklari, KZ, KG, TJ), mamlakat snapshot/delta, `GET /v1/regions`; ilovada "Kamera bazalari" ekrani: yuklash, yangilash, o'chirish.
+**Qabul:** Ilova bir nechta paketni saqlaydi va internetsiz hammasidan ogohlantiradi; paket o'chirilsa faqat uning kameralari o'chadi; eski (v2) ilova bazasi UZ paketi sifatida saqlanib qoladi; CI'da Overpass'dan UZ importi o'tadi.
+
 ## Bosqich 8 — Admin panel
 **O'qish:** 04 §5, 06.
 **Natija:** Login + TOTP, xarita, obyekt tafsilotlari, amallar, navbat, qurilmalar, statistika, audit log.
