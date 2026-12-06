@@ -34,4 +34,9 @@
     <string name="region_kg">Qirg\'iziston</string>
     <string name="region_tj">Tojikiston</string>
     <string name="region_tm">Turkmaniston</string>
+    <string name="settings_section_device">Qurilma</string>
+    <string name="settings_module">Laser modul</string>
+    <string name="settings_module_none">Modul qo\'shilmagan</string>
+    <string name="settings_module_connected">Ulangan</string>
+    <string name="settings_module_disconnected">Ulanmagan</string>
 </resources>

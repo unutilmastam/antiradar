@@ -34,4 +34,9 @@
     <string name="region_kg">Кыргызстан</string>
     <string name="region_tj">Таджикистан</string>
     <string name="region_tm">Туркменистан</string>
+    <string name="settings_section_device">Устройство</string>
+    <string name="settings_module">Лазерный модуль</string>
+    <string name="settings_module_none">Модуль не добавлен</string>
+    <string name="settings_module_connected">Подключён</string>
+    <string name="settings_module_disconnected">Не подключён</string>
 </resources>

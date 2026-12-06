@@ -27,6 +27,7 @@ internal fun SettingsHost(
     cameras: CameraRepository,
     packs: PacksController,
     position: GeoPoint?,
+    moduleConnected: Boolean?,
 ) {
     val installed by cameras.packs.collectAsState()
     val scope = rememberCoroutineScope()
@@ -34,10 +35,11 @@ internal fun SettingsHost(
         Screen.SETTINGS -> {
             BackHandler { navigate(Screen.DRIVE) }
             SettingsScreen(
-                SettingsUi(installed.map { it.code }, settings.telemetry, settings.verifyPrompts),
+                SettingsUi(installed.map { it.code }, settings.telemetry, settings.verifyPrompts, moduleConnected),
                 SettingsActions(
                     onBack = { navigate(Screen.DRIVE) },
                     onOpenPacks = { navigate(Screen.PACKS) },
+                    onOpenModule = { navigate(Screen.MODULE) },
                     onTelemetry = { scope.launch { store.setTelemetry(it) } },
                     onVerifyPrompts = { scope.launch { store.setVerifyPrompts(it) } },
                 ),
@@ -57,6 +59,6 @@ internal fun SettingsHost(
                 ),
             )
         }
-        Screen.DRIVE, Screen.MAP -> Unit
+        Screen.DRIVE, Screen.MAP, Screen.MODULE -> Unit
     }
 }

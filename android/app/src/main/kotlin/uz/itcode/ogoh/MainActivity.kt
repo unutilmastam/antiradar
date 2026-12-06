@@ -39,6 +39,7 @@ import uz.itcode.ogoh.feature.map.Map3dPolicy
 import uz.itcode.ogoh.feature.map.MapScreen
 import uz.itcode.ogoh.feature.map.MapUi
 import uz.itcode.ogoh.feature.onboarding.OnboardingScreen
+import uz.itcode.ogoh.hw.laser.LaserClient
 import uz.itcode.ogoh.service.drive.DriveService
 import uz.itcode.ogoh.service.drive.DriveSession
 import uz.itcode.ogoh.service.drive.overlay.AppVisibility
@@ -54,6 +55,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var cameras: CameraRepository
 
     @Inject lateinit var appVisibility: AppVisibility
+
+    @Inject lateinit var laserClient: LaserClient
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -101,6 +104,7 @@ class MainActivity : ComponentActivity() {
         val report = remember { ReportState() }
         val scope = rememberCoroutineScope()
         val packs = remember { PacksController(applicationContext, cameras, scope) }
+        val module = remember { ModuleController(applicationContext, laserClient, scope) }
         val actions = remember {
             DriveActions(
                 onToggleMute = session::toggleMute,
@@ -122,6 +126,7 @@ class MainActivity : ComponentActivity() {
                     BackHandler { screen = Screen.DRIVE }
                     DriveMap(state, settings) { screen = Screen.DRIVE }
                 }
+                Screen.MODULE -> ModuleHost(module, laserClient) { screen = Screen.SETTINGS }
                 else -> SettingsHost(
                     screen = screen,
                     navigate = { screen = it },
@@ -130,6 +135,7 @@ class MainActivity : ComponentActivity() {
                     cameras = cameras,
                     packs = packs,
                     position = state.location.fix?.point,
+                    moduleConnected = DriveUi.from(state).moduleConnected,
                 )
             }
         }
