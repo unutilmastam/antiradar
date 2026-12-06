@@ -19,8 +19,11 @@ interface CameraDao {
     @Query("DELETE FROM cameras WHERE id IN (:ids)")
     suspend fun delete(ids: List<Int>)
 
-    @Query("DELETE FROM cameras")
-    suspend fun clear()
+    @Query("DELETE FROM cameras WHERE country = :country")
+    suspend fun clear(country: String)
+
+    @Query("SELECT COUNT(*) FROM cameras WHERE country = :country")
+    suspend fun count(country: String): Int
 }
 
 @Dao
@@ -31,8 +34,27 @@ interface AvgSectionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(sections: List<AvgSectionEntity>)
 
-    @Query("DELETE FROM avg_sections")
-    suspend fun clear()
+    @Query("DELETE FROM avg_sections WHERE country = :country")
+    suspend fun clear(country: String)
+}
+
+@Dao
+interface RegionPackDao {
+    @Query("SELECT * FROM region_packs ORDER BY code")
+    suspend fun all(): List<RegionPackEntity>
+
+    @Query("SELECT * FROM region_packs WHERE code = :code")
+    suspend fun get(code: String): RegionPackEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun put(pack: RegionPackEntity)
+
+    /** Keeps an existing pack and its position. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun add(pack: RegionPackEntity)
+
+    @Query("DELETE FROM region_packs WHERE code = :code")
+    suspend fun remove(code: String)
 }
 
 @Dao

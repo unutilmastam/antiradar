@@ -54,4 +54,20 @@ class WireFormatTest {
         assertThrows<ApiException> { WireFormat.parseObject("<html>") }
         assertThrows<ApiException> { WireFormat.delta(WireFormat.parseObject("{}")) }
     }
+
+    @Test
+    fun `regions with a broken entry skipped`() {
+        val root = WireFormat.parseObject(
+            """{"version": 5, "regions": [
+                {"code": "UZ", "cameras": 4120, "bytes": 51234, "bbox": [37.17, 55.99, 45.59, 73.15]},
+                {"code": "ru", "cameras": 1, "bytes": 1, "bbox": [1, 2, 3, 4]},
+                {"code": "KZ", "cameras": 1, "bytes": 1, "bbox": [1, 2]}
+            ]}""",
+        )
+
+        assertEquals(
+            listOf(uz.itcode.ogoh.core.model.RegionInfo("UZ", 4120, 51234, 37.17, 55.99, 45.59, 73.15)),
+            WireFormat.regions(root),
+        )
+    }
 }

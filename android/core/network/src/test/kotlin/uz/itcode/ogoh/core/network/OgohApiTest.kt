@@ -51,18 +51,18 @@ class OgohApiTest {
         server.enqueue(emptyDelta)
         server.enqueue(emptyDelta)
 
-        api.delta(3)
-        api.delta(4)
+        api.delta("UZ", 3)
+        api.delta("UZ", 4)
 
         val register = server.takeRequest()
         assertEquals("/v1/devices/register", register.path)
         val body = register.body.readUtf8()
         assertEquals(true, body.contains(store.installId()) && body.contains("\"platform\":\"android\""))
         val first = server.takeRequest()
-        assertEquals("/v1/cameras/delta?since=3", first.path)
+        assertEquals("/v1/cameras/delta?since=3&country=UZ", first.path)
         assertEquals("d_test", first.getHeader("X-Device-Id"))
         assertEquals(true, first.signatureValid(secret))
-        assertEquals("/v1/cameras/delta?since=4", server.takeRequest().path)
+        assertEquals("/v1/cameras/delta?since=4&country=UZ", server.takeRequest().path)
         assertEquals(3, server.requestCount)
     }
 
@@ -77,7 +77,7 @@ class OgohApiTest {
         )
         server.enqueue(emptyDelta)
 
-        api.delta(3)
+        api.delta("UZ", 3)
 
         server.takeRequest()
         val retry = server.takeRequest()
@@ -94,9 +94,9 @@ class OgohApiTest {
         server.enqueue(registerOk)
         server.enqueue(emptyDelta)
 
-        api.delta(3)
+        api.delta("UZ", 3)
 
-        assertEquals("/v1/cameras/delta?since=3", server.takeRequest().path)
+        assertEquals("/v1/cameras/delta?since=3&country=UZ", server.takeRequest().path)
         assertEquals("/v1/devices/register", server.takeRequest().path)
         assertEquals(true, server.takeRequest().signatureValid(secret))
         assertEquals("d_test", store.load()?.deviceId)
@@ -112,7 +112,7 @@ class OgohApiTest {
         server.enqueue(registerOk)
         server.enqueue(unauthorized)
 
-        val error = assertInstanceOf(ApiException::class.java, runCatching { api.delta(3) }.exceptionOrNull())
+        val error = assertInstanceOf(ApiException::class.java, runCatching { api.delta("UZ", 3) }.exceptionOrNull())
         assertEquals(401, error.status)
     }
 
@@ -121,7 +121,7 @@ class OgohApiTest {
         store.save(Credentials("d_test", secret))
         server.enqueue(MockResponse().setResponseCode(304).setHeader("ETag", "\"v4\""))
 
-        assertEquals(SnapshotResult.NotModified, api.snapshot("\"v4\""))
+        assertEquals(SnapshotResult.NotModified, api.snapshot("UZ", "\"v4\""))
         assertEquals("\"v4\"", server.takeRequest().getHeader("If-None-Match"))
     }
 
@@ -132,7 +132,8 @@ class OgohApiTest {
             MockResponse().setResponseCode(500).setBody("""{"error":{"code":"server_error","message":"x"}}"""),
         )
 
-        val error = assertInstanceOf(ApiException::class.java, runCatching { api.snapshot(null) }.exceptionOrNull())
+        val error =
+            assertInstanceOf(ApiException::class.java, runCatching { api.snapshot("UZ", null) }.exceptionOrNull())
         assertEquals(500, error.status)
         assertNull(error.cause)
     }

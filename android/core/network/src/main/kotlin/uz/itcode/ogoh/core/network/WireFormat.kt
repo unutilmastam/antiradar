@@ -17,6 +17,7 @@ import uz.itcode.ogoh.core.model.Camera
 import uz.itcode.ogoh.core.model.CameraStatus
 import uz.itcode.ogoh.core.model.CameraType
 import uz.itcode.ogoh.core.model.GeoPoint
+import uz.itcode.ogoh.core.model.RegionInfo
 
 /**
  * Compact arrays of snapshot and delta (04 §3.2):
@@ -41,6 +42,8 @@ internal object WireFormat {
     private const val SECTION_LENGTH = 3
     private const val SECTION_LIMIT = 4
     private const val SECTION_FIELDS = 5
+    private const val BBOX_FIELDS = 4
+    private const val BBOX_EAST = 3
 
     fun snapshot(root: JsonObject, etag: String?) = SnapshotPayload(
         version = root.long("version"),
@@ -56,6 +59,28 @@ internal object WireFormat {
         fullRequired = root["full_required"]?.jsonPrimitive?.booleanOrNull ?: false,
         avgSections = sections(root["avg_sections"]),
     )
+
+    /** `{regions: [{code, cameras, bytes, bbox: [s, w, n, e]}]}`; unreadable entries are skipped. */
+    fun regions(root: JsonObject): List<RegionInfo> =
+        (root["regions"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.let(::region) }
+
+    private fun region(item: JsonObject): RegionInfo? {
+        val code = (item["code"] as? JsonPrimitive)?.content?.takeIf { it.matches(Regex("[A-Z]{2}")) }
+        val box = (item["bbox"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.doubleOrNull }
+        return if (code == null || box == null || box.size != BBOX_FIELDS) {
+            null
+        } else {
+            RegionInfo(
+                code = code,
+                cameras = (item["cameras"] as? JsonPrimitive)?.intOrNull ?: 0,
+                bytes = (item["bytes"] as? JsonPrimitive)?.longOrNull ?: 0,
+                south = box[0],
+                west = box[1],
+                north = box[2],
+                east = box[BBOX_EAST],
+            )
+        }
+    }
 
     // One early exit per unreadable field reads clearer than a single 6-way null check.
     @Suppress("ReturnCount")

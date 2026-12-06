@@ -1,5 +1,6 @@
 package uz.itcode.ogoh.core.database
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -9,9 +10,11 @@ import uz.itcode.ogoh.core.model.CameraStatus
 import uz.itcode.ogoh.core.model.CameraType
 import uz.itcode.ogoh.core.model.GeoCell
 import uz.itcode.ogoh.core.model.GeoPoint
+import uz.itcode.ogoh.core.model.InstalledPack
+import uz.itcode.ogoh.core.model.RegionInfo
 
-/** docs/05-database.md §2. `status` is the wire letter: "A" | "S". */
-@Entity(tableName = "cameras", indices = [Index("cell")])
+/** docs/05-database.md §2. `status` is the wire letter: "A" | "S"; [country] is the pack. */
+@Entity(tableName = "cameras", indices = [Index("cell"), Index("country")])
 data class CameraEntity(
     @PrimaryKey val id: Int,
     val type: String,
@@ -23,6 +26,7 @@ data class CameraEntity(
     val confidence: Float,
     val status: String,
     val flags: Int,
+    @ColumnInfo(defaultValue = RegionInfo.DEFAULT) val country: String = RegionInfo.DEFAULT,
 )
 
 @Entity(tableName = "avg_sections")
@@ -32,6 +36,17 @@ data class AvgSectionEntity(
     val endId: Int,
     val lengthM: Int,
     val speedLimit: Int,
+    @ColumnInfo(defaultValue = RegionInfo.DEFAULT) val country: String = RegionInfo.DEFAULT,
+)
+
+/** An installed country pack and its sync position (05 §2); [version] null = not downloaded yet. */
+@Entity(tableName = "region_packs")
+data class RegionPackEntity(
+    @PrimaryKey val code: String,
+    val version: Long?,
+    val etag: String?,
+    val cameras: Int,
+    val syncedAt: Long?,
 )
 
 /**
@@ -53,7 +68,7 @@ data class OutboxEntity(
 @Entity(tableName = "sync_state")
 data class SyncStateEntity(@PrimaryKey val key: String, val value: String)
 
-fun Camera.toEntity() = CameraEntity(
+fun Camera.toEntity(country: String = RegionInfo.DEFAULT) = CameraEntity(
     id = id,
     type = type.name,
     lat = point.lat,
@@ -64,6 +79,7 @@ fun Camera.toEntity() = CameraEntity(
     confidence = confidence,
     status = status.wire,
     flags = flags,
+    country = country,
 )
 
 /** `null` for rows a newer server wrote with a type or status this app version does not know. */
@@ -77,6 +93,9 @@ fun CameraEntity.toModel(): Camera? {
     }
 }
 
-fun AvgSection.toEntity() = AvgSectionEntity(id, startId, endId, lengthM, speedLimit)
+fun AvgSection.toEntity(country: String = RegionInfo.DEFAULT) =
+    AvgSectionEntity(id, startId, endId, lengthM, speedLimit, country)
+
+fun RegionPackEntity.toModel() = InstalledPack(code, version, cameras, syncedAt)
 
 fun AvgSectionEntity.toModel() = AvgSection(id, startId, endId, lengthM, speedLimit)

@@ -19,6 +19,7 @@ import okio.ByteString.Companion.decodeBase64
 import timber.log.Timber
 import uz.itcode.ogoh.core.model.GeoPoint
 import uz.itcode.ogoh.core.model.LiveSnapshot
+import uz.itcode.ogoh.core.model.RegionInfo
 
 /**
  * OGOH server API (docs/04-backend-api.md). Registers on first use, signs every request and
@@ -27,6 +28,8 @@ import uz.itcode.ogoh.core.model.LiveSnapshot
  * @throws IOException no network or timeout
  * @throws ApiException any other failure
  */
+// One public function per endpoint plus the signing helpers.
+@Suppress("TooManyFunctions")
 class OgohApi(
     private val client: OkHttpClient,
     private val config: ApiConfig,
@@ -35,8 +38,10 @@ class OgohApi(
 ) {
     private val registerLock = Mutex()
 
-    suspend fun snapshot(etag: String?): SnapshotResult {
-        val response = signed("GET", "v1/cameras/snapshot", null, etag?.let { mapOf("If-None-Match" to it) }.orEmpty())
+    /** Full snapshot of one country pack (04 §3.2). */
+    suspend fun snapshot(country: String, etag: String?): SnapshotResult {
+        val headers = etag?.let { mapOf("If-None-Match" to it) }.orEmpty()
+        val response = signed("GET", "v1/cameras/snapshot?country=${country.code()}", null, headers)
         return response.use {
             when (it.code) {
                 HTTP_NOT_MODIFIED -> SnapshotResult.NotModified
@@ -45,8 +50,14 @@ class OgohApi(
         }
     }
 
-    suspend fun delta(since: Long): DeltaPayload =
-        signed("GET", "v1/cameras/delta?since=$since", null).use { WireFormat.delta(it.jsonBody()) }
+    suspend fun delta(country: String, since: Long): DeltaPayload =
+        signed("GET", "v1/cameras/delta?since=$since&country=${country.code()}", null)
+            .use { WireFormat.delta(it.jsonBody()) }
+
+    /** Country packs the server offers (04 §3.2a). */
+    suspend fun regions(): List<RegionInfo> = signed("GET", "v1/regions", null).use {
+        WireFormat.regions(it.jsonBody())
+    }
 
     /** Live events, candidates and verification picks within [radiusKm] (04 §3.4). */
     suspend fun live(point: GeoPoint, radiusKm: Int): LiveSnapshot {
@@ -146,6 +157,11 @@ class OgohApi(
 private const val DEVICE_SECRET_BYTES = 32
 
 /** 5 decimals ≈ 1 m: enough for a 30 km query and keeps the URL short. */
+/** Only an ISO code goes into a URL. */
+private fun String.code(): String = also { require(matches(ISO_CODE)) { "Not a country code: $this" } }
+
+private val ISO_CODE = Regex("[A-Z]{2}")
+
 private fun coordinate(value: Double): String = String.format(java.util.Locale.ROOT, "%.5f", value)
 
 private fun JsonObject.requireString(key: String): String =

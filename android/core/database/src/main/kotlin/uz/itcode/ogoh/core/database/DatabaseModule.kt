@@ -18,11 +18,16 @@ object DatabaseModule {
         Room.databaseBuilder(context, OgohDatabase::class.java, OgohDatabase.NAME)
             // Version 1 held only a server cache (see OgohDatabase); later versions migrate.
             .fallbackToDestructiveMigrationFrom(1)
+            .addMigrations(Migrations.FROM_2_TO_3)
             .build()
 
     @Provides
     @Singleton
     fun cameraStore(db: OgohDatabase): CameraLocalStore = CameraLocalStore(db)
+
+    @Provides
+    @Singleton
+    fun catalogStore(db: OgohDatabase): RegionCatalogStore = RegionCatalogStore(db)
 
     @Provides
     fun outbox(db: OgohDatabase): OutboxDao = db.outbox()
